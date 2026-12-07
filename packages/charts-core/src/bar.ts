@@ -4,6 +4,8 @@ import {
   type AxisTick,
   type ChartMargin,
   type PlotArea,
+  clamp,
+  isFiniteDomain,
   plotArea,
   resolveMargin,
   round,
@@ -69,7 +71,7 @@ export function buildBarChart(options: BarChartOptions): BarChartModel {
   const seriesCount = options.series.length;
 
   const yValues = options.series.flatMap((s) => [...s.values]);
-  const yDomain = options.yDomain ?? niceLinearDomain(yValues);
+  const yDomain = isFiniteDomain(options.yDomain) ? options.yDomain : niceLinearDomain(yValues);
   const yScale = createLinearScale({
     domain: yDomain,
     range: [plot.y + plot.height, plot.y],
@@ -93,6 +95,16 @@ export function buildBarChart(options: BarChartOptions): BarChartModel {
     const bars = categories.map((category, ci): BarRect => {
       const value = s.values[ci] ?? 0;
       const groupX = outer(category) ?? plot.x;
+      if (!Number.isFinite(value)) {
+        return {
+          category,
+          value,
+          x: round(groupX + offset),
+          y: baseline,
+          width: round(inner.bandwidth),
+          height: 0,
+        };
+      }
       const valuePix = yScale(value);
       const top = Math.min(valuePix, baseline);
       return {
@@ -129,8 +141,4 @@ export function buildBarChart(options: BarChartOptions): BarChartModel {
     baseline,
     series,
   };
-}
-
-function clamp(value: number, lo: number, hi: number): number {
-  return Math.min(Math.max(value, lo), hi);
 }

@@ -1,6 +1,6 @@
 import { max as maxOf } from "d3-array";
 import { defaultFormat } from "./frame.js";
-import { round } from "./types.js";
+import { clamp, round } from "./types.js";
 
 /** One row of a bar list: what it is called and how much it holds. */
 export interface BarListItem {
@@ -140,8 +140,4 @@ function fullTrackValue(items: readonly BarListItem[], max: number | undefined):
   const largest = maxOf(items, (item) => (isDrawable(item.value) ? item.value : undefined));
   const value = max !== undefined && isDrawable(max) ? max : (largest ?? 0);
   return value > 0 ? value : 1;
-}
-
-function clamp(value: number, lo: number, hi: number): number {
-  return Math.min(Math.max(value, lo), hi);
 }

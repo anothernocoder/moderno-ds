@@ -32,9 +32,13 @@ export function createLinearScale(options: LinearScaleOptions): LinearScale {
   });
 }
 
-/** Derive a rounded numeric domain from a set of values. Falls back to [0, 1]. */
+/** Derive a rounded numeric domain from finite values. Falls back to [0, 1]. */
 export function niceLinearDomain(values: Iterable<number>): [number, number] {
-  const [min, max] = extent(values);
+  const finite: number[] = [];
+  for (const value of values) {
+    if (Number.isFinite(value)) finite.push(value);
+  }
+  const [min, max] = extent(finite);
   if (min === undefined || max === undefined) return [0, 1];
   return scaleLinear()
     .domain([Math.min(0, min), Math.max(0, max)])

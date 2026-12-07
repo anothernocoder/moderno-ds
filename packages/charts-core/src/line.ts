@@ -1,7 +1,14 @@
 import type { CurveFactory } from "d3-shape";
 import { cartesianFrame, collectX, collectY, type CartesianFrame } from "./frame.js";
 import { linePath } from "./shapes.js";
-import { type AxisTick, type ChartMargin, type PlotArea, type XYPoint, round } from "./types.js";
+import {
+  type AxisTick,
+  type ChartMargin,
+  type PlotArea,
+  type XYPoint,
+  isFinitePoint,
+  round,
+} from "./types.js";
 
 /** One input series of (x, y) points. */
 export interface CartesianSeries {
@@ -51,9 +58,9 @@ export interface LineChartModel {
   series: LineSeriesModel[];
 }
 
-/** Project a series' points into pixel space using the frame's scales. */
+/** Project a series' finite points into pixel space using the frame's scales. */
 export function projectPoints(frame: CartesianFrame, points: readonly XYPoint[]): ProjectedPoint[] {
-  return points.map((value) => ({
+  return points.filter(isFinitePoint).map((value) => ({
     value,
     cx: round(frame.xScale(value.x)),
     cy: round(frame.yScale(value.y)),
