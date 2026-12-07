@@ -66,11 +66,17 @@ Write docs so a beginner (human or agent) understands them on the first read:
 - Keep examples small: one idea per example.
 - Do not repeat what the API Reference already says.
 
-### Library conventions
+### Write clean, scalable library code
 
+Code in `packages/*` is used by many apps, so keep it easy to read and easy to grow:
+
+- Give things clear names. A reader should understand a function without reading its body.
+- Keep each file and function focused on one job.
+- Follow the patterns that other components already use. Do not invent a new structure for one component.
 - Share logic through `packages/core` instead of copying it into each framework package.
-- Follow the patterns existing components use rather than inventing a new structure per component.
-- Use design tokens (`var(--*)`), never hardcoded values (enforced by `packages/core/test/components-css.test.ts`).
+- Use design tokens (`var(--*)`), never hardcoded values (enforced by `packages/core/test/components-css.test.ts` and `pnpm lint:registry`).
+- No dead exports or unused non-destructured props (ESLint enforces `no-console`, `no-debugger`, `no-unreachable`, `@typescript-eslint/no-unused-vars`, `vue/no-unused-properties`, and `vue/no-unused-emit-declarations`).
+- Add or update tests for any behavior you change.
 
 ### Test each fact once
 
