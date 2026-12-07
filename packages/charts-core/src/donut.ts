@@ -1,6 +1,6 @@
 import { pathRound } from "d3-path";
 import { arc, pie, type PieArcDatum } from "d3-shape";
-import { round } from "./types.js";
+import { clamp, round } from "./types.js";
 
 /** One input slice: a labelled share of the whole. */
 export interface DonutDatum {
@@ -63,10 +63,6 @@ interface IndexedDatum {
 /** Only a finite, positive value takes up part of the ring. */
 function isDrawable(value: number): boolean {
   return Number.isFinite(value) && value > 0;
-}
-
-function clamp(value: number, lo: number, hi: number): number {
-  return Math.min(Math.max(value, lo), hi);
 }
 
 /**

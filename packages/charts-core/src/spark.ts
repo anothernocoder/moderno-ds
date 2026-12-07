@@ -2,7 +2,7 @@ import type { CurveFactory } from "d3-shape";
 import { cartesianFrame, domainFromValues } from "./frame.js";
 import { projectPoints, type ProjectedPoint } from "./line.js";
 import { areaPath, linePath } from "./shapes.js";
-import type { PlotArea, XYPoint } from "./types.js";
+import { isFiniteDomain, isFinitePoint, type PlotArea, type XYPoint } from "./types.js";
 
 export interface SparkChartOptions {
   /** The values to plot, in x order. */
@@ -64,17 +64,18 @@ const INSET = MARKER_RADIUS;
 export function buildSparkChart(options: SparkChartOptions): SparkChartModel {
   const width = options.width ?? SPARK_SIZE.width;
   const height = options.height ?? SPARK_SIZE.height;
-  const yValues = options.points.map((p) => p.y);
+  const finitePoints = options.points.filter(isFinitePoint);
+  const yValues = finitePoints.map((p) => p.y);
   const frame = cartesianFrame({
     width,
     height,
     margin: { top: INSET, right: INSET, bottom: INSET, left: INSET },
-    xValues: options.points.map((p) => p.x),
+    xValues: finitePoints.map((p) => p.x),
     yValues,
-    yDomain: options.yDomain ?? domainFromValues(yValues),
+    yDomain: isFiniteDomain(options.yDomain) ? options.yDomain : domainFromValues(yValues),
   });
 
-  const points = projectPoints(frame, options.points);
+  const points = projectPoints(frame, finitePoints);
   const plotBottom = frame.plot.y + frame.plot.height;
   const last = points.at(-1);
 

@@ -5,6 +5,9 @@ import {
   type ChartMargin,
   type PlotArea,
   type XYPoint,
+  clamp,
+  isFiniteDomain,
+  isFinitePoint,
   plotArea,
   resolveMargin,
   round,
@@ -54,7 +57,7 @@ export function defaultFormat(value: number): string {
  * collapsing onto the range start.
  */
 export function domainFromValues(values: readonly number[]): [number, number] {
-  const [min, max] = extent(values);
+  const [min, max] = extent(values.filter(Number.isFinite));
   if (min === undefined || max === undefined) return [0, 1];
   if (min === max) return [min - 1, max + 1];
   return [min, max];
@@ -73,9 +76,13 @@ export function cartesianFrame(options: CartesianFrameOptions): CartesianFrame {
   const plot = plotArea(options.width, options.height, margin);
   const format = options.format ?? defaultFormat;
 
-  const xDomain = options.xDomain ?? domainFromValues(options.xValues);
+  const xDomain = isFiniteDomain(options.xDomain)
+    ? options.xDomain
+    : domainFromValues(options.xValues);
   // y defaults include 0 and round outward so the baseline and ticks are tidy.
-  const yDomain = options.yDomain ?? niceLinearDomain(options.yValues);
+  const yDomain = isFiniteDomain(options.yDomain)
+    ? options.yDomain
+    : niceLinearDomain(options.yValues);
 
   const xScale = createLinearScale({
     domain: xDomain,
@@ -100,16 +107,12 @@ export function cartesianFrame(options: CartesianFrameOptions): CartesianFrame {
   };
 }
 
-function clamp(value: number, lo: number, hi: number): number {
-  return Math.min(Math.max(value, lo), hi);
-}
-
-/** Flatten every series' x values into one array. */
+/** Flatten every series' finite points' x values into one array. */
 export function collectX(series: readonly { points: readonly XYPoint[] }[]): number[] {
-  return series.flatMap((s) => s.points.map((p) => p.x));
+  return series.flatMap((s) => s.points.filter(isFinitePoint).map((p) => p.x));
 }
 
-/** Flatten every series' y values into one array. */
+/** Flatten every series' finite points' y values into one array. */
 export function collectY(series: readonly { points: readonly XYPoint[] }[]): number[] {
-  return series.flatMap((s) => s.points.map((p) => p.y));
+  return series.flatMap((s) => s.points.filter(isFinitePoint).map((p) => p.y));
 }

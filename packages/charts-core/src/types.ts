@@ -63,3 +63,17 @@ export function round(value: number, decimals = 2): number {
   const f = 10 ** decimals;
   return Math.round(value * f) / f;
 }
+
+export function clamp(value: number, lo: number, hi: number): number {
+  return Math.min(Math.max(value, lo), hi);
+}
+
+export function isFinitePoint(point: XYPoint): boolean {
+  return Number.isFinite(point.x) && Number.isFinite(point.y);
+}
+
+export function isFiniteDomain(
+  domain: readonly [number, number] | undefined,
+): domain is readonly [number, number] {
+  return domain !== undefined && Number.isFinite(domain[0]) && Number.isFinite(domain[1]);
+}
