@@ -50,21 +50,6 @@
   outline-width: 2px;
   outline-offset: 2px;
 }
-/* Disabled — the base layer dims `[data-disabled]`, which Ark stamps on the
-   item; a native `disabled` set without Ark (or before it hydrates) gets the
-   same dimmed, inert look here, like Button. */
-[data-scope="accordion"][data-part="item-trigger"]:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
-/* Ark stamps data-disabled on a disabled item and on its content and
-   indicator, and the trigger inside it is :disabled — the base layer and
-   the rule above would dim each of them again inside an item already at
-   0.5. Dim the item once and leave its parts opaque. This rule must stay
-   after the :disabled one: same specificity, so order decides. */
-[data-scope="accordion"][data-part="item"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 /* The indicator holds the consumer's icon (a chevron) and turns half a
    circle when its item opens. */
 [data-scope="accordion"][data-part="item-indicator"] {

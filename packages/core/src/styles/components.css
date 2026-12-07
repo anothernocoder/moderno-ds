@@ -40,10 +40,19 @@
     outline-offset: 2px;
   }
 
-  /* Shared disabled affordance. */
-  :where([data-scope])[data-disabled] {
+  /*
+   * Shared disabled affordance: dims both Ark's [data-disabled] and native
+   * :disabled once on the outermost disabled part, and leaves nested disabled
+   * descendants opaque so stacking never multiplies opacity.
+   */
+  :where([data-scope]):is([data-disabled], :disabled) {
     pointer-events: none;
     opacity: 0.5;
+  }
+
+  :where([data-scope]:is([data-disabled], :disabled))
+    :where([data-scope]):is([data-disabled], :disabled) {
+    opacity: 1;
   }
 }
 
@@ -99,21 +108,6 @@
     outline-style: solid;
     outline-width: 2px;
     outline-offset: 2px;
-  }
-  /* Disabled — the base layer dims `[data-disabled]`, which Ark stamps on the
-     item; a native `disabled` set without Ark (or before it hydrates) gets the
-     same dimmed, inert look here, like Button. */
-  [data-scope="accordion"][data-part="item-trigger"]:disabled {
-    pointer-events: none;
-    opacity: 0.5;
-  }
-  /* Ark stamps data-disabled on a disabled item and on its content and
-     indicator, and the trigger inside it is :disabled — the base layer and
-     the rule above would dim each of them again inside an item already at
-     0.5. Dim the item once and leave its parts opaque. This rule must stay
-     after the :disabled one: same specificity, so order decides. */
-  [data-scope="accordion"][data-part="item"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
   /* The indicator holds the consumer's icon (a chevron) and turns half a
      circle when its item opens. */
@@ -345,14 +339,6 @@
     grid-template-columns: auto auto;
     align-items: center;
     gap: var(--spacing-2) var(--spacing-4);
-  }
-  /*
-   * Ark stamps data-disabled on EVERY part, and the base layer dims anything
-   * carrying it (the angle field's parts too) — nesting would multiply the
-   * opacity. Dim the root once and leave everything inside it opaque.
-   */
-  [data-scope="angle-slider"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
   /* The label names the dial and the field, so it spans both. */
   [data-scope="angle-slider"][data-part="label"] {
@@ -760,14 +746,6 @@
     color: var(--accent-foreground);
   }
 
-  /* Disabled — the base layer's affordance keys off `[data-disabled]`, which an
-     Ark machine stamps; Button has no machine, so a native `disabled` needs the
-     same dimmed, inert look spelled out on `:disabled`. */
-  [data-scope="button"][data-part="root"]:disabled {
-    pointer-events: none;
-    opacity: 0.5;
-  }
-
   /* ────────────────────────── Callout ─────────────────────────── *
    * `calloutRecipe` variant on the root part. No Ark machine — a static note,
    * so every attribute comes from the recipe. Anatomy:
@@ -1114,20 +1092,6 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
-  /* A trigger with nowhere to go is dead: Ark sets the native `disabled` on
-     prev at the first page and next at the last. It looks the same as
-     data-disabled, so a trigger disabled before Ark hydrates reads as one too. */
-  [data-scope="carousel"][data-part="prev-trigger"]:disabled,
-  [data-scope="carousel"][data-part="next-trigger"]:disabled,
-  [data-scope="carousel"][data-part="autoplay-trigger"]:disabled,
-  [data-scope="carousel"][data-part="indicator"]:disabled,
-  [data-scope="carousel"][data-part="prev-trigger"][data-disabled],
-  [data-scope="carousel"][data-part="next-trigger"][data-disabled],
-  [data-scope="carousel"][data-part="autoplay-trigger"][data-disabled],
-  [data-scope="carousel"][data-part="indicator"][data-disabled] {
-    pointer-events: none;
-    opacity: 0.5;
-  }
 
   [data-scope="carousel"][data-part="progress-text"] {
     color: var(--muted-foreground);
@@ -1347,14 +1311,6 @@
     gap: var(--spacing-2);
     cursor: pointer;
   }
-  /*
-   * Ark stamps data-disabled on EVERY part, and the base layer dims anything
-   * carrying it — nesting would multiply the opacity. Dim the root once and
-   * leave its parts opaque.
-   */
-  [data-scope="checkbox"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
-  }
   [data-scope="checkbox"][data-part="control"] {
     display: inline-flex;
     align-items: center;
@@ -1570,15 +1526,6 @@
   }
   [data-scope="color-picker"][data-part="value-text"] {
     white-space: nowrap;
-  }
-  /*
-   * Ark stamps data-disabled on the control and the trigger of a disabled
-   * picker as well as on the root, and the base layer dims anything carrying
-   * it — nesting would multiply the opacity. Dim the root once and leave its
-   * parts opaque.
-   */
-  [data-scope="color-picker"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
 
   /* A swatch — in the trigger and in each preset button. Ark paints it with
@@ -1867,14 +1814,6 @@
   [data-scope="combobox"][data-part="control"][data-disabled] {
     background-color: var(--muted);
   }
-  /*
-   * Ark stamps data-disabled on the control AND on the buttons inside it, and
-   * the base layer dims anything carrying it — nesting would multiply the
-   * opacity. Dim the control once and leave its parts opaque.
-   */
-  [data-scope="combobox"][data-part="control"][data-disabled] :where([data-part]) {
-    opacity: 1;
-  }
   /* The input fills the box and draws no border or ring: the box does. */
   [data-scope="combobox"][data-part="input"] {
     flex: 1;
@@ -1984,14 +1923,6 @@
   }
   [data-scope="combobox"][data-part="item-indicator"] {
     flex: none;
-  }
-  /*
-   * Ark stamps data-disabled on a disabled item and on its item-text, and the
-   * base layer dims anything carrying it — nesting would multiply the opacity.
-   * Dim the item once and leave what is inside it opaque.
-   */
-  [data-scope="combobox"][data-part="item"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
   /* What the list says when the filter leaves nothing: quiet, and as tall as
      one item so the surface does not jump. */
@@ -2170,15 +2101,6 @@
      shows it with its fill, not with a second ring of its own. */
   [data-scope="date-picker"]:is([data-part="trigger"], [data-part="clear-trigger"]):focus-visible {
     outline: none;
-  }
-  /*
-   * Ark stamps data-disabled on the label and the box of a disabled picker as
-   * well as on the root, and the base layer dims anything carrying it —
-   * nesting would multiply the opacity. Dim the root once and leave its parts
-   * opaque.
-   */
-  [data-scope="date-picker"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
 
   /* The calendar: a floating surface, the popover fill with the 1px --border
@@ -2951,14 +2873,6 @@
     gap: var(--spacing-2) var(--spacing-1);
     min-width: 0;
   }
-  /*
-   * Ark stamps data-disabled on the area AND on the preview and input inside
-   * it, and the base layer dims anything carrying it — nesting would multiply
-   * the opacity. Dim the area once and leave its parts opaque.
-   */
-  [data-scope="editable"][data-part="area"][data-disabled] :where([data-part]) {
-    opacity: 1;
-  }
   /* The label spans the text and its buttons, above them, as in a Field. */
   [data-scope="editable"][data-part="label"] {
     grid-column: 1 / -1;
@@ -3097,14 +3011,6 @@
   [data-scope="editable"][data-part="cancel-trigger"]:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: -2px;
-  }
-  /* Ark disables the buttons natively; they get the base layer's dimmed,
-     inert look spelled out on `:disabled`, as Button does. */
-  [data-scope="editable"][data-part="edit-trigger"]:disabled,
-  [data-scope="editable"][data-part="submit-trigger"]:disabled,
-  [data-scope="editable"][data-part="cancel-trigger"]:disabled {
-    pointer-events: none;
-    opacity: 0.5;
   }
   [data-scope="editable"][data-part="edit-trigger"] svg,
   [data-scope="editable"][data-part="submit-trigger"] svg,
@@ -3438,16 +3344,6 @@
     color: var(--muted-foreground);
   }
 
-  /*
-   * Ark stamps data-disabled on the zone, the lists, each row and each remove
-   * button of a disabled upload as well as on the root, and the base layer
-   * dims anything carrying it — nesting would multiply the opacity. Dim the
-   * root once and leave its parts opaque.
-   */
-  [data-scope="file-upload"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
-  }
-
   /* The lists: one row per file, accepted files first, then the ones turned
      away. */
   [data-scope="file-upload"][data-part="item-group"] {
@@ -3761,13 +3657,6 @@
     outline-offset: -2px;
   }
 
-  /* A native `disabled` looks the same as Ark's data-disabled (3be5002). */
-  [data-scope="menu"]:is([data-part="trigger"], [data-part="context-trigger"]):disabled,
-  [data-scope="menu"]:is([data-part="trigger"], [data-part="context-trigger"])[data-disabled] {
-    pointer-events: none;
-    opacity: 0.5;
-  }
-
   /* The open/close affordance inside the trigger turns over while open. */
   [data-scope="menu"][data-part="indicator"] {
     display: inline-flex;
@@ -3840,15 +3729,6 @@
     align-items: center;
     justify-content: center;
     width: var(--spacing-4);
-  }
-  /*
-   * Ark stamps data-disabled on a disabled item and on its item-text and
-   * item-indicator, and the base layer dims anything carrying it — nesting
-   * would multiply the opacity. Dim the item once and leave what is inside it
-   * opaque.
-   */
-  [data-scope="menu"][data-part="item"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
 
   [data-scope="menu"][data-part="item-group"] {
@@ -4056,16 +3936,6 @@
     background-color: var(--accent);
     color: var(--accent-foreground);
   }
-  /* A stepper at its bound is dead: Ark sets the native `disabled` and
-     data-disabled on it. Both look the same, so a stepper disabled before Ark
-     hydrates reads as one too. */
-  [data-scope="number-input"][data-part="decrement-trigger"]:disabled,
-  [data-scope="number-input"][data-part="increment-trigger"]:disabled,
-  [data-scope="number-input"][data-part="decrement-trigger"][data-disabled],
-  [data-scope="number-input"][data-part="increment-trigger"][data-disabled] {
-    pointer-events: none;
-    opacity: 0.5;
-  }
   /* The scrubber is a handle the user drags sideways; Ark sets its cursor
      inline. Inside the box it leads the input, like an icon. */
   [data-scope="number-input"][data-part="scrubber"] {
@@ -4084,16 +3954,6 @@
     font-size: var(--text-ui-sm);
     line-height: var(--leading-ui-sm);
     font-variant-numeric: tabular-nums;
-  }
-  /*
-   * Ark stamps data-disabled on EVERY part of a disabled number input, and
-   * the base layer and the stepper rule above dim anything carrying it —
-   * nesting would multiply the opacity. Dim the root once and leave its parts
-   * opaque. This rule must stay after the stepper one: same specificity, so
-   * order decides.
-   */
-  [data-scope="number-input"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
 
   /* Density driven by the recipe's data-size on the root: the box's height,
@@ -4224,22 +4084,6 @@
     ):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: -2px;
-  }
-  /* A trigger with nowhere to go is dead: Ark sets the native `disabled`
-     and data-disabled on it. Both look the same, so a trigger disabled
-     before Ark hydrates reads as one too. */
-  [data-scope="pagination"][data-part="first-trigger"]:disabled,
-  [data-scope="pagination"][data-part="prev-trigger"]:disabled,
-  [data-scope="pagination"][data-part="next-trigger"]:disabled,
-  [data-scope="pagination"][data-part="last-trigger"]:disabled,
-  [data-scope="pagination"][data-part="item"]:disabled,
-  [data-scope="pagination"][data-part="first-trigger"][data-disabled],
-  [data-scope="pagination"][data-part="prev-trigger"][data-disabled],
-  [data-scope="pagination"][data-part="next-trigger"][data-disabled],
-  [data-scope="pagination"][data-part="last-trigger"][data-disabled],
-  [data-scope="pagination"][data-part="item"][data-disabled] {
-    pointer-events: none;
-    opacity: 0.5;
   }
   /* The ellipsis takes a page button's footprint, so the row keeps its
      rhythm when Ark swaps a page for it. */
@@ -4762,16 +4606,6 @@
   [data-scope="radio-group"][data-part="root"][data-orientation="horizontal"] > [data-part="label"] {
     flex-basis: 100%;
   }
-  /*
-   * Ark stamps data-disabled on every part of a disabled item (and on every
-   * part of a disabled group), and the base layer dims anything carrying it —
-   * nesting would multiply the opacity. Dim the outermost disabled part once
-   * and leave what is inside it opaque.
-   */
-  [data-scope="radio-group"][data-part="root"][data-disabled] :where([data-part]),
-  [data-scope="radio-group"][data-part="item"][data-disabled] :where([data-part]) {
-    opacity: 1;
-  }
   [data-scope="radio-group"][data-part="label"] {
     font-size: var(--text-ui-md);
     font-weight: var(--font-weight-medium);
@@ -5081,16 +4915,6 @@
   [data-scope="segment-group"][data-part="root"][data-invalid] {
     border-color: var(--destructive);
   }
-  /*
-   * Ark stamps data-disabled on the root, the indicator and every item part of
-   * a disabled group, and on every part of a disabled item; the base layer dims
-   * anything carrying it, and nesting would multiply the opacity. Dim the
-   * outermost disabled part once and leave what is inside it opaque.
-   */
-  [data-scope="segment-group"][data-part="root"][data-disabled] :where([data-part]),
-  [data-scope="segment-group"][data-part="item"][data-disabled] :where([data-part]) {
-    opacity: 1;
-  }
   /* One segment: its text (and icon) centred. It shrinks below its content in
      a narrow container, and its text ends in an ellipsis instead of breaking
      the track. The border stays transparent unless no indicator is showing. */
@@ -5334,14 +5158,6 @@
     align-items: center;
     gap: var(--spacing-2) var(--spacing-3);
     width: 100%;
-  }
-  /*
-   * Ark stamps data-disabled on EVERY part, and the base layer dims anything
-   * carrying it — nesting would multiply the opacity. Dim the root once and
-   * leave its parts opaque.
-   */
-  [data-scope="slider"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
   [data-scope="slider"][data-part="label"] {
     grid-column: 1;
@@ -5680,7 +5496,9 @@
   [data-scope="sortable-list"][data-part="item-handle"][data-dragging="pointer"] {
     cursor: grabbing;
   }
-  [data-scope="sortable-list"][data-part="item-handle"]:disabled {
+  [data-scope="sortable-list"][data-part="item-handle"]:is([data-disabled], :disabled) {
+    opacity: 0.5;
+    pointer-events: none;
     cursor: default;
   }
 
@@ -5901,15 +5719,6 @@
   [data-scope="splitter"][data-part="resize-trigger-indicator"][data-dragging] {
     background-color: var(--primary);
   }
-  /*
-   * Ark stamps data-disabled on a disabled trigger AND its indicator, and the
-   * base layer dims anything carrying it — nesting would multiply the
-   * opacity. Dim the trigger once and leave its grip opaque.
-   */
-  [data-scope="splitter"][data-part="resize-trigger"][data-disabled]
-    > [data-part="resize-trigger-indicator"] {
-    opacity: 1;
-  }
 
   /* ─────────────────────────── Switch ─────────────────────────── *
    * `switchRecipe` size on the root part; every visual state is Ark's own
@@ -5924,14 +5733,6 @@
     align-items: center;
     gap: var(--spacing-2);
     cursor: pointer;
-  }
-  /*
-   * Ark stamps data-disabled on EVERY part, and the base layer dims anything
-   * carrying it — nesting would multiply the opacity. Dim the root once and
-   * leave its parts opaque.
-   */
-  [data-scope="switch"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
   [data-scope="switch"][data-part="root"][data-readonly] {
     cursor: default;
@@ -6099,13 +5900,6 @@
     outline-style: solid;
     outline-width: 2px;
     outline-offset: -2px;
-  }
-  /* Disabled — the base layer dims `[data-disabled]`, which Ark stamps; a
-     native `disabled` set without Ark (or before it hydrates) gets the same
-     dimmed, inert look here, like Button. */
-  [data-scope="tabs"][data-part="trigger"]:disabled {
-    pointer-events: none;
-    opacity: 0.5;
   }
   /* Ark sets the indicator's position, offset and transition property
      inline; the stylesheet gives it a shape per variant and the timing. */
@@ -6404,14 +6198,6 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
-  /*
-   * Ark stamps data-disabled on EVERY part of a disabled tags input, and the
-   * base layer dims anything carrying it — nesting would multiply the
-   * opacity. Dim the root once and leave its parts opaque.
-   */
-  [data-scope="tags-input"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
-  }
 
   /* Density driven by the recipe's data-size on the root: the box's floor,
      each tag's height and the type. `lg` exceeds the top spacing slot, so it
@@ -6628,16 +6414,10 @@
     color: var(--accent-foreground);
   }
 
-  /* Both buttons ring inside their own box, and a native `disabled` looks the
-     same as Ark's data-disabled (3be5002). */
+  /* Both buttons ring inside their own box. */
   [data-scope="toast"]:is([data-part="action-trigger"], [data-part="close-trigger"]):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: -2px;
-  }
-  [data-scope="toast"]:is([data-part="action-trigger"], [data-part="close-trigger"]):disabled,
-  [data-scope="toast"]:is([data-part="action-trigger"], [data-part="close-trigger"])[data-disabled] {
-    opacity: 0.5;
-    pointer-events: none;
   }
 
   /* Status tints, from Ark's data-type. Written per type rather than through
@@ -6719,14 +6499,6 @@
     background-color: var(--accent);
     color: var(--accent-foreground);
   }
-  /* Disabled — the base layer dims `[data-disabled]`, which Ark stamps; a
-     native `disabled` set without Ark (or before it hydrates) gets the same
-     dimmed, inert look here, like Button. */
-  [data-scope="toggle"][data-part="root"]:disabled,
-  [data-scope="toggle-group"][data-part="item"]:disabled {
-    pointer-events: none;
-    opacity: 0.5;
-  }
 
   /* Toggle — outline draws a border on the --background, like an outline
      Button. */
@@ -6803,17 +6575,6 @@
     min-width: calc(var(--spacing-8) + var(--spacing-2));
     padding-inline: var(--spacing-4);
     font-size: var(--text-ui-lg);
-  }
-  /*
-   * Ark stamps data-disabled on a disabled Toggle's Indicator and on the root
-   * and every item of a disabled group, and both the base layer and the
-   * :disabled rule above dim them — nesting would multiply the opacity. Dim
-   * the root once and leave its parts opaque. This rule must stay after the
-   * :disabled one: same specificity, so order decides.
-   */
-  [data-scope="toggle"][data-part="root"][data-disabled] :where([data-part]),
-  [data-scope="toggle-group"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
   @media (prefers-reduced-motion: reduce) {
     [data-scope="toggle"][data-part="root"],
@@ -7088,14 +6849,6 @@
     align-items: start;
     gap: var(--spacing-2) var(--spacing-4);
     max-width: 100%;
-  }
-  /*
-   * The machine stamps data-disabled on EVERY part, and the base layer dims
-   * anything carrying it (the fields' parts too) — nesting would multiply
-   * the opacity. Dim the root once and leave everything inside it opaque.
-   */
-  [data-scope="vector-pad"][data-part="root"][data-disabled] :where([data-part]) {
-    opacity: 1;
   }
   /* The label names the pad and the fields, so it spans both columns. */
   [data-scope="vector-pad"][data-part="label"] {

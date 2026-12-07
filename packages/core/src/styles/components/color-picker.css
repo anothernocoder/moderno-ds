@@ -62,15 +62,6 @@
 [data-scope="color-picker"][data-part="value-text"] {
   white-space: nowrap;
 }
-/*
- * Ark stamps data-disabled on the control and the trigger of a disabled
- * picker as well as on the root, and the base layer dims anything carrying
- * it — nesting would multiply the opacity. Dim the root once and leave its
- * parts opaque.
- */
-[data-scope="color-picker"][data-part="root"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 
 /* A swatch — in the trigger and in each preset button. Ark paints it with
    its colour inline; a see-through colour is shown over a checkerboard, so

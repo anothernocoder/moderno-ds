@@ -93,10 +93,6 @@ describe("@moderno-ui/core components.css — DatePicker", () => {
     expect(prop(ruleDecls(`${SCOPE}[data-part="table-row"] > *`), "padding")).toBe("0");
   });
 
-  it("dims a disabled date picker once: its parts are reset", () => {
-    expect(prop(ruleDecls(`${ROOT}[data-disabled] :where([data-part])`), "opacity")).toBe("1");
-  });
-
   it("draws the calendar from the popover slots with a 1px --border edge", () => {
     const content = ruleDecls(CONTENT);
     expect(prop(content, "background-color")).toBe("var(--popover)");

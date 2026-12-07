@@ -141,3 +141,62 @@ describe("@moderno-ui/core components.css — bordered controls ring inset", () 
     ]);
   });
 });
+
+/*
+ * `_base.css` owns both `[data-disabled]` / `:disabled` dimming and the
+ * nested-part single-dimming reset. Component partials must not copy-paste
+ * per-scope `[data-disabled] … :where([data-part]) { opacity: 1 }` resets or
+ * redundant `:disabled { opacity: 0.5 }` rules (only `sortable-list` opts out
+ * of root/item dimming and re-dims its handle).
+ */
+describe("@moderno-ui/core components.css — _base.css owns disabled dimming", () => {
+  const scopePartials = partialNames().filter((name) => name !== "_base" && name !== "_hidden");
+
+  it("contains no per-partial nested disabled opacity reset workarounds", () => {
+    const offenders: string[] = [];
+    for (const name of scopePartials) {
+      const partialRoot = postcss.parse(readPartial(name));
+      partialRoot.walkRules((rule: Rule) => {
+        const declProps = new Set<string>();
+        rule.walkDecls((d) => {
+          declProps.add(d.prop);
+        });
+        if (!declProps.has("opacity")) return;
+        for (const sel of rule.selectors) {
+          const normalized = normalizeSelector(sel);
+          if (/\[data-disabled\].*(?:\s|>)(\s*:where\()?\[data-part/.test(normalized)) {
+            offenders.push(`${name}.css: ${normalized}`);
+          }
+        }
+      });
+    }
+    expect(
+      offenders,
+      "Move disabled dimming/reset logic to _base.css instead of per-partial opacity resets",
+    ).toEqual([]);
+  });
+
+  it("contains no redundant per-partial :disabled dimming rules outside sortable-list", () => {
+    const offenders: string[] = [];
+    for (const name of scopePartials) {
+      if (name === "sortable-list") continue;
+      const partialRoot = postcss.parse(readPartial(name));
+      partialRoot.walkRules((rule: Rule) => {
+        const props = new Map<string, string>();
+        rule.walkDecls((d) => {
+          props.set(d.prop, d.value.trim());
+        });
+        if (props.get("opacity") !== "0.5") return;
+        for (const sel of rule.selectors) {
+          if (/:disabled\b|\[data-disabled\]/.test(sel)) {
+            offenders.push(`${name}.css: ${normalizeSelector(sel)}`);
+          }
+        }
+      });
+    }
+    expect(
+      offenders,
+      "Delete per-partial :disabled/[data-disabled] { opacity: 0.5 } rules — _base.css handles both",
+    ).toEqual([]);
+  });
+});

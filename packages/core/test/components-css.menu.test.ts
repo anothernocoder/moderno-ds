@@ -21,11 +21,9 @@ function topLevelDecls(selector: string): Declaration[] {
 }
 
 /*
- * The trigger and the context trigger are native <button>s, so the browser's
- * defaults leak through unless the sheet overrides them: the UA `buttonface`
- * fill (the trigger paints --background, the context trigger has none of its
- * own), and a native `disabled` that must look the same as `data-disabled`
- * (3be5002).
+ * The trigger and the context trigger are native <button>s, so the UA
+ * `buttonface` fill leaks through unless overridden (the trigger paints
+ * --background, the context trigger has none of its own).
  */
 describe("@moderno-ui/core components.css — Menu's buttons", () => {
   const BUTTONS = ["trigger", "context-trigger"] as const;
@@ -41,12 +39,6 @@ describe("@moderno-ui/core components.css — Menu's buttons", () => {
     expect(prop(topLevelDecls(`${SCOPE}[data-part="context-trigger"]`), "background-color")).toBe(
       "transparent",
     );
-  });
-
-  it.each([":disabled", "[data-disabled]"])("dims both buttons on %s", (state) => {
-    const decls = ruleDecls(root, `${EVERY_BUTTON}${state}`);
-    expect(prop(decls, "opacity")).toBe("0.5");
-    expect(prop(decls, "pointer-events")).toBe("none");
   });
 
   it("draws the focus ring inside both buttons", () => {
@@ -88,16 +80,6 @@ describe("@moderno-ui/core components.css — Menu's surface", () => {
     root.walkDecls("font-weight", (decl) => {
       expect(decl.value).toMatch(/^var\(--font-weight-[a-z]+\)$/);
     });
-  });
-
-  /*
-   * Ark stamps data-disabled on a disabled item and on its item-text and
-   * item-indicator; the base layer dims each, so without a reset the label
-   * and check of a disabled checkbox or radio item multiply to 0.25.
-   */
-  it("dims a disabled item once: its parts are reset to full opacity", () => {
-    const reset = `${SCOPE}[data-part="item"][data-disabled] :where([data-part])`;
-    expect(prop(ruleDecls(root, reset), "opacity")).toBe("1");
   });
 
   it("highlights an item with --accent", () => {

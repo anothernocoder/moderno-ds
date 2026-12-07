@@ -108,15 +108,6 @@ describe("@moderno-ui/core components.css — Editable", () => {
     expect(declsOf(`${INPUT}:focus-visible`)["outline"]).toBe("2px solid var(--ring)");
   });
 
-  it("dims a disabled editable once: the parts in its area are reset", () => {
-    expect(
-      prop(
-        ruleDecls(root, `${SCOPE}[data-part="area"][data-disabled] :where([data-part])`),
-        "opacity",
-      ),
-    ).toBe("1");
-  });
-
   it("never sets display on a part a size rule reaches, so Ark's `hidden` holds", () => {
     for (const rule of rules()) {
       if (!rule.selector.includes("[data-size=")) continue;

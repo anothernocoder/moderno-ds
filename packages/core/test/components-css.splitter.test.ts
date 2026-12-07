@@ -71,15 +71,6 @@ describe("@moderno-ui/core components.css — Splitter", () => {
     }
   });
 
-  it("dims a disabled trigger once: its grip is reset", () => {
-    expect(
-      prop(
-        ruleDecls(root, `${TRIGGER}[data-disabled] > [data-part="resize-trigger-indicator"]`),
-        "opacity",
-      ),
-    ).toBe("1");
-  });
-
   it("frames the enclosed variant with the border and radius slots", () => {
     const decls = ruleDecls(
       root,

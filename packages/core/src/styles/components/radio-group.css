@@ -24,16 +24,6 @@
 [data-scope="radio-group"][data-part="root"][data-orientation="horizontal"] > [data-part="label"] {
   flex-basis: 100%;
 }
-/*
- * Ark stamps data-disabled on every part of a disabled item (and on every
- * part of a disabled group), and the base layer dims anything carrying it —
- * nesting would multiply the opacity. Dim the outermost disabled part once
- * and leave what is inside it opaque.
- */
-[data-scope="radio-group"][data-part="root"][data-disabled] :where([data-part]),
-[data-scope="radio-group"][data-part="item"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 [data-scope="radio-group"][data-part="label"] {
   font-size: var(--text-ui-md);
   font-weight: var(--font-weight-medium);

@@ -82,22 +82,6 @@
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-/* A trigger with nowhere to go is dead: Ark sets the native `disabled`
-   and data-disabled on it. Both look the same, so a trigger disabled
-   before Ark hydrates reads as one too. */
-[data-scope="pagination"][data-part="first-trigger"]:disabled,
-[data-scope="pagination"][data-part="prev-trigger"]:disabled,
-[data-scope="pagination"][data-part="next-trigger"]:disabled,
-[data-scope="pagination"][data-part="last-trigger"]:disabled,
-[data-scope="pagination"][data-part="item"]:disabled,
-[data-scope="pagination"][data-part="first-trigger"][data-disabled],
-[data-scope="pagination"][data-part="prev-trigger"][data-disabled],
-[data-scope="pagination"][data-part="next-trigger"][data-disabled],
-[data-scope="pagination"][data-part="last-trigger"][data-disabled],
-[data-scope="pagination"][data-part="item"][data-disabled] {
-  pointer-events: none;
-  opacity: 0.5;
-}
 /* The ellipsis takes a page button's footprint, so the row keeps its
    rhythm when Ark swaps a page for it. */
 [data-scope="pagination"][data-part="ellipsis"] {

@@ -269,15 +269,18 @@ function resolve(prop: string, path: El[]): Winner | undefined {
   let order = 0;
   root.walkRules((rule) => {
     order += 1;
+    const values: string[] = [];
+    rule.walkDecls((decl) => {
+      const value = paints(prop, decl.prop, decl.value);
+      if (value !== undefined) values.push(value);
+    });
+    if (values.length === 0) return;
     const layer = layerOf(rule);
     const at = order;
     for (const selector of splitList(rule.selector)) {
       if (!matchesSelector(selector, path)) continue;
       const specificity = specificityOf(selector);
-      rule.walkDecls((decl) => {
-        const value = paints(prop, decl.prop, decl.value);
-        if (value !== undefined) matches.push({ value, selector, specificity, layer, order: at });
-      });
+      for (const value of values) matches.push({ value, selector, specificity, layer, order: at });
     }
   });
   if (matches.length === 0) return undefined;
@@ -455,4 +458,222 @@ describe("components.css cascade — Editable keeps its own size inside a Field"
       }
     });
   }
+});
+
+function partEl(
+  scope: string,
+  part: string,
+  opts: { dataDisabled?: boolean; nativeDisabled?: boolean; tag?: string } = {},
+): El {
+  const attrs: Record<string, string> = { "data-scope": scope, "data-part": part };
+  if (opts.dataDisabled) attrs["data-disabled"] = "";
+  const pseudos = new Set<string>();
+  if (opts.nativeDisabled) pseudos.add("disabled");
+  return { tag: opts.tag ?? "div", attrs, pseudos };
+}
+
+describe("components.css cascade — disabled dims once across every scope", () => {
+  const NATIVE_BUTTONS: [string, string][] = [
+    ["button", "root"],
+    ["accordion", "item-trigger"],
+    ["carousel", "prev-trigger"],
+    ["editable", "edit-trigger"],
+    ["menu", "trigger"],
+    ["number-input", "increment-trigger"],
+    ["pagination", "prev-trigger"],
+    ["tabs", "trigger"],
+    ["toast", "action-trigger"],
+    ["toggle", "root"],
+    ["toggle-group", "item"],
+    ["select", "trigger"],
+  ];
+
+  it.each(NATIVE_BUTTONS)(
+    "dims %s/%s to 0.5 and pointer-events: none for both [data-disabled] and native :disabled",
+    (scope, part) => {
+      for (const mode of [{ dataDisabled: true }, { nativeDisabled: true }]) {
+        const path = [partEl(scope, part, { ...mode, tag: "button" })];
+        expect(resolve("opacity", path)?.value).toBe("0.5");
+        expect(resolve("pointer-events", path)?.value).toBe("none");
+      }
+    },
+  );
+
+  const NESTED_DISABLED: { name: string; path: El[] }[] = [
+    {
+      name: "Select root > trigger",
+      path: [
+        partEl("select", "root", { dataDisabled: true }),
+        partEl("select", "trigger", { dataDisabled: true, nativeDisabled: true, tag: "button" }),
+      ],
+    },
+    {
+      name: "Select item > item-text",
+      path: [
+        partEl("select", "item", { dataDisabled: true }),
+        partEl("select", "item-text", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "PinInput root > control > input",
+      path: [
+        partEl("pin-input", "root", { dataDisabled: true }),
+        partEl("pin-input", "control", { dataDisabled: true }),
+        partEl("pin-input", "input", { dataDisabled: true, nativeDisabled: true, tag: "input" }),
+      ],
+    },
+    {
+      name: "Field root > label",
+      path: [
+        partEl("field", "root", { dataDisabled: true }),
+        partEl("field", "label", { dataDisabled: true, tag: "label" }),
+      ],
+    },
+    {
+      name: "Field root > input",
+      path: [
+        partEl("field", "root", { dataDisabled: true }),
+        partEl("field", "input", { dataDisabled: true, nativeDisabled: true, tag: "input" }),
+      ],
+    },
+    {
+      name: "Combobox root > control",
+      path: [
+        partEl("combobox", "root", { dataDisabled: true }),
+        partEl("combobox", "control", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "Combobox root > control > trigger",
+      path: [
+        partEl("combobox", "root", { dataDisabled: true }),
+        partEl("combobox", "control", { dataDisabled: true }),
+        partEl("combobox", "trigger", { dataDisabled: true, nativeDisabled: true, tag: "button" }),
+      ],
+    },
+    {
+      name: "Combobox item > item-text",
+      path: [
+        partEl("combobox", "item", { dataDisabled: true }),
+        partEl("combobox", "item-text", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "Editable root > area",
+      path: [
+        partEl("editable", "root", { dataDisabled: true }),
+        partEl("editable", "area", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "Editable root > control > edit-trigger",
+      path: [
+        partEl("editable", "root", { dataDisabled: true }),
+        partEl("editable", "control", { dataDisabled: true }),
+        partEl("editable", "edit-trigger", {
+          dataDisabled: true,
+          nativeDisabled: true,
+          tag: "button",
+        }),
+      ],
+    },
+    {
+      name: "Field root > Button root (cross-scope)",
+      path: [
+        partEl("field", "root", { dataDisabled: true }),
+        partEl("button", "root", { nativeDisabled: true, tag: "button" }),
+      ],
+    },
+    {
+      name: "Accordion item > item-trigger",
+      path: [
+        partEl("accordion", "item", { dataDisabled: true }),
+        partEl("accordion", "item-trigger", {
+          dataDisabled: true,
+          nativeDisabled: true,
+          tag: "button",
+        }),
+      ],
+    },
+    {
+      name: "Menu item > item-text",
+      path: [
+        partEl("menu", "item", { dataDisabled: true }),
+        partEl("menu", "item-text", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "Toggle root > indicator",
+      path: [
+        partEl("toggle", "root", { dataDisabled: true, nativeDisabled: true, tag: "button" }),
+        partEl("toggle", "indicator", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "ToggleGroup root > item",
+      path: [
+        partEl("toggle-group", "root", { dataDisabled: true }),
+        partEl("toggle-group", "item", { dataDisabled: true, nativeDisabled: true, tag: "button" }),
+      ],
+    },
+    {
+      name: "Checkbox root > control",
+      path: [
+        partEl("checkbox", "root", { dataDisabled: true }),
+        partEl("checkbox", "control", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "Switch root > control",
+      path: [
+        partEl("switch", "root", { dataDisabled: true }),
+        partEl("switch", "control", { dataDisabled: true }),
+      ],
+    },
+    {
+      name: "NumberInput root > control > increment-trigger",
+      path: [
+        partEl("number-input", "root", { dataDisabled: true }),
+        partEl("number-input", "control", { dataDisabled: true }),
+        partEl("number-input", "increment-trigger", {
+          dataDisabled: true,
+          nativeDisabled: true,
+          tag: "button",
+        }),
+      ],
+    },
+    {
+      name: "Splitter resize-trigger > resize-trigger-indicator",
+      path: [
+        partEl("splitter", "resize-trigger", { dataDisabled: true, tag: "button" }),
+        partEl("splitter", "resize-trigger-indicator", { dataDisabled: true }),
+      ],
+    },
+  ];
+
+  it.each(NESTED_DISABLED)(
+    "resets nested disabled $name to opacity: 1 so the ancestor dims it once",
+    ({ path }) => {
+      // Outermost disabled ancestor dims once to 0.5; every disabled descendant stays opaque (1).
+      expect(resolve("opacity", [path[0]!])?.value).toBe("0.5");
+      const inner = resolve("opacity", path);
+      expect(inner?.value, `won by \`${inner?.selector}\``).toBe("1");
+    },
+  );
+
+  it("keeps SortableList root and item at opacity: 1 while dimming its disabled handle", () => {
+    const rootEl = partEl("sortable-list", "root", { dataDisabled: true, tag: "ul" });
+    const itemEl = partEl("sortable-list", "item", { dataDisabled: true, tag: "li" });
+    const handleEl = partEl("sortable-list", "item-handle", {
+      dataDisabled: true,
+      nativeDisabled: true,
+      tag: "button",
+    });
+    expect(resolve("opacity", [rootEl])?.value).toBe("1");
+    expect(resolve("pointer-events", [rootEl])?.value).toBe("auto");
+    expect(resolve("opacity", [rootEl, itemEl])?.value).toBe("1");
+    expect(resolve("pointer-events", [rootEl, itemEl])?.value).toBe("auto");
+    expect(resolve("opacity", [rootEl, itemEl, handleEl])?.value).toBe("0.5");
+    expect(resolve("pointer-events", [rootEl, itemEl, handleEl])?.value).toBe("none");
+  });
 });

@@ -115,7 +115,9 @@
 [data-scope="sortable-list"][data-part="item-handle"][data-dragging="pointer"] {
   cursor: grabbing;
 }
-[data-scope="sortable-list"][data-part="item-handle"]:disabled {
+[data-scope="sortable-list"][data-part="item-handle"]:is([data-disabled], :disabled) {
+  opacity: 0.5;
+  pointer-events: none;
   cursor: default;
 }
 

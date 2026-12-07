@@ -146,10 +146,8 @@ describe("@moderno-ui/core components.css — Toast", () => {
 });
 
 /*
- * The action and close triggers are native <button>s, so the browser's
- * defaults leak through unless the sheet overrides them: the UA `buttonface`
- * fill (neither paints one of its own), and a native `disabled` that must
- * look the same as `data-disabled` (3be5002).
+ * The action and close triggers are native <button>s, so the UA `buttonface`
+ * fill leaks through unless cleared (neither paints one of its own).
  */
 describe("@moderno-ui/core components.css — Toast's buttons", () => {
   const BUTTONS = ["action-trigger", "close-trigger"] as const;
@@ -159,12 +157,6 @@ describe("@moderno-ui/core components.css — Toast's buttons", () => {
     expect(prop(ruleDecls(root, `${SCOPE}[data-part="${part}"]`), "background-color")).toBe(
       "transparent",
     );
-  });
-
-  it.each([":disabled", "[data-disabled]"])("dims both buttons on %s", (state) => {
-    const stateDecls = ruleDecls(root, `${EVERY_BUTTON}${state}`);
-    expect(prop(stateDecls, "opacity")).toBe("0.5");
-    expect(prop(stateDecls, "pointer-events")).toBe("none");
   });
 
   it("draws the focus ring inside both buttons", () => {

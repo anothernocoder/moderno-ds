@@ -62,13 +62,6 @@
   outline-offset: -2px;
 }
 
-/* A native `disabled` looks the same as Ark's data-disabled (3be5002). */
-[data-scope="menu"]:is([data-part="trigger"], [data-part="context-trigger"]):disabled,
-[data-scope="menu"]:is([data-part="trigger"], [data-part="context-trigger"])[data-disabled] {
-  pointer-events: none;
-  opacity: 0.5;
-}
-
 /* The open/close affordance inside the trigger turns over while open. */
 [data-scope="menu"][data-part="indicator"] {
   display: inline-flex;
@@ -141,15 +134,6 @@
   align-items: center;
   justify-content: center;
   width: var(--spacing-4);
-}
-/*
- * Ark stamps data-disabled on a disabled item and on its item-text and
- * item-indicator, and the base layer dims anything carrying it — nesting
- * would multiply the opacity. Dim the item once and leave what is inside it
- * opaque.
- */
-[data-scope="menu"][data-part="item"][data-disabled] :where([data-part]) {
-  opacity: 1;
 }
 
 [data-scope="menu"][data-part="item-group"] {

@@ -58,12 +58,6 @@ describe("@moderno-ui/core components.css — TagsInput", () => {
     }
   });
 
-  it("dims a disabled tags input once: its parts are reset", () => {
-    expect(prop(ruleDecls(root, `${ROOT}[data-disabled] :where([data-part])`), "opacity")).toBe(
-      "1",
-    );
-  });
-
   it("sizes the box and each tag from spacing slots at every size", () => {
     const controls = [
       `${SCOPE}[data-part="control"]`,

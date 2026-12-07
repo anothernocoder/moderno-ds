@@ -6,10 +6,8 @@ const root = parsePartial("pagination");
 
 /*
  * Pagination's page items and its four triggers are native <button>s, so the
- * browser defaults leak through unless the sheet overrides them: the UA
- * `buttonface` fill (a page button has no fill at rest), and a native
- * `disabled` that Ark sets on a trigger with nowhere to go, which must look
- * the same as `data-disabled` — also before Ark hydrates (3be5002).
+ * UA `buttonface` fill leaks through unless cleared (a page button has no fill
+ * at rest).
  */
 describe("@moderno-ui/core components.css — Pagination", () => {
   const SCOPE = `[data-scope="pagination"]`;
@@ -24,14 +22,6 @@ describe("@moderno-ui/core components.css — Pagination", () => {
 
   it("clears the UA button fill on every button part", () => {
     expect(prop(ruleDecls(root, EVERY_BUTTON), "background-color")).toBe("transparent");
-  });
-
-  it.each(BUTTONS)("dims %s on :disabled as well as [data-disabled]", (part) => {
-    for (const state of [":disabled", "[data-disabled]"]) {
-      const decls = ruleDecls(root, `${SCOPE}[data-part="${part}"]${state}`);
-      expect(prop(decls, "opacity"), state).toBe("0.5");
-      expect(prop(decls, "pointer-events"), state).toBe("none");
-    }
   });
 
   it("outlines the current page from contract slots", () => {

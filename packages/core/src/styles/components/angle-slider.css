@@ -16,14 +16,6 @@
   align-items: center;
   gap: var(--spacing-2) var(--spacing-4);
 }
-/*
- * Ark stamps data-disabled on EVERY part, and the base layer dims anything
- * carrying it (the angle field's parts too) — nesting would multiply the
- * opacity. Dim the root once and leave everything inside it opaque.
- */
-[data-scope="angle-slider"][data-part="root"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 /* The label names the dial and the field, so it spans both. */
 [data-scope="angle-slider"][data-part="label"] {
   grid-column: 1 / -1;

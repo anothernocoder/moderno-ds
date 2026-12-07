@@ -17,14 +17,6 @@
   gap: var(--spacing-2) var(--spacing-3);
   width: 100%;
 }
-/*
- * Ark stamps data-disabled on EVERY part, and the base layer dims anything
- * carrying it — nesting would multiply the opacity. Dim the root once and
- * leave its parts opaque.
- */
-[data-scope="slider"][data-part="root"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 [data-scope="slider"][data-part="label"] {
   grid-column: 1;
   color: var(--foreground);

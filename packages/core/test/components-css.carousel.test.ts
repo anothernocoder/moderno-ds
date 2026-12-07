@@ -6,11 +6,9 @@ const root = parsePartial("carousel");
 
 /*
  * Carousel's prev/next/autoplay triggers and its indicators are native
- * <button>s, so the browser defaults leak through unless the sheet overrides
- * them: the UA `buttonface` fill (a trigger paints --background, an indicator
- * has no fill and draws its dot as ::before), and a native `disabled` that Ark
- * sets on prev/next at either end, which must look the same as
- * `data-disabled` — also before Ark hydrates (3be5002).
+ * <button>s, so the UA `buttonface` fill leaks through unless overridden (a
+ * trigger paints --background, an indicator has no fill and draws its dot as
+ * ::before).
  */
 describe("@moderno-ui/core components.css — Carousel", () => {
   const SCOPE = `[data-scope="carousel"]`;
@@ -35,14 +33,6 @@ describe("@moderno-ui/core components.css — Carousel", () => {
         "background-color",
       ),
     ).toBe("var(--primary)");
-  });
-
-  it.each(BUTTONS)("dims %s on :disabled as well as [data-disabled]", (part) => {
-    for (const state of [":disabled", "[data-disabled]"]) {
-      const decls = ruleDecls(root, `${SCOPE}[data-part="${part}"]${state}`);
-      expect(prop(decls, "opacity"), state).toBe("0.5");
-      expect(prop(decls, "pointer-events"), state).toBe("none");
-    }
   });
 
   it("draws the focus ring inside every button", () => {
