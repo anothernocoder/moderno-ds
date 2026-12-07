@@ -109,9 +109,9 @@ export type AddResult = {
   /** npm packages the installed items need, deduped across the whole tree. */
   dependencies: string[];
   /**
-   * Targets left alone because a different file the CLI never wrote was
-   * already there (a project's own DESIGN.md, say). `diff` shows the registry
-   * version.
+   * Targets left alone: a file the CLI never wrote was already there (a
+   * project's own DESIGN.md, say), or a dependency's file the consumer edited.
+   * `diff` shows the registry version.
    */
   kept: string[];
 };
@@ -134,7 +134,9 @@ function writtenByCli(manifest: Manifest, target: string): boolean {
  *
  * `add` reinstalls over its own files, but never over one it did not write: a
  * theme ships a DESIGN.md to the project root, where the consumer may already
- * keep their own.
+ * keep their own. It also leaves alone a dependency the consumer has edited:
+ * they asked for the item, not to reset what it builds on. `update` is the way
+ * to bring that dependency forward.
  */
 export async function addItem(opts: AddOptions): Promise<AddResult> {
   const { registry, projectDir, name, manifest } = opts;
@@ -146,6 +148,13 @@ export async function addItem(opts: AddOptions): Promise<AddResult> {
 
   for (const item of items) {
     for (const dep of item.dependencies ?? []) dependencies.add(dep);
+    if (item.name !== name) {
+      const edited = await editedTargets(projectDir, manifest.items[item.name]);
+      if (edited.length > 0) {
+        kept.push(...edited);
+        continue;
+      }
+    }
     const files: ManifestFile[] = [];
     for (const file of item.files) {
       const content = await registry.readFile(file.path);
@@ -182,6 +191,19 @@ async function readFileOrNull(file: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/** An installed item's files whose content no longer matches what the CLI wrote. */
+async function editedTargets(
+  projectDir: string,
+  entry: ManifestEntry | undefined,
+): Promise<string[]> {
+  const edited: string[] = [];
+  for (const file of entry?.files ?? []) {
+    const onDisk = await readFileOrNull(join(projectDir, file.target));
+    if (onDisk !== null && hashContent(onDisk) !== file.hash) edited.push(file.target);
+  }
+  return edited;
 }
 
 function pristineHashFor(entry: ManifestEntry | undefined, target: string): string | undefined {
@@ -249,10 +271,12 @@ export async function updateItem(opts: ItemOptions): Promise<UpdateResult> {
       ? "updated"
       : "up-to-date";
 
-  if (!anyEdited) {
-    manifest.items[name] = { version: item.version, type: item.type, files: newManifestFiles };
-    await writeManifest(projectDir, manifest);
-  }
+  // Record every file written, even when an edit was kept: otherwise the next
+  // update compares those files against stale hashes and reports them as
+  // edited. The item reaches the new version only once every file has.
+  const version = anyEdited ? entry.version : item.version;
+  manifest.items[name] = { version, type: item.type, files: newManifestFiles };
+  await writeManifest(projectDir, manifest);
 
   return { name, version: manifest.items[name]!.version, status, files };
 }
