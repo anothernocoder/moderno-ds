@@ -52,6 +52,11 @@ const PAGE = "/en/auth/";
 const TABS = ["phone", "tablet", "desktop"] as const;
 type Tab = (typeof TABS)[number];
 
+/** The top preview: the one that opens on sign-in. */
+function preview(page: Page): Locator {
+  return page.locator(".preview-panel--demo").first();
+}
+
 /**
  * The card's own title, which is the page's `h1` — the screen hands the block
  * `titleLevel={1}` rather than printing a heading above it, so the element is a
@@ -63,7 +68,7 @@ function cardTitle(page: Page): Locator {
 
 /** The walkable copy — the Desktop tab's, which the walks select first. */
 function flow(page: Page): Locator {
-  return page.locator('.preview-panel--demo [data-demo-state="desktop"] .moderno-flow-auth');
+  return preview(page).locator('[data-demo-state="desktop"] .moderno-flow-auth');
 }
 
 /**
@@ -74,17 +79,14 @@ function flow(page: Page): Locator {
  * selects nothing, and a click on a step link is an ordinary fragment link.
  */
 async function hydrated(page: Page): Promise<void> {
-  await page.locator(".preview-panel--demo").scrollIntoViewIfNeeded();
-  await page
-    .locator(".preview-panel--demo astro-island:not([ssr])")
-    .first()
-    .waitFor({ state: "attached" });
+  await preview(page).scrollIntoViewIfNeeded();
+  await preview(page).locator("astro-island:not([ssr])").first().waitFor({ state: "attached" });
 }
 
 /** Selects a tab of the demo and waits for its copy of the flow to mount. */
 async function showTab(page: Page, tab: Tab): Promise<void> {
-  await page.locator(`[data-demo-tab="${tab}"]`).click();
-  await page
+  await preview(page).locator(`[data-demo-tab="${tab}"]`).click();
+  await preview(page)
     .locator(`[data-demo-state="${tab}"] div.moderno-flow-auth`)
     .waitFor({ state: "attached" });
 }
@@ -103,7 +105,7 @@ async function currentScreen(page: Page): Promise<string> {
 
 /** The callback lines the page printed, newest first. */
 async function reported(page: Page): Promise<string[]> {
-  return page.locator(".demo-events li code").allInnerTexts();
+  return preview(page).locator(".demo-events li code").allInnerTexts();
 }
 
 interface FlowMetrics {

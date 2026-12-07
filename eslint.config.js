@@ -28,6 +28,25 @@ export default tseslint.config(
     languageOptions: {
       globals: { ...globals.node },
     },
+    rules: {
+      // `tseslint.configs.recommended` disables `no-unreachable` assuming
+      // `allowUnreachableCode: false` in tsconfig; enforce it directly in ESLint.
+      "no-unreachable": "error",
+    },
+  },
+  {
+    // Library and registry code must not ship leftover debug logs.
+    files: ["packages/*/src/**", "registry/**"],
+    rules: {
+      "no-console": "error",
+    },
+  },
+  {
+    // CLI entrypoints write diagnostics and output to stdout/stderr by design.
+    files: ["packages/lint/src/bin.ts", "packages/lint/src/cli.ts", "packages/mcp/src/bin.ts"],
+    rules: {
+      "no-console": "off",
+    },
   },
   // The preset's rules name no files, so they would also reach the defineComponent()
   // files in packages/vue, which hold several components by design.
@@ -48,6 +67,11 @@ export default tseslint.config(
       // names like Cart. Both are imported by name, so they cannot clash with an
       // HTML element, which is what this rule guards against.
       "vue/multi-word-component-names": "off",
+      "vue/no-unused-properties": [
+        "error",
+        { groups: ["props", "data", "computed", "methods", "setup"] },
+      ],
+      "vue/no-unused-emit-declarations": "error",
     },
   },
   {

@@ -228,10 +228,3 @@ Internal paths (`dist/`, `src/`) are never exposed to consumers.
 - **Do** keep `:root` light / `.dark` dark; **don't** invent a third theming
   mechanism (`data-theme`, dark-first inversion).
 - **Do** keep `@moderno-ui/css` the only public CSS specifier.
-
-## Notes
-
-- Phase 0 authors tokens **directly as CSS** (CSS-first, no JS bundler). The
-  DTCG authoring + `theme-compile` pipeline arrives with themes in Phase 5
-  (see [ADR-0001](docs/adr/0001-platform-distribution-docs-theming.md),
-  [ADR-0002](docs/adr/0002-token-contract-and-design-md.md)).

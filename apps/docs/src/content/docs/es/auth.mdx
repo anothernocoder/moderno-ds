@@ -15,17 +15,16 @@ import authVue from "../../../../../../registry/flows/auth/vue/AuthFlow.vue?raw"
 import authSolid from "../../../../../../registry/flows/auth/solid/auth-flow.tsx?raw";
 import authSvelte from "../../../../../../registry/flows/auth/svelte/AuthFlow.svelte?raw";
 
+export const examples = {
+  react: authReact,
+  vue: authVue,
+  solid: authSolid,
+  svelte: authSvelte,
+};
+
 <FrameworkSelect locale="es" />
 
-<Preview
-  examples={{
-    react: authReact,
-    vue: authVue,
-    solid: authSolid,
-    svelte: authSvelte,
-  }}
-  layout="fill"
->
+<Preview examples={examples} layout="fill">
   <AuthFlowDemo client:visible locale="es" />
 </Preview>
 
@@ -147,6 +146,29 @@ Lo que guarda el ensamblaje para que las pantallas no tengan que hacerlo.
 | `resendIn`        | Los segundos que quedan del reenvío; el único temporizador del flujo. |
 | `sent` / `resent` | Las confirmaciones tras salir un enlace de recuperación o un código.  |
 | `errors`          | Lo que rechazó el último envío.                                       |
+
+## Ejemplos
+
+### Entrar desde un enlace de recuperación por correo
+
+Pasa `initialStep="reset-password"` y el `resetToken` leído de la URL.
+
+<Preview examples={examples} layout="fill">
+  <AuthFlowDemo
+    client:visible
+    locale="es"
+    initialStep="reset-password"
+    resetToken="demo-reset-token"
+  />
+</Preview>
+
+### Abrir en verificación con una dirección conocida
+
+Pasa `initialStep="verify"` e `initialEmail` al volver a una cuenta sin verificar.
+
+<Preview examples={examples} layout="fill">
+  <AuthFlowDemo client:visible locale="es" initialStep="verify" initialEmail="ada@example.com" />
+</Preview>
 
 ## Notas
 
