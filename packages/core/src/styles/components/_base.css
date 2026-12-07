@@ -39,9 +39,18 @@
     outline-offset: 2px;
   }
 
-  /* Shared disabled affordance. */
-  :where([data-scope])[data-disabled] {
+  /*
+   * Shared disabled affordance: dims both Ark's [data-disabled] and native
+   * :disabled once on the outermost disabled part, and leaves nested disabled
+   * descendants opaque so stacking never multiplies opacity.
+   */
+  :where([data-scope]):is([data-disabled], :disabled) {
     pointer-events: none;
     opacity: 0.5;
+  }
+
+  :where([data-scope]:is([data-disabled], :disabled))
+    :where([data-scope]):is([data-disabled], :disabled) {
+    opacity: 1;
   }
 }

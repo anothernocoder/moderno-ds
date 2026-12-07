@@ -9,14 +9,6 @@
   gap: var(--spacing-2);
   cursor: pointer;
 }
-/*
- * Ark stamps data-disabled on EVERY part, and the base layer dims anything
- * carrying it — nesting would multiply the opacity. Dim the root once and
- * leave its parts opaque.
- */
-[data-scope="checkbox"][data-part="root"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 [data-scope="checkbox"][data-part="control"] {
   display: inline-flex;
   align-items: center;

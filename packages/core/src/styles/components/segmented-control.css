@@ -39,16 +39,6 @@
 [data-scope="segment-group"][data-part="root"][data-invalid] {
   border-color: var(--destructive);
 }
-/*
- * Ark stamps data-disabled on the root, the indicator and every item part of
- * a disabled group, and on every part of a disabled item; the base layer dims
- * anything carrying it, and nesting would multiply the opacity. Dim the
- * outermost disabled part once and leave what is inside it opaque.
- */
-[data-scope="segment-group"][data-part="root"][data-disabled] :where([data-part]),
-[data-scope="segment-group"][data-part="item"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 /* One segment: its text (and icon) centred. It shrinks below its content in
    a narrow container, and its text ends in an ellipsis instead of breaking
    the track. The border stays transparent unless no indicator is showing. */

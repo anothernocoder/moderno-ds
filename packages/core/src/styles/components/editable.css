@@ -20,14 +20,6 @@
   gap: var(--spacing-2) var(--spacing-1);
   min-width: 0;
 }
-/*
- * Ark stamps data-disabled on the area AND on the preview and input inside
- * it, and the base layer dims anything carrying it — nesting would multiply
- * the opacity. Dim the area once and leave its parts opaque.
- */
-[data-scope="editable"][data-part="area"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 /* The label spans the text and its buttons, above them, as in a Field. */
 [data-scope="editable"][data-part="label"] {
   grid-column: 1 / -1;
@@ -166,14 +158,6 @@
 [data-scope="editable"][data-part="cancel-trigger"]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
-}
-/* Ark disables the buttons natively; they get the base layer's dimmed,
-   inert look spelled out on `:disabled`, as Button does. */
-[data-scope="editable"][data-part="edit-trigger"]:disabled,
-[data-scope="editable"][data-part="submit-trigger"]:disabled,
-[data-scope="editable"][data-part="cancel-trigger"]:disabled {
-  pointer-events: none;
-  opacity: 0.5;
 }
 [data-scope="editable"][data-part="edit-trigger"] svg,
 [data-scope="editable"][data-part="submit-trigger"] svg,

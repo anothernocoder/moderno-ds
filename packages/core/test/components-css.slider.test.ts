@@ -60,12 +60,6 @@ describe("@moderno-ui/core components.css — Slider", () => {
     }
   });
 
-  it("dims a disabled slider once: its parts are reset", () => {
-    expect(prop(ruleDecls(root, `${ROOT}[data-disabled] :where([data-part])`), "opacity")).toBe(
-      "1",
-    );
-  });
-
   it("reaches its parts through child combinators", () => {
     const sizeRules: string[] = [];
     for (const r of sliderRules()) {

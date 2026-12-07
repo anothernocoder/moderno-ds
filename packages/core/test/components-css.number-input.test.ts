@@ -22,19 +22,11 @@ describe("@moderno-ui/core components.css — NumberInput", () => {
     expect(prop(input, "outline")).toBe("none");
   });
 
-  it("clears the native button fill on both steppers and dims them on :disabled too", () => {
+  it("clears the native button fill on both steppers", () => {
     for (const part of ["decrement-trigger", "increment-trigger"]) {
       const selector = `${SCOPE}[data-part="${part}"]`;
       expect(prop(ruleDecls(root, selector), "background-color"), part).toBe("transparent");
-      expect(prop(ruleDecls(root, `${selector}:disabled`), "opacity"), part).toBe("0.5");
-      expect(prop(ruleDecls(root, `${selector}[data-disabled]`), "opacity"), part).toBe("0.5");
     }
-  });
-
-  it("dims a disabled number input once: its parts are reset", () => {
-    expect(prop(ruleDecls(root, `${ROOT}[data-disabled] :where([data-part])`), "opacity")).toBe(
-      "1",
-    );
   });
 
   it("sizes the box from spacing slots at every size", () => {

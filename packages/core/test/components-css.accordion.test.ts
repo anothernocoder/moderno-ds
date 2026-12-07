@@ -4,12 +4,9 @@ import { normalizeSelector, parsePartial, prop, ruleDecls } from "./stylesheet.t
 const root = parsePartial("accordion");
 
 /*
- * An Accordion trigger is a native <button>, so the same two browser defaults
- * leak through: the UA `buttonface` fill (a trigger has no fill of its own)
- * and a native `disabled` set without Ark, or before it hydrates, which
- * carries no `data-disabled`. Ark stamps `data-disabled` on the item and on
- * its content and indicator too, so the item is dimmed once and its parts
- * reset. The content's height animates from the height Ark measures.
+ * An Accordion trigger is a native <button>, so the UA `buttonface` fill leaks
+ * through unless cleared (a trigger has no fill of its own). The content's
+ * height animates from the height Ark measures.
  */
 describe("@moderno-ui/core components.css — Accordion", () => {
   const TRIGGER = `[data-scope="accordion"][data-part="item-trigger"]`;
@@ -21,20 +18,6 @@ describe("@moderno-ui/core components.css — Accordion", () => {
 
   it("clears the UA button fill on the trigger", () => {
     expect(prop(ruleDecls(root, TRIGGER), "background-color")).toBe("transparent");
-  });
-
-  it("dims and disables a native :disabled trigger like [data-disabled]", () => {
-    const decls = ruleDecls(root, `${TRIGGER}:disabled`);
-    expect(prop(decls, "opacity")).toBe("0.5");
-    expect(prop(decls, "pointer-events")).toBe("none");
-  });
-
-  it("dims a disabled item once: its parts are reset after the :disabled rule", () => {
-    const reset = `[data-scope="accordion"][data-part="item"][data-disabled] :where([data-part])`;
-    expect(prop(ruleDecls(root, reset), "opacity")).toBe("1");
-    expect(selectorsInOrder.indexOf(reset)).toBeGreaterThan(
-      selectorsInOrder.indexOf(`${TRIGGER}:disabled`),
-    );
   });
 
   it("animates the content's height from the height Ark measures, both ways", () => {

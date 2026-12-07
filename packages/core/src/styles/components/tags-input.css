@@ -202,14 +202,6 @@
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-/*
- * Ark stamps data-disabled on EVERY part of a disabled tags input, and the
- * base layer dims anything carrying it — nesting would multiply the
- * opacity. Dim the root once and leave its parts opaque.
- */
-[data-scope="tags-input"][data-part="root"][data-disabled] :where([data-part]) {
-  opacity: 1;
-}
 
 /* Density driven by the recipe's data-size on the root: the box's floor,
    each tag's height and the type. `lg` exceeds the top spacing slot, so it

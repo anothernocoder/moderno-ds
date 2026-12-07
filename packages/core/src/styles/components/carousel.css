@@ -163,20 +163,6 @@
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-/* A trigger with nowhere to go is dead: Ark sets the native `disabled` on
-   prev at the first page and next at the last. It looks the same as
-   data-disabled, so a trigger disabled before Ark hydrates reads as one too. */
-[data-scope="carousel"][data-part="prev-trigger"]:disabled,
-[data-scope="carousel"][data-part="next-trigger"]:disabled,
-[data-scope="carousel"][data-part="autoplay-trigger"]:disabled,
-[data-scope="carousel"][data-part="indicator"]:disabled,
-[data-scope="carousel"][data-part="prev-trigger"][data-disabled],
-[data-scope="carousel"][data-part="next-trigger"][data-disabled],
-[data-scope="carousel"][data-part="autoplay-trigger"][data-disabled],
-[data-scope="carousel"][data-part="indicator"][data-disabled] {
-  pointer-events: none;
-  opacity: 0.5;
-}
 
 [data-scope="carousel"][data-part="progress-text"] {
   color: var(--muted-foreground);

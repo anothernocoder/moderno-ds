@@ -72,13 +72,6 @@
   outline-width: 2px;
   outline-offset: -2px;
 }
-/* Disabled — the base layer dims `[data-disabled]`, which Ark stamps; a
-   native `disabled` set without Ark (or before it hydrates) gets the same
-   dimmed, inert look here, like Button. */
-[data-scope="tabs"][data-part="trigger"]:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
 /* Ark sets the indicator's position, offset and transition property
    inline; the stylesheet gives it a shape per variant and the timing. */
 [data-scope="tabs"][data-part="indicator"] {

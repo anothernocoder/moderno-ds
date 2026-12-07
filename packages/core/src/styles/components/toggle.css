@@ -47,14 +47,6 @@
   background-color: var(--accent);
   color: var(--accent-foreground);
 }
-/* Disabled — the base layer dims `[data-disabled]`, which Ark stamps; a
-   native `disabled` set without Ark (or before it hydrates) gets the same
-   dimmed, inert look here, like Button. */
-[data-scope="toggle"][data-part="root"]:disabled,
-[data-scope="toggle-group"][data-part="item"]:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
 
 /* Toggle — outline draws a border on the --background, like an outline
    Button. */
@@ -131,17 +123,6 @@
   min-width: calc(var(--spacing-8) + var(--spacing-2));
   padding-inline: var(--spacing-4);
   font-size: var(--text-ui-lg);
-}
-/*
- * Ark stamps data-disabled on a disabled Toggle's Indicator and on the root
- * and every item of a disabled group, and both the base layer and the
- * :disabled rule above dim them — nesting would multiply the opacity. Dim
- * the root once and leave its parts opaque. This rule must stay after the
- * :disabled one: same specificity, so order decides.
- */
-[data-scope="toggle"][data-part="root"][data-disabled] :where([data-part]),
-[data-scope="toggle-group"][data-part="root"][data-disabled] :where([data-part]) {
-  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-scope="toggle"][data-part="root"],

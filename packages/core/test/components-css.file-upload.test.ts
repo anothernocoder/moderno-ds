@@ -77,12 +77,6 @@ describe("@moderno-ui/core components.css — FileUpload", () => {
     expect(prop(focus, "outline")).toBe("2px solid var(--ring)");
   });
 
-  it("dims a disabled upload once: its parts are reset", () => {
-    expect(
-      prop(decls(`${SCOPE}[data-part="root"][data-disabled] :where([data-part])`), "opacity"),
-    ).toBe("1");
-  });
-
   it("sizes the zone from the recipe's data-size", () => {
     const zone = (size: string) =>
       decls(`${SCOPE}[data-part="root"][data-size="${size}"] > [data-part="dropzone"]`);

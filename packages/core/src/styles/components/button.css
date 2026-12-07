@@ -84,11 +84,3 @@
   background-color: var(--accent);
   color: var(--accent-foreground);
 }
-
-/* Disabled — the base layer's affordance keys off `[data-disabled]`, which an
-   Ark machine stamps; Button has no machine, so a native `disabled` needs the
-   same dimmed, inert look spelled out on `:disabled`. */
-[data-scope="button"][data-part="root"]:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}

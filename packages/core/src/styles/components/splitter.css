@@ -102,12 +102,3 @@
 [data-scope="splitter"][data-part="resize-trigger-indicator"][data-dragging] {
   background-color: var(--primary);
 }
-/*
- * Ark stamps data-disabled on a disabled trigger AND its indicator, and the
- * base layer dims anything carrying it — nesting would multiply the
- * opacity. Dim the trigger once and leave its grip opaque.
- */
-[data-scope="splitter"][data-part="resize-trigger"][data-disabled]
-  > [data-part="resize-trigger-indicator"] {
-  opacity: 1;
-}

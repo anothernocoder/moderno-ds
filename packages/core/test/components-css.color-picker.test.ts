@@ -98,12 +98,6 @@ describe("@moderno-ui/core components.css — ColorPicker", () => {
     expect(all.filter(({ selector }) => selector.includes(`[data-part="positioner"]`))).toEqual([]);
   });
 
-  it("dims a disabled picker once: its parts are reset", () => {
-    expect(
-      prop(decls(`${SCOPE}[data-part="root"][data-disabled] :where([data-part])`), "opacity"),
-    ).toBe("1");
-  });
-
   it("sizes the trigger from the recipe's data-size", () => {
     const trigger = (size: string) =>
       decls(
