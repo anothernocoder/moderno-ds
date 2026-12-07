@@ -73,6 +73,51 @@ export function parseHexColor(
   return `#${opaque ? full.slice(0, 6) : full}`;
 }
 
+/** The part of an Ark `Color` value a ColorPicker reads. */
+export interface ColorPickerColor {
+  toString(format: "hexa"): string;
+}
+
+/** The picker's value as it reports it: `#RRGGBB`, or `#RRGGBBAA` with `alpha` while see-through. */
+export function formatHexColor(
+  color: ColorPickerColor,
+  { alpha = true }: { alpha?: boolean } = {},
+): string {
+  return parseHexColor(color.toString("hexa"), { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
+}
+
+/**
+ * A hex string as Ark's colour, in HSBA (the model the area and the hue slider
+ * draw, so a hue survives a trip through grey). Not a hex colour: black.
+ */
+export function toColorPickerColor<C extends ColorPickerColor & { toFormat(format: "hsba"): C }>(
+  hex: string | undefined,
+  parse: (value: string) => C,
+  { alpha = true }: { alpha?: boolean } = {},
+): C {
+  const parsed = parseHexColor(hex ?? "", { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
+  return parse(parsed).toFormat("hsba");
+}
+
+/**
+ * Resolves a controlled or bound hex prop to Ark's colour. Hands `reported`
+ * back unchanged while its hex still matches `hex`, so the hue and the area's
+ * position survive the round trip through a hex string.
+ */
+export function resolveControlledColor<
+  C extends ColorPickerColor & { toFormat(format: "hsba"): C },
+>(
+  hex: string,
+  reported: C | null,
+  parse: (value: string) => C,
+  { alpha = true }: { alpha?: boolean } = {},
+): C {
+  if (reported && formatHexColor(reported, { alpha }) === parseHexColor(hex, { alpha })) {
+    return reported;
+  }
+  return toColorPickerColor(hex, parse, { alpha });
+}
+
 /**
  * The preset swatches a ColorPicker shows, from its `swatches` prop: each
  * written as `parseHexColor` writes it (opaque without `alpha`), once each,

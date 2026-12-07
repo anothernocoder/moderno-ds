@@ -6,7 +6,7 @@
 <script lang="ts">
   import { Dialog as ArkDialog } from "@ark-ui/svelte";
   import type { DialogTriggerProps } from "@ark-ui/svelte";
-  import { DRAWER_SCOPE } from "./drawer-placement.js";
+  import { DRAWER_SCOPE } from "@moderno-ui/core";
 
   let { ref = $bindable(null), ...rest }: DialogTriggerProps = $props();
 </script>

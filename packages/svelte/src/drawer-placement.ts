@@ -19,6 +19,3 @@ export function setDrawerPlacement(placement: PlacementGetter): void {
 export function getDrawerPlacement(): PlacementGetter {
   return getContext<PlacementGetter | undefined>(DRAWER_PLACEMENT) ?? (() => undefined);
 }
-
-/** Every part a Drawer renders is Ark's Dialog part under the "drawer" scope. */
-export const DRAWER_SCOPE = { "data-scope": "drawer" } as const;

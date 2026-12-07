@@ -95,6 +95,13 @@ export function resolveAngle(
   return snapToMarks && marks?.length ? snapAngleToMarks(angle, marks) : angle;
 }
 
+/** Page Up turns the dial forward, Page Down back; any other key returns undefined. */
+export function angleSliderPageDirection(key: string): 1 | -1 | undefined {
+  if (key === "PageUp") return 1;
+  if (key === "PageDown") return -1;
+  return undefined;
+}
+
 /**
  * The value after Page Up (`direction` 1) or Page Down (-1): 15° further, or
  * the smallest whole number of steps that covers 15°, on the step grid and

@@ -4,8 +4,11 @@ import {
   COLOR_PICKER_TRANSLATIONS,
   colorPickerRecipe,
   colorPickerSwatches,
+  formatHexColor,
   parseHexColor,
+  resolveControlledColor,
   supportsEyeDropper,
+  toColorPickerColor,
 } from "../../src/recipes/color-picker.js";
 
 describe("colorPickerRecipe", () => {
@@ -75,6 +78,59 @@ describe("parseHexColor", () => {
 
   it("starts from a default the parser accepts", () => {
     expect(parseHexColor(COLOR_PICKER_DEFAULT_VALUE)).toBe("#000000");
+  });
+});
+
+interface FakeColor {
+  hexa: string;
+  format: "hexa" | "hsba";
+  toString(format: "hexa"): string;
+  toFormat(format: "hsba"): FakeColor;
+}
+
+function fakeParseColor(value: string): FakeColor {
+  const color: FakeColor = {
+    hexa: value,
+    format: "hexa",
+    toString: () => value,
+    toFormat: () => ({ ...color, format: "hsba" }),
+  };
+  return color;
+}
+
+describe("formatHexColor / toColorPickerColor / resolveControlledColor", () => {
+  it("formats an Ark-like Color via toString('hexa'), dropping alpha when disabled or opaque", () => {
+    expect(formatHexColor({ toString: () => "#1e90ffff" }, { alpha: true })).toBe("#1E90FF");
+    expect(formatHexColor({ toString: () => "#1e90ff80" }, { alpha: true })).toBe("#1E90FF80");
+    expect(formatHexColor({ toString: () => "#1e90ff80" }, { alpha: false })).toBe("#1E90FF");
+    expect(formatHexColor({ toString: () => "invalid" }, { alpha: true })).toBe(
+      COLOR_PICKER_DEFAULT_VALUE,
+    );
+  });
+
+  it("parses a hex string to HSBA and falls back to black when missing or invalid", () => {
+    expect(toColorPickerColor("#1e90ff80", fakeParseColor, { alpha: false })).toMatchObject({
+      hexa: "#1E90FF",
+      format: "hsba",
+    });
+    expect(toColorPickerColor(undefined, fakeParseColor, { alpha: true })).toMatchObject({
+      hexa: COLOR_PICKER_DEFAULT_VALUE,
+      format: "hsba",
+    });
+    expect(toColorPickerColor("not-a-color", fakeParseColor, { alpha: true })).toMatchObject({
+      hexa: COLOR_PICKER_DEFAULT_VALUE,
+      format: "hsba",
+    });
+  });
+
+  it("reuses the last reported Color when its hex matches the controlled value", () => {
+    const reported = fakeParseColor("#1E90FF").toFormat("hsba");
+    expect(resolveControlledColor("#1e90ff", reported, fakeParseColor, { alpha: false })).toBe(
+      reported,
+    );
+    const updated = resolveControlledColor("#ff0000", reported, fakeParseColor, { alpha: false });
+    expect(updated).not.toBe(reported);
+    expect(updated).toMatchObject({ hexa: "#FF0000", format: "hsba" });
   });
 });
 

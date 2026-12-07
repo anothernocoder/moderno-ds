@@ -16,3 +16,6 @@ export const drawerRecipe = cva({
 
 /** The viewport edge a Drawer slides in from. */
 export type DrawerPlacement = NonNullable<VariantProps<typeof drawerRecipe.variants>["placement"]>;
+
+/** Every part a Drawer renders is Ark's Dialog part under the "drawer" scope. */
+export const DRAWER_SCOPE = { "data-scope": "drawer" } as const;

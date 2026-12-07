@@ -15,13 +15,15 @@ import {
 } from "@ark-ui/vue";
 import type { Color, ColorPickerRootProps } from "@ark-ui/vue";
 import {
-  COLOR_PICKER_DEFAULT_VALUE,
   COLOR_PICKER_TRANSLATIONS,
   colorPickerRecipe,
   colorPickerSwatches,
+  formatHexColor,
   parseHexColor,
   partAttrs,
+  resolveControlledColor,
   supportsEyeDropper,
+  toColorPickerColor,
   type ColorPickerSize,
   type ColorPickerTranslations,
 } from "@moderno-ui/core";
@@ -63,20 +65,6 @@ export interface ColorPickerProps {
   "onUpdate:modelValue"?: (value: string) => void;
 }
 
-/** The picker's value as it reports it: `#RRGGBB`, or `#RRGGBBAA` with `alpha` while see-through. */
-function hexOf(color: Color, alpha: boolean): string {
-  return parseHexColor(color.toString("hexa"), { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
-}
-
-/**
- * A hex string as Ark's colour. HSB, the model the area and the hue slider
- * draw, so a hue survives a trip through grey. Not a hex colour: black.
- */
-function colorOf(hex: string | undefined, alpha: boolean): Color {
-  const parsed = parseHexColor(hex ?? "", { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
-  return parseColor(parsed).toFormat("hsba");
-}
-
 // Ark's parts re-typed as plain Components, so each merged bag isn't checked
 // against their full prop unions (only data-*, aria-* and a few props are added).
 const Ark = ArkColorPicker as unknown as Record<keyof typeof ArkColorPicker, Component>;
@@ -97,7 +85,7 @@ const ColorPickerTrigger = defineComponent({
   setup(props) {
     const colorPicker = useColorPickerContext();
     return () => {
-      const hex = hexOf(colorPicker.value.value, props.alpha);
+      const hex = formatHexColor(colorPicker.value.value, { alpha: props.alpha });
       return h(
         Ark.Trigger,
         {
@@ -130,8 +118,8 @@ const ColorPickerHexInput = defineComponent({
 
     function commit() {
       const next = parseHexColor(draft.value ?? "", { alpha: props.alpha });
-      if (next && next !== hexOf(colorPicker.value.value, props.alpha)) {
-        colorPicker.value.setValue(colorOf(next, props.alpha));
+      if (next && next !== formatHexColor(colorPicker.value.value, { alpha: props.alpha })) {
+        colorPicker.value.setValue(toColorPickerColor(next, parseColor, { alpha: props.alpha }));
       }
       draft.value = null;
     }
@@ -145,7 +133,7 @@ const ColorPickerHexInput = defineComponent({
         spellcheck: false,
         disabled: props.disabled,
         readonly: props.readOnly,
-        value: draft.value ?? hexOf(colorPicker.value.value, props.alpha),
+        value: draft.value ?? formatHexColor(colorPicker.value.value, { alpha: props.alpha }),
         onInput: (event: Event) => {
           draft.value = (event.currentTarget as HTMLInputElement).value;
         },
@@ -173,7 +161,7 @@ const ColorPickerHiddenInput = defineComponent({
       h("input", {
         type: "hidden",
         name: props.name,
-        value: hexOf(colorPicker.value.value, props.alpha),
+        value: formatHexColor(colorPicker.value.value, { alpha: props.alpha }),
       });
   },
 });
@@ -278,18 +266,11 @@ const ColorPickerImpl = defineComponent({
     onMounted(() => {
       eyeDropper.value = supportsEyeDropper();
     });
-    const initialColor = colorOf(props.defaultValue, props.alpha);
+    const initialColor = toColorPickerColor(props.defaultValue, parseColor, { alpha: props.alpha });
     // The last colour Ark reported. A bound value that is still its hex hands
     // Ark that same colour back, so the hue and the area's position survive
     // the round trip through a hex string.
     let reported: Color | null = null;
-
-    function boundColor(hex: string): Color {
-      if (reported && hexOf(reported, props.alpha) === parseHexColor(hex, { alpha: props.alpha })) {
-        return reported;
-      }
-      return colorOf(hex, props.alpha);
-    }
 
     return () => {
       const labels = { ...COLOR_PICKER_TRANSLATIONS, ...props.translations };
@@ -308,11 +289,16 @@ const ColorPickerImpl = defineComponent({
           positioning: { placement: "bottom-start", ...props.positioning },
           disabled,
           readOnly,
-          modelValue: props.modelValue === undefined ? undefined : boundColor(props.modelValue),
+          modelValue:
+            props.modelValue === undefined
+              ? undefined
+              : resolveControlledColor(props.modelValue, reported, parseColor, {
+                  alpha: props.alpha,
+                }),
           defaultValue: initialColor,
           onValueChange: (details: { value: Color }) => {
             reported = details.value;
-            const value = hexOf(details.value, props.alpha);
+            const value = formatHexColor(details.value, { alpha: props.alpha });
             emit("update:modelValue", value);
             emit("valueChange", { value });
           },
