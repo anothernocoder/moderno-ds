@@ -204,7 +204,7 @@
 }
 [data-scope="progress"][data-part="root"][data-size="sm"] > [data-part="circle"] {
   --size: calc(var(--spacing-8) + var(--spacing-2));
-  --thickness: calc(var(--spacing-1) * 0.75);
+  --thickness: calc(var(--spacing-1) / 2);
 }
 [data-scope="progress"][data-part="root"][data-size="lg"] > [data-part="circle"] {
   --size: calc(var(--spacing-8) * 2 + var(--spacing-2));

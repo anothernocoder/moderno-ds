@@ -27,7 +27,7 @@
 [data-scope="combobox"][data-part="control"] {
   display: flex;
   align-items: center;
-  gap: calc(var(--spacing-1) / 2);
+  gap: var(--spacing-1);
   width: 100%;
   height: var(--spacing-8);
   padding-inline-end: var(--spacing-1);
@@ -122,7 +122,7 @@
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing-1) / 2);
+  gap: var(--spacing-1);
   min-width: var(--reference-width);
   max-height: min(var(--available-height), calc(var(--spacing-8) * 8));
   padding: var(--spacing-1);
@@ -142,7 +142,7 @@
 [data-scope="combobox"]:is([data-part="list"], [data-part="item-group"]) {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing-1) / 2);
+  gap: var(--spacing-1);
 }
 [data-scope="combobox"][data-part="item-group-label"] {
   padding: var(--spacing-1) var(--spacing-3);

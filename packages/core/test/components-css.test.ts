@@ -122,6 +122,126 @@ describe("@moderno-ui/core components.css — zero baked brand values (F1.2)", (
       expect(d.value, `font-family: ${d.value}`).toMatch(/var\(--font-(sans|mono)\)/);
     }
   });
+
+  it("derives spacing (gap, padding, margin) from --spacing-* slots, never literal lengths", () => {
+    const SPACING_PROP = /^(gap|row-gap|column-gap|padding(-.*)?|margin(-.*)?)$/;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (!SPACING_PROP.test(d.prop)) continue;
+      if (/\b(?:0?\.\d+|[1-9]\d*(?:\.\d+)?)(px|rem|em)\b/i.test(d.value)) {
+        offenders.push(`${(d.parent as Rule).selector} { ${d.prop}: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use var(--spacing-*) tokens instead of literal px/rem/em lengths for gap/padding/margin",
+    ).toEqual([]);
+  });
+
+  it("sets gap directly from --spacing-* slots without calc() sub-step workarounds", () => {
+    const GAP_PROP = /^(gap|row-gap|column-gap)$/;
+    const DIRECT_GAP = /^(?:0|var\(--spacing-\d+\))(?:\s+(?:0|var\(--spacing-\d+\)))?$/;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (!GAP_PROP.test(d.prop)) continue;
+      if (!DIRECT_GAP.test(d.value.trim())) {
+        offenders.push(`${(d.parent as Rule).selector} { ${d.prop}: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use direct var(--spacing-*) tokens for gap/row-gap/column-gap instead of calc() divisions",
+    ).toEqual([]);
+  });
+
+  it("never scales tokens by arbitrary fractional multipliers in calc()", () => {
+    // Integers (-1, 2, 3, …) and half-steps >= 1.5 (1.5, 2.5, 3.5) compose on the scale;
+    // arbitrary or sub-unit fractions like `* 0.6875`, `* 0.75`, `* 0.65` are disguised magic numbers.
+    const ALLOWED_FACTOR = /^-?[1-9]\d*(?:\.5)?$/;
+    const FACTOR_PATTERN = /(?:\*\s*(-?\d*\.?\d+)|(-?\d*\.?\d+)\s*\*)/g;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (!/\bcalc\(/i.test(d.value) || !/var\(--/.test(d.value)) continue;
+      for (const match of d.value.matchAll(FACTOR_PATTERN)) {
+        const factor = (match[1] ?? match[2])!;
+        if (!ALLOWED_FACTOR.test(factor)) {
+          offenders.push(`${(d.parent as Rule).selector} { ${d.prop}: ${d.value} }`);
+          break;
+        }
+      }
+    }
+    expect(
+      offenders,
+      "Avoid arbitrary or sub-unit fractional multipliers on var(--*) in calc(); use a real token from the scale",
+    ).toEqual([]);
+  });
+
+  it("derives non-zero motion durations from --motion-* slots, never literal ms/s", () => {
+    const MOTION_PROP = /^(transition(-duration)?|animation(-duration)?)$/;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (!MOTION_PROP.test(d.prop)) continue;
+      if (/(?:^|[\s,(])(?:0?\.\d+|[1-9]\d*(?:\.\d+)?)m?s\b/i.test(d.value)) {
+        offenders.push(`${(d.parent as Rule).selector} { ${d.prop}: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use var(--motion-instant | --motion-fast | --motion-normal) instead of literal durations",
+    ).toEqual([]);
+  });
+
+  it("derives font-size directly from --text-* typography tokens, never literals, calc(), or spacing tokens", () => {
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (d.prop !== "font-size") continue;
+      const val = d.value.trim();
+      if (val === "inherit") continue;
+      if (!/^var\(--text-[a-z0-9-]+\)$/.test(val)) {
+        offenders.push(`${(d.parent as Rule).selector} { font-size: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use direct var(--text-*) typography tokens for font-size (never literal lengths, calc(), or --spacing-*)",
+    ).toEqual([]);
+  });
+
+  it("derives font-weight from --font-weight-* slots, never literal weights", () => {
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (d.prop !== "font-weight") continue;
+      const val = d.value.trim();
+      if (val === "inherit") continue;
+      if (!/^var\(--font-weight-[a-z]+\)$/.test(val)) {
+        offenders.push(`${(d.parent as Rule).selector} { font-weight: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use var(--font-weight-*) instead of literal numeric or keyword weights",
+    ).toEqual([]);
+  });
+
+  it("derives drop shadows from --shadow-* slots (only 1px token hairline rings may be literal)", () => {
+    const HAIRLINE_RING = /^(?:inset\s+)?0\s+0\s+0\s+1px\s+.*var\(--/;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (d.prop !== "box-shadow") continue;
+      const val = d.value.trim();
+      if (val === "none") continue;
+      for (const layer of postcss.list.comma(val)) {
+        const trimmed = layer.trim();
+        if (/^var\(--shadow-(sm|md|lg)\)$/.test(trimmed)) continue;
+        if (HAIRLINE_RING.test(trimmed)) continue;
+        offenders.push(`${(d.parent as Rule).selector} { box-shadow: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use var(--shadow-sm | --shadow-md | --shadow-lg) instead of hardcoded drop-shadow values",
+    ).toEqual([]);
+  });
 });
 
 /*

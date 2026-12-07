@@ -12,7 +12,7 @@
   align-items: flex-start;
   gap: var(--spacing-3);
   padding: var(--spacing-4);
-  border-inline-start: calc(var(--spacing-1) * 0.75) solid var(--border);
+  border-inline-start: var(--spacing-1) solid var(--border);
   border-radius: var(--radius);
   background-color: var(--muted);
 }

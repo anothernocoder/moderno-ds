@@ -28,7 +28,7 @@
 [data-scope="spinner"][data-size="lg"] [data-scope="spinner"][data-part="circle"] {
   width: var(--spacing-8);
   height: var(--spacing-8);
-  border-width: calc(var(--spacing-1) * 0.75);
+  border-width: var(--spacing-1);
 }
 /* Visually hidden, still read. The 1px box is a rendering primitive (like
    a 1px border), not a size on the spacing scale: a zero-size box is
