@@ -40,14 +40,13 @@
   outline-width: 2px;
   outline-offset: 2px;
 }
-/* The check is a glyph sized to its box, not text: it stays off the type scale. */
 [data-scope="checkbox"][data-part="indicator"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: 0.6875rem;
+  font-size: var(--text-ui-xs);
   line-height: 1;
   color: currentColor;
 }
@@ -62,9 +61,6 @@
   width: var(--spacing-3);
   height: var(--spacing-3);
 }
-[data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="indicator"] {
-  font-size: 0.5625rem;
-}
 [data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="label"] {
   font-size: var(--text-ui-sm);
 }
@@ -73,7 +69,7 @@
   height: var(--spacing-5);
 }
 [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="indicator"] {
-  font-size: 0.8125rem;
+  font-size: var(--text-ui-sm);
 }
 [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="label"] {
   font-size: var(--text-ui-lg);
