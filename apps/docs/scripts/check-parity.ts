@@ -5,9 +5,10 @@
  * pure `checkParity`. Exits non-zero (and lists the gaps) so a missing es/en
  * pair can never reach production.
  */
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkAnatomy } from "../src/i18n/anatomy.ts";
 import { checkParity } from "../src/i18n/parity.ts";
 
 const here = resolve(fileURLToPath(import.meta.url), "..");
@@ -23,7 +24,12 @@ function walk(dir: string): string[] {
   return out;
 }
 
-const ids = walk(contentDir).map((f) => relative(contentDir, f).replace(/\.mdx?$/, ""));
+const files = walk(contentDir);
+const pages = files.map((f) => ({
+  id: relative(contentDir, f).replace(/\.mdx?$/, ""),
+  content: readFileSync(f, "utf8"),
+}));
+const ids = pages.map((p) => p.id);
 const result = checkParity(ids);
 
 if (!result.ok) {
@@ -34,4 +40,18 @@ if (!result.ok) {
   process.exit(1);
 }
 
-console.log(`✓ slug parity: ${ids.length} pages, all locales present`);
+const anatomy = checkAnatomy(pages);
+
+if (!anatomy.ok) {
+  console.error(
+    "✗ docs page anatomy broken — every component/block/screen/flow page needs Preview, Installation, Usage, API Reference, and Examples in order:",
+  );
+  for (const { id, reason } of anatomy.issues) {
+    console.error(`  ${id}: ${reason}`);
+  }
+  process.exit(1);
+}
+
+console.log(
+  `✓ slug parity (${ids.length} pages, all locales present) + anatomy (${anatomy.checked} item pages)`,
+);

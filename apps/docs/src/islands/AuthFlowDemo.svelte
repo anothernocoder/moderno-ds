@@ -41,7 +41,17 @@
 
   type AuthStep = "sign-in" | "sign-up" | "forgot-password" | "reset-password" | "verify";
 
-  let { locale = "en" }: { locale?: "en" | "es" } = $props();
+  let {
+    locale = "en",
+    initialStep = "sign-in",
+    initialEmail = "",
+    resetToken = "",
+  }: {
+    locale?: "en" | "es";
+    initialStep?: AuthStep;
+    initialEmail?: string;
+    resetToken?: string;
+  } = $props();
 
   /** The flow in order — what the readout walks, and what the assembly sequences. */
   const steps: AuthStep[] = ["sign-in", "sign-up", "forgot-password", "reset-password", "verify"];
@@ -95,7 +105,7 @@
 
   /** A tab mounts a fresh flow at its first step, so the readout starts over too. */
   function fresh() {
-    step = "sign-in";
+    step = initialStep;
     events = [];
   }
 </script>
@@ -105,7 +115,7 @@
     {@const frame = frameOf(id)}
     <div class="auth-stage" {@attach fresh}>
       <DeviceFrame device={frame}>
-        <AuthFlow {onstepchange} {onauthenticated} />
+        <AuthFlow {initialStep} {initialEmail} {resetToken} {onstepchange} {onauthenticated} />
       </DeviceFrame>
 
       <div class="demo-readout" role="group" aria-label={copy.readout}>

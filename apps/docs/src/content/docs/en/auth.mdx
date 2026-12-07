@@ -12,7 +12,7 @@ agent:
     - case: A credential card inside a page you already own
       use: the LoginForm block, which owns no viewport and no navigation
     - case: A journey that is not authentication
-      use: nothing here yet — onboarding, referral and checkout are later flows
+      use: the onboarding, referral, or checkout flow, or a flow of your own built the same way
   gotchas:
     - "The assembly is example code. It is the one file in the flow you are expected to rewrite: the screens under it stay as they shipped."
     - "Navigation is link interception, not callbacks. Every route between two screens is a real `href` the card draws, so it works with no JavaScript; the assembly catches the plain left click and leaves modified and middle clicks to the browser."
@@ -37,17 +37,16 @@ import authVue from "../../../../../../registry/flows/auth/vue/AuthFlow.vue?raw"
 import authSolid from "../../../../../../registry/flows/auth/solid/auth-flow.tsx?raw";
 import authSvelte from "../../../../../../registry/flows/auth/svelte/AuthFlow.svelte?raw";
 
+export const examples = {
+  react: authReact,
+  vue: authVue,
+  solid: authSolid,
+  svelte: authSvelte,
+};
+
 <FrameworkSelect locale="en" />
 
-<Preview
-  examples={{
-    react: authReact,
-    vue: authVue,
-    solid: authSolid,
-    svelte: authSvelte,
-  }}
-  layout="fill"
->
+<Preview examples={examples} layout="fill">
   <AuthFlowDemo client:visible locale="en" />
 </Preview>
 
@@ -169,6 +168,29 @@ What the assembly holds so the screens don't have to.
 | `resendIn`        | Seconds left on the verify resend; the only timer in the flow.     |
 | `sent` / `resent` | The confirmations after a recovery link or a new code goes out.    |
 | `errors`          | Whatever the last submit rejected.                                 |
+
+## Examples
+
+### Entering from an emailed reset link
+
+Pass `initialStep="reset-password"` and the `resetToken` read off the URL.
+
+<Preview examples={examples} layout="fill">
+  <AuthFlowDemo
+    client:visible
+    locale="en"
+    initialStep="reset-password"
+    resetToken="demo-reset-token"
+  />
+</Preview>
+
+### Opening at verification with a known address
+
+Pass `initialStep="verify"` and `initialEmail` when returning to an unverified account.
+
+<Preview examples={examples} layout="fill">
+  <AuthFlowDemo client:visible locale="en" initialStep="verify" initialEmail="ada@example.com" />
+</Preview>
 
 ## Notes
 

@@ -50,19 +50,11 @@ Then run `pnpm gen`. It writes the shared lists from these files. **Never edit a
 
 ### Every component needs a docs page
 
-A component is not done until it has a page on the docs site (`apps/docs/src/content/docs/<locale>/<name>.mdx`, in every locale). Look at `button.mdx` as the model. The page must have, in this order:
-
-1. **Preview** — a live demo at the top.
-2. **Installation** — how to install the package.
-3. **Usage** — the import and the smallest working example.
-4. **API Reference** — every prop, part, and state, with its type and default.
-5. **Examples** — one short demo per common use case (variants, sizes, states).
-
-If one of these sections is missing, the component is not finished.
+Add `apps/docs/src/content/docs/<locale>/<name>.mdx` in every locale (`button.mdx` is the model). `pnpm docs:parity` enforces locale parity and required section order (`Preview` → `Installation` → `Usage` → `API Reference` → `Examples`).
 
 ### Center the component in the Preview
 
-In every Preview and Example, the component must sit in the middle of the box, both horizontally and vertically. Check it in the browser before you finish. If it is off-center, fix the demo or the preview layout — do not leave it.
+In every Preview and Example, center the component horizontally and vertically, and check it in the browser before finishing.
 
 ### Keep the docs simple
 
@@ -74,17 +66,11 @@ Write docs so a beginner (human or agent) understands them on the first read:
 - Keep examples small: one idea per example.
 - Do not repeat what the API Reference already says.
 
-### Write clean, scalable library code
+### Library conventions
 
-Code in `packages/*` is used by many apps, so keep it easy to read and easy to grow:
-
-- Give things clear names. A reader should understand a function without reading its body.
-- Keep each file and function focused on one job.
-- Follow the patterns that other components already use. Do not invent a new structure for one component.
 - Share logic through `packages/core` instead of copying it into each framework package.
-- Use design tokens for colors, spacing, and radius. Never hard-code values.
-- No dead code, no leftover debug logs, no unused props.
-- Add or update tests for any behavior you change.
+- Follow the patterns existing components use rather than inventing a new structure per component.
+- Use design tokens (`var(--*)`), never hardcoded values (enforced by `packages/core/test/components-css.test.ts`).
 
 ### Test each fact once
 
