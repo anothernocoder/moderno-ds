@@ -349,138 +349,154 @@ test.describe("share-invite — either scheme", () => {
       }
     });
   }
+
+  test("checks the address before it invites, then reports the invite in a toast", async ({
+    page,
+  }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = blockIn(page, "default");
+    const field = block.getByRole("textbox", { name: "Email address to invite" });
+    const invite = block.getByRole("button", { name: "Invite" });
+
+    await invite.click();
+    await expect(block.getByText("Enter a valid email address.")).toBeVisible();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+
+    await field.fill("leo.park@example.com");
+    await expect(field).not.toHaveAttribute("aria-invalid", "true");
+    await invite.click();
+    await expect(block.getByText("leo.park@example.com already has access.")).toBeVisible();
+    await expect(page.locator(TOAST_TITLE)).toHaveCount(0);
+
+    await field.fill("sam@acme.io");
+    await invite.click();
+    const sending = block.getByRole("button", { name: "Sending" });
+    await expect(sending).toBeDisabled();
+    await expect(sending).toHaveAttribute("aria-busy", "true");
+    await expect(field).toBeDisabled();
+
+    const toast = page.locator('[data-scope="toast"][data-part="root"]', {
+      hasText: "Invite sent",
+    });
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveAttribute("data-type", "success");
+    await expect(toast).toContainText("sam@acme.io will get an email to join.");
+    await expect(field).toHaveValue("");
+    await expect(invite).toBeEnabled();
+  });
+
+  test("reports a failed invite in an error toast", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "invite-fails");
+    const block = blockIn(page, "invite-fails");
+    const field = block.getByRole("textbox", { name: "Email address to invite" });
+    await field.fill("sam@acme.io");
+    await block.getByRole("button", { name: "Invite" }).click();
+
+    const toast = page.locator('[data-scope="toast"][data-part="root"]', {
+      hasText: "Invite not sent",
+    });
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveAttribute("data-type", "error");
+    // The address stays in the field so the user can try again.
+    await expect(field).toHaveValue("sam@acme.io");
+  });
+
+  test("copies the link and shares to a channel, with a toast for each", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = blockIn(page, "default");
+
+    await block.getByRole("button", { name: "Copy link" }).click();
+    const copied = page.locator('[data-scope="toast"][data-part="root"]', {
+      hasText: "Link copied",
+    });
+    await expect(copied).toBeVisible();
+    await expect(copied).toHaveAttribute("data-type", "success");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "https://example.com/share/q3-planning",
+    );
+
+    await block
+      .getByRole("group", { name: "Share to" })
+      .getByRole("button", { name: "Slack" })
+      .click();
+    const shared = page.locator('[data-scope="toast"][data-part="root"]', {
+      hasText: "Shared to Slack",
+    });
+    await expect(shared).toBeVisible();
+    await expect(shared).toHaveAttribute("data-type", "success");
+
+    // A browser that refuses the clipboard gets an error toast, not silence.
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
+    });
+    await block.getByRole("button", { name: "Copy link" }).click();
+    const refused = page.locator('[data-scope="toast"][data-part="root"]', {
+      hasText: "Could not copy the link",
+    });
+    await expect(refused).toBeVisible();
+    await expect(refused).toHaveAttribute("data-type", "error");
+    await expect(refused).toContainText("Select the link and copy it by hand.");
+  });
+
+  test("pins its toasts to the viewport, outside its container", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    await blockIn(page, "default").getByRole("button", { name: "Copy link" }).click();
+    const toast = page.locator('[data-scope="toast"][data-part="root"]', {
+      hasText: "Link copied",
+    });
+    await expect(toast).toBeVisible();
+    const placement = await toast.evaluate((el) => {
+      const group = el.closest('[data-scope="toast"][data-part="group"]')!;
+      const box = el.getBoundingClientRect();
+      return {
+        insideBlock: group.closest("section") !== null,
+        position: getComputedStyle(group).position,
+        bottomGap: window.innerHeight - box.bottom,
+      };
+    });
+    expect(placement.insideBlock, `toaster outside the @container`).toBe(false);
+    expect(placement.position, `toaster pinned`).toBe("fixed");
+    expect(placement.bottomGap, `at the bottom of the viewport`).toBeGreaterThanOrEqual(0);
+    expect(placement.bottomGap, `at the bottom of the viewport`).toBeLessThan(64);
+  });
+
+  test("announces the loading settings and the failed load, and retries", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading sharing settings");
+
+    await showState(page, "error");
+    const block = blockIn(page, "error");
+    const alert = block.locator('[role="alert"]');
+    await expect(alert).toContainText("We could not load the sharing settings.");
+
+    // The demo's retry clears its message to "", which counts as no error.
+    await alert.getByRole("button", { name: "Try again" }).click();
+    await expect(alert).toHaveCount(0);
+    await expect(block.getByRole("list", { name: "People with access" })).toBeVisible();
+    await expect(block.getByRole("button", { name: "Copy link" })).toBeEnabled();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`share-invite — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("checks the address before it invites, then reports the invite in a toast", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = blockIn(page, "default");
-      const field = block.getByRole("textbox", { name: "Email address to invite" });
-      const invite = block.getByRole("button", { name: "Invite" });
-
-      await invite.click();
-      await expect(block.getByText("Enter a valid email address.")).toBeVisible();
-      await expect(field).toHaveAttribute("aria-invalid", "true");
-
-      await field.fill("leo.park@example.com");
-      await expect(field).not.toHaveAttribute("aria-invalid", "true");
-      await invite.click();
-      await expect(block.getByText("leo.park@example.com already has access.")).toBeVisible();
-      await expect(page.locator(TOAST_TITLE)).toHaveCount(0);
-
-      await field.fill("sam@acme.io");
-      await invite.click();
-      const sending = block.getByRole("button", { name: "Sending" });
-      await expect(sending).toBeDisabled();
-      await expect(sending).toHaveAttribute("aria-busy", "true");
-      await expect(field).toBeDisabled();
-
-      const toast = page.locator('[data-scope="toast"][data-part="root"]', {
-        hasText: "Invite sent",
-      });
-      await expect(toast).toBeVisible();
-      await expect(toast).toHaveAttribute("data-type", "success");
-      await expect(toast).toContainText("sam@acme.io will get an email to join.");
-      await expect(field).toHaveValue("");
-      await expect(invite).toBeEnabled();
-    });
-
-    test("reports a failed invite in an error toast", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "invite-fails");
-      const block = blockIn(page, "invite-fails");
-      const field = block.getByRole("textbox", { name: "Email address to invite" });
-      await field.fill("sam@acme.io");
-      await block.getByRole("button", { name: "Invite" }).click();
-
-      const toast = page.locator('[data-scope="toast"][data-part="root"]', {
-        hasText: "Invite not sent",
-      });
-      await expect(toast).toBeVisible();
-      await expect(toast).toHaveAttribute("data-type", "error");
-      // The address stays in the field so the user can try again.
-      await expect(field).toHaveValue("sam@acme.io");
-    });
-
-    test("copies the link and shares to a channel, with a toast for each", async ({
-      page,
-      context,
-      baseURL,
-    }) => {
-      await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = blockIn(page, "default");
-
-      await block.getByRole("button", { name: "Copy link" }).click();
-      const copied = page.locator('[data-scope="toast"][data-part="root"]', {
-        hasText: "Link copied",
-      });
-      await expect(copied).toBeVisible();
-      await expect(copied).toHaveAttribute("data-type", "success");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-        "https://example.com/share/q3-planning",
-      );
-
-      await block
-        .getByRole("group", { name: "Share to" })
-        .getByRole("button", { name: "Slack" })
-        .click();
-      const shared = page.locator('[data-scope="toast"][data-part="root"]', {
-        hasText: "Shared to Slack",
-      });
-      await expect(shared).toBeVisible();
-      await expect(shared).toHaveAttribute("data-type", "success");
-
-      // A browser that refuses the clipboard gets an error toast, not silence.
-      await page.evaluate(() => {
-        navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
-      });
-      await block.getByRole("button", { name: "Copy link" }).click();
-      const refused = page.locator('[data-scope="toast"][data-part="root"]', {
-        hasText: "Could not copy the link",
-      });
-      await expect(refused).toBeVisible();
-      await expect(refused).toHaveAttribute("data-type", "error");
-      await expect(refused).toContainText("Select the link and copy it by hand.");
-    });
-
-    test("pins its toasts to the viewport, outside its container", async ({
-      page,
-      context,
-      baseURL,
-    }) => {
-      await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      await blockIn(page, "default").getByRole("button", { name: "Copy link" }).click();
-      const toast = page.locator('[data-scope="toast"][data-part="root"]', {
-        hasText: "Link copied",
-      });
-      await expect(toast).toBeVisible();
-      const placement = await toast.evaluate((el) => {
-        const group = el.closest('[data-scope="toast"][data-part="group"]')!;
-        const box = el.getBoundingClientRect();
-        return {
-          insideBlock: group.closest("section") !== null,
-          position: getComputedStyle(group).position,
-          bottomGap: window.innerHeight - box.bottom,
-        };
-      });
-      expect(placement.insideBlock, `${scheme}: toaster outside the @container`).toBe(false);
-      expect(placement.position, `${scheme}: toaster pinned`).toBe("fixed");
-      expect(
-        placement.bottomGap,
-        `${scheme}: at the bottom of the viewport`,
-      ).toBeGreaterThanOrEqual(0);
-      expect(placement.bottomGap, `${scheme}: at the bottom of the viewport`).toBeLessThan(64);
-    });
 
     test("shows hover and focus-visible on its controls", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
@@ -526,25 +542,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(fieldRing.focused, `${scheme}: field keyboard focus`).toBe(true);
       expect(fieldRing.style, `${scheme}: field focus ring`).not.toBe("none");
-    });
-
-    test("announces the loading settings and the failed load, and retries", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading sharing settings");
-
-      await showState(page, "error");
-      const block = blockIn(page, "error");
-      const alert = block.locator('[role="alert"]');
-      await expect(alert).toContainText("We could not load the sharing settings.");
-
-      // The demo's retry clears its message to "", which counts as no error.
-      await alert.getByRole("button", { name: "Try again" }).click();
-      await expect(alert).toHaveCount(0);
-      await expect(block.getByRole("list", { name: "People with access" })).toBeVisible();
-      await expect(block.getByRole("button", { name: "Copy link" })).toBeEnabled();
     });
 
     test("clears AA contrast on every text it paints", async ({ page }) => {

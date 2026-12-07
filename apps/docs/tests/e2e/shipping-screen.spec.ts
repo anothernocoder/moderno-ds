@@ -291,93 +291,93 @@ test.describe("shipping — either scheme", () => {
       }
     });
   }
+
+  test("renders each state it is handed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      const summary = root.locator(".moderno-block-order-summary");
+      return {
+        root,
+        summary,
+        field: (name: string) => root.locator(`input[name='${name}']`),
+        submit: root.locator("button[type='submit']"),
+        back: root.getByRole("button", { name: "Back to cart" }),
+        lines: summary.locator("ul > li"),
+        alerts: root.getByRole("alert"),
+      };
+    };
+
+    // Default: the shipping step titled as the route, every field required,
+    // the delivery methods priced like the order, and the order beside it.
+    const initial = await read("tablet");
+    await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Shipping details");
+    for (const name of FIELDS) {
+      await expect(initial.field(name), name).toHaveAttribute("required", "");
+      await expect(initial.field(name), name).toBeEnabled();
+    }
+    await expect(initial.field("email")).toHaveAttribute("type", "email");
+    await expect(initial.root.getByRole("radio")).toHaveCount(2);
+    await expect(initial.root.getByRole("radio").first()).toBeChecked();
+    await expect(initial.root.getByRole("radiogroup")).toContainText("€6");
+    await expect(initial.submit).toHaveText("Continue to payment");
+    await expect(initial.submit).toBeEnabled();
+    await expect(initial.back).toBeEnabled();
+    await expect(initial.summary.getByRole("heading", { level: 2 })).toHaveText("Order summary");
+    await expect(initial.lines).toHaveCount(3);
+    await expect(initial.summary).toContainText("€168");
+    await expect(initial.alerts).toHaveCount(0);
+    await expect(initial.root.getByRole("link", { name: "Need help?" })).toBeVisible();
+
+    // Invalid fields: each says what is wrong; the form stays usable.
+    const invalid = await read("invalid");
+    await expect(invalid.field("email")).toHaveAttribute("aria-invalid", "true");
+    await expect(invalid.field("postalCode")).toHaveAttribute("aria-invalid", "true");
+    await expect(invalid.field("city")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(invalid.root).toContainText("Enter an email address");
+    await expect(invalid.submit).toBeEnabled();
+
+    // A failed save: one alert over the fields, which stay usable.
+    const saveError = await read("save-error");
+    await expect(saveError.alerts).toHaveCount(1);
+    await expect(saveError.alerts).toContainText("We could not save your address.");
+    await expect(saveError.field("email")).toBeEnabled();
+
+    // Saving: the form inert and its button busy; the order is still shown.
+    const saving = await read("saving");
+    await expect(saving.submit).toHaveAttribute("aria-busy", "true");
+    await expect(saving.submit).toBeDisabled();
+    await expect(saving.submit).toContainText("Saving");
+    await expect(saving.field("email")).toBeDisabled();
+    await expect(saving.lines).toHaveCount(3);
+
+    // The order loading: a busy region instead of lines; the form stays usable.
+    const loading = await read("loading");
+    await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
+    await expect(loading.lines).toHaveCount(0);
+    await expect(loading.field("email")).toBeEnabled();
+
+    // The order failing: an alert with a retry instead of lines.
+    const orderError = await read("order-error");
+    await expect(orderError.alerts).toHaveCount(1);
+    await expect(orderError.alerts).toContainText("We could not load your order.");
+    await expect(orderError.alerts.getByRole("button", { name: "Try again" })).toBeEnabled();
+    await expect(orderError.lines).toHaveCount(0);
+    await expect(orderError.submit).toBeEnabled();
+
+    // Empty: no lines, the summary's empty message in their place.
+    const empty = await read("empty");
+    await expect(empty.lines).toHaveCount(0);
+    await expect(empty.summary).toContainText("Your order is empty.");
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`shipping — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        const summary = root.locator(".moderno-block-order-summary");
-        return {
-          root,
-          summary,
-          field: (name: string) => root.locator(`input[name='${name}']`),
-          submit: root.locator("button[type='submit']"),
-          back: root.getByRole("button", { name: "Back to cart" }),
-          lines: summary.locator("ul > li"),
-          alerts: root.getByRole("alert"),
-        };
-      };
-
-      // Default: the shipping step titled as the route, every field required,
-      // the delivery methods priced like the order, and the order beside it.
-      const initial = await read("tablet");
-      await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Shipping details");
-      for (const name of FIELDS) {
-        await expect(initial.field(name), name).toHaveAttribute("required", "");
-        await expect(initial.field(name), name).toBeEnabled();
-      }
-      await expect(initial.field("email")).toHaveAttribute("type", "email");
-      await expect(initial.root.getByRole("radio")).toHaveCount(2);
-      await expect(initial.root.getByRole("radio").first()).toBeChecked();
-      await expect(initial.root.getByRole("radiogroup")).toContainText("€6");
-      await expect(initial.submit).toHaveText("Continue to payment");
-      await expect(initial.submit).toBeEnabled();
-      await expect(initial.back).toBeEnabled();
-      await expect(initial.summary.getByRole("heading", { level: 2 })).toHaveText("Order summary");
-      await expect(initial.lines).toHaveCount(3);
-      await expect(initial.summary).toContainText("€168");
-      await expect(initial.alerts).toHaveCount(0);
-      await expect(initial.root.getByRole("link", { name: "Need help?" })).toBeVisible();
-
-      // Invalid fields: each says what is wrong; the form stays usable.
-      const invalid = await read("invalid");
-      await expect(invalid.field("email")).toHaveAttribute("aria-invalid", "true");
-      await expect(invalid.field("postalCode")).toHaveAttribute("aria-invalid", "true");
-      await expect(invalid.field("city")).not.toHaveAttribute("aria-invalid", "true");
-      await expect(invalid.root).toContainText("Enter an email address");
-      await expect(invalid.submit).toBeEnabled();
-
-      // A failed save: one alert over the fields, which stay usable.
-      const saveError = await read("save-error");
-      await expect(saveError.alerts).toHaveCount(1);
-      await expect(saveError.alerts).toContainText("We could not save your address.");
-      await expect(saveError.field("email")).toBeEnabled();
-
-      // Saving: the form inert and its button busy; the order is still shown.
-      const saving = await read("saving");
-      await expect(saving.submit).toHaveAttribute("aria-busy", "true");
-      await expect(saving.submit).toBeDisabled();
-      await expect(saving.submit).toContainText("Saving");
-      await expect(saving.field("email")).toBeDisabled();
-      await expect(saving.lines).toHaveCount(3);
-
-      // The order loading: a busy region instead of lines; the form stays usable.
-      const loading = await read("loading");
-      await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
-      await expect(loading.lines).toHaveCount(0);
-      await expect(loading.field("email")).toBeEnabled();
-
-      // The order failing: an alert with a retry instead of lines.
-      const orderError = await read("order-error");
-      await expect(orderError.alerts).toHaveCount(1);
-      await expect(orderError.alerts).toContainText("We could not load your order.");
-      await expect(orderError.alerts.getByRole("button", { name: "Try again" })).toBeEnabled();
-      await expect(orderError.lines).toHaveCount(0);
-      await expect(orderError.submit).toBeEnabled();
-
-      // Empty: no lines, the summary's empty message in their place.
-      const empty = await read("empty");
-      await expect(empty.lines).toHaveCount(0);
-      await expect(empty.summary).toContainText("Your order is empty.");
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

@@ -363,6 +363,25 @@ test.describe("empty-state — either scheme", () => {
     await expect(block.locator('[role="alert"]')).toHaveCount(0);
     await expect(block.locator('[data-scope="button"]')).toHaveText(ACTIONS);
   });
+
+  test("announces the loading block once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText("We could not load your projects.");
+    await expect(alert).toContainText("try again");
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -420,25 +439,6 @@ for (const scheme of ["light", "dark"] as const) {
         expect(outline.focused, `${scheme}: ${name} keyboard focus`).toBe(true);
         expect(outline.style, `${scheme}: ${name} focus ring`).not.toBe("none");
       }
-    });
-
-    test("announces the loading block once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText("We could not load your projects.");
-      await expect(alert).toContainText("try again");
     });
   });
 }

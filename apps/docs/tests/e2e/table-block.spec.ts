@@ -569,6 +569,155 @@ test.describe("table — either scheme", () => {
     await expect(block.getByRole("rowheader")).toHaveText(NUMBERS);
     await expect(block.locator("nav")).toHaveCount(1);
   });
+
+  test("sorts by a column, up and then down", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    await hydrated(page, "default");
+    const block = blockIn(page, "default");
+    const amounts = block.locator("tbody tr td:nth-child(6)");
+    const headerOf = (name: string) =>
+      block.locator("thead th").filter({ has: page.getByRole("button", { name }) });
+
+    await expect(block.locator("thead th[aria-sort]")).toHaveCount(0);
+
+    await block.locator("nav [data-part='item'][data-index='2']").click();
+    await expect(block.locator('nav [aria-current="page"]')).toHaveText("2");
+
+    await block.getByRole("button", { name: "Amount" }).click();
+    await expect(headerOf("Amount")).toHaveAttribute("aria-sort", "ascending");
+    await expect(amounts).toHaveText(["€320.00", "€450.00", "€690.00", "€740.00", "€860.00"]);
+    // A new sort goes back to the first page.
+    await expect(block.locator('nav [aria-current="page"]')).toHaveText("1");
+
+    await block.getByRole("button", { name: "Amount" }).click();
+    await expect(headerOf("Amount")).toHaveAttribute("aria-sort", "descending");
+    await expect(amounts).toHaveText([
+      "€5,400.00",
+      "€3,100.00",
+      "€2,750.00",
+      "€2,400.00",
+      "€1,980.00",
+    ]);
+
+    await block.getByRole("button", { name: "Customer" }).click();
+    await expect(headerOf("Customer")).toHaveAttribute("aria-sort", "ascending");
+    await expect(headerOf("Amount")).not.toHaveAttribute("aria-sort");
+    await expect(block.locator("tbody tr td:nth-child(3) > span:first-child")).toHaveText([
+      "Acme Studio",
+      "Bluebird Coffee",
+      "Fjord Design",
+      "Kite Analytics",
+      "Lumen Labs",
+    ]);
+  });
+
+  test("selects rows and a page, and acts on them", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    await hydrated(page, "default");
+    const block = blockIn(page, "default");
+    const count = block.locator("p[aria-live]");
+    const all = block.getByRole("checkbox", { name: "Select every invoice on this page" });
+    const allRoot = block.locator('thead [data-scope="checkbox"][data-part="root"]');
+
+    await expect(count).toHaveText("12 invoices");
+    await expect(block.getByRole("button", { name: "Clear selection" })).toHaveCount(0);
+
+    await block.getByRole("checkbox", { name: "Select INV-1041" }).check({ force: true });
+    await block.getByRole("checkbox", { name: "Select INV-1039" }).check({ force: true });
+    await expect(count).toHaveText("2 of 12 selected");
+    await expect(allRoot).toHaveAttribute("data-state", "indeterminate");
+    await expect(block.locator("tbody tr[data-selected]")).toHaveCount(2);
+
+    // The bulk menu lists its actions.
+    await block.getByRole("button", { name: /Bulk actions/ }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem")).toHaveText([
+      "Mark as paid",
+      "Download PDFs",
+      "Delete",
+    ]);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+
+    // The header checkbox takes the whole page…
+    await all.check({ force: true });
+    await expect(count).toHaveText("5 of 12 selected");
+    await expect(allRoot).toHaveAttribute("data-state", "checked");
+
+    // …and the selection survives paging, where the header starts clear.
+    await block.locator("nav [data-part='next-trigger']").click();
+    await expect(block.locator('nav [aria-current="page"]')).toHaveText("2");
+    await expect(allRoot).toHaveAttribute("data-state", "unchecked");
+    await expect(count).toHaveText("5 of 12 selected");
+    await all.check({ force: true });
+    await expect(count).toHaveText("10 of 12 selected");
+    await all.uncheck({ force: true });
+    await expect(count).toHaveText("5 of 12 selected");
+
+    await block.getByRole("button", { name: "Clear selection" }).click();
+    await expect(count).toHaveText("12 invoices");
+    await expect(block.locator("tbody tr[data-selected]")).toHaveCount(0);
+
+    // Each row's menu lists its actions.
+    await block.getByRole("button", { name: "Actions for INV-1037" }).click();
+    await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([
+      "View",
+      "Download PDF",
+      "Delete",
+    ]);
+    await page.keyboard.press("Escape");
+  });
+
+  test("keeps every control out of reach when disabled", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    await hydrated(page, "disabled");
+    const block = blockIn(page, "disabled");
+    for (const checkbox of await block.getByRole("checkbox").all()) {
+      await expect(checkbox).toBeDisabled();
+    }
+    for (const name of ["Invoice", "Customer", "Amount", "Actions for INV-1042"]) {
+      await expect(block.getByRole("button", { name })).toBeDisabled();
+    }
+    for (const button of await block.locator("nav button").all()) {
+      await expect(button).toBeDisabled();
+    }
+    await block.getByRole("checkbox", { name: "Select INV-1042" }).click({ force: true });
+    await expect(block.locator("p[aria-live]")).toHaveText("12 invoices");
+    await expect(block.locator("thead th[aria-sort]")).toHaveCount(0);
+  });
+
+  test("announces the loading rows once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading your invoices");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("names its table and its rows", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = blockIn(page, "default");
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("table", { name: HEADING })).toHaveCount(1);
+    await expect(block.getByRole("region", { name: HEADING })).toHaveCount(1);
+    await expect(block.getByRole("rowheader")).toHaveText(NUMBERS);
+    await expect(block.getByRole("navigation")).toHaveCount(1);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -704,155 +853,6 @@ for (const scheme of ["light", "dark"] as const) {
       expect(frameRing.style, `${scheme}: frame focus ring`).not.toBe("none");
       await page.keyboard.press("ArrowRight");
       await expect.poll(() => frame.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    });
-
-    test("sorts by a column, up and then down", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      await hydrated(page, "default");
-      const block = blockIn(page, "default");
-      const amounts = block.locator("tbody tr td:nth-child(6)");
-      const headerOf = (name: string) =>
-        block.locator("thead th").filter({ has: page.getByRole("button", { name }) });
-
-      await expect(block.locator("thead th[aria-sort]")).toHaveCount(0);
-
-      await block.locator("nav [data-part='item'][data-index='2']").click();
-      await expect(block.locator('nav [aria-current="page"]')).toHaveText("2");
-
-      await block.getByRole("button", { name: "Amount" }).click();
-      await expect(headerOf("Amount")).toHaveAttribute("aria-sort", "ascending");
-      await expect(amounts).toHaveText(["€320.00", "€450.00", "€690.00", "€740.00", "€860.00"]);
-      // A new sort goes back to the first page.
-      await expect(block.locator('nav [aria-current="page"]')).toHaveText("1");
-
-      await block.getByRole("button", { name: "Amount" }).click();
-      await expect(headerOf("Amount")).toHaveAttribute("aria-sort", "descending");
-      await expect(amounts).toHaveText([
-        "€5,400.00",
-        "€3,100.00",
-        "€2,750.00",
-        "€2,400.00",
-        "€1,980.00",
-      ]);
-
-      await block.getByRole("button", { name: "Customer" }).click();
-      await expect(headerOf("Customer")).toHaveAttribute("aria-sort", "ascending");
-      await expect(headerOf("Amount")).not.toHaveAttribute("aria-sort");
-      await expect(block.locator("tbody tr td:nth-child(3) > span:first-child")).toHaveText([
-        "Acme Studio",
-        "Bluebird Coffee",
-        "Fjord Design",
-        "Kite Analytics",
-        "Lumen Labs",
-      ]);
-    });
-
-    test("selects rows and a page, and acts on them", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      await hydrated(page, "default");
-      const block = blockIn(page, "default");
-      const count = block.locator("p[aria-live]");
-      const all = block.getByRole("checkbox", { name: "Select every invoice on this page" });
-      const allRoot = block.locator('thead [data-scope="checkbox"][data-part="root"]');
-
-      await expect(count).toHaveText("12 invoices");
-      await expect(block.getByRole("button", { name: "Clear selection" })).toHaveCount(0);
-
-      await block.getByRole("checkbox", { name: "Select INV-1041" }).check({ force: true });
-      await block.getByRole("checkbox", { name: "Select INV-1039" }).check({ force: true });
-      await expect(count).toHaveText("2 of 12 selected");
-      await expect(allRoot).toHaveAttribute("data-state", "indeterminate");
-      await expect(block.locator("tbody tr[data-selected]")).toHaveCount(2);
-
-      // The bulk menu lists its actions.
-      await block.getByRole("button", { name: /Bulk actions/ }).click();
-      const menu = page.getByRole("menu");
-      await expect(menu.getByRole("menuitem")).toHaveText([
-        "Mark as paid",
-        "Download PDFs",
-        "Delete",
-      ]);
-      await page.keyboard.press("Escape");
-      await expect(menu).toHaveCount(0);
-
-      // The header checkbox takes the whole page…
-      await all.check({ force: true });
-      await expect(count).toHaveText("5 of 12 selected");
-      await expect(allRoot).toHaveAttribute("data-state", "checked");
-
-      // …and the selection survives paging, where the header starts clear.
-      await block.locator("nav [data-part='next-trigger']").click();
-      await expect(block.locator('nav [aria-current="page"]')).toHaveText("2");
-      await expect(allRoot).toHaveAttribute("data-state", "unchecked");
-      await expect(count).toHaveText("5 of 12 selected");
-      await all.check({ force: true });
-      await expect(count).toHaveText("10 of 12 selected");
-      await all.uncheck({ force: true });
-      await expect(count).toHaveText("5 of 12 selected");
-
-      await block.getByRole("button", { name: "Clear selection" }).click();
-      await expect(count).toHaveText("12 invoices");
-      await expect(block.locator("tbody tr[data-selected]")).toHaveCount(0);
-
-      // Each row's menu lists its actions.
-      await block.getByRole("button", { name: "Actions for INV-1037" }).click();
-      await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([
-        "View",
-        "Download PDF",
-        "Delete",
-      ]);
-      await page.keyboard.press("Escape");
-    });
-
-    test("keeps every control out of reach when disabled", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      await hydrated(page, "disabled");
-      const block = blockIn(page, "disabled");
-      for (const checkbox of await block.getByRole("checkbox").all()) {
-        await expect(checkbox).toBeDisabled();
-      }
-      for (const name of ["Invoice", "Customer", "Amount", "Actions for INV-1042"]) {
-        await expect(block.getByRole("button", { name })).toBeDisabled();
-      }
-      for (const button of await block.locator("nav button").all()) {
-        await expect(button).toBeDisabled();
-      }
-      await block.getByRole("checkbox", { name: "Select INV-1042" }).click({ force: true });
-      await expect(block.locator("p[aria-live]")).toHaveText("12 invoices");
-      await expect(block.locator("thead th[aria-sort]")).toHaveCount(0);
-    });
-
-    test("announces the loading rows once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading your invoices");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("names its table and its rows", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = blockIn(page, "default");
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("table", { name: HEADING })).toHaveCount(1);
-      await expect(block.getByRole("region", { name: HEADING })).toHaveCount(1);
-      await expect(block.getByRole("rowheader")).toHaveText(NUMBERS);
-      await expect(block.getByRole("navigation")).toHaveCount(1);
     });
   });
 }

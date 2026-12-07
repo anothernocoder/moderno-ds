@@ -469,6 +469,69 @@ test.describe("team — either scheme", () => {
     await expect(block.locator("ul > li h3")).toHaveCount(NAMES.length);
     await expect(block.getByRole("link")).toHaveCount(LINKED.length);
   });
+
+  test("keeps a disabled name link out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const link = page
+      .locator(`[data-demo-state="disabled"] ${BLOCK}`)
+      .getByRole("link", { name: LINKED[0] });
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).not.toHaveAttribute("href");
+
+    // A link with no href takes no focus, so the keyboard skips it.
+    await link.evaluate((el) => (el as HTMLElement).focus());
+    await expect(link).not.toBeFocused();
+
+    // No underline on hover, and the not-allowed cursor of an inert control.
+    await link.hover();
+    const style = await link.evaluate((el) => ({
+      decoration: getComputedStyle(el).textDecorationLine,
+      cursor: getComputedStyle(el).cursor,
+    }));
+    expect(style.decoration, `no hover underline`).toBe("none");
+    expect(style.cursor, `not-allowed cursor`).toBe("not-allowed");
+  });
+
+  test("announces the loading members once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the team");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    // Each placeholder avatar stays a 48px circle beside its lines; the row
+    // never stretches it into a pill.
+    const circles = await region.evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="circle"]')].map(
+        (circle) => [circle.offsetWidth, circle.offsetHeight],
+      ),
+    );
+    expect(circles).toEqual([
+      [48, 48],
+      [48, 48],
+      [48, 48],
+    ]);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts every member's name in the page outline", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(NAMES);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -529,69 +592,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("keeps a disabled name link out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const link = page
-        .locator(`[data-demo-state="disabled"] ${BLOCK}`)
-        .getByRole("link", { name: LINKED[0] });
-      await expect(link).toHaveAttribute("aria-disabled", "true");
-      await expect(link).not.toHaveAttribute("href");
-
-      // A link with no href takes no focus, so the keyboard skips it.
-      await link.evaluate((el) => (el as HTMLElement).focus());
-      await expect(link).not.toBeFocused();
-
-      // No underline on hover, and the not-allowed cursor of an inert control.
-      await link.hover();
-      const style = await link.evaluate((el) => ({
-        decoration: getComputedStyle(el).textDecorationLine,
-        cursor: getComputedStyle(el).cursor,
-      }));
-      expect(style.decoration, `${scheme}: no hover underline`).toBe("none");
-      expect(style.cursor, `${scheme}: not-allowed cursor`).toBe("not-allowed");
-    });
-
-    test("announces the loading members once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the team");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      // Each placeholder avatar stays a 48px circle beside its lines; the row
-      // never stretches it into a pill.
-      const circles = await region.evaluate((el) =>
-        [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="circle"]')].map(
-          (circle) => [circle.offsetWidth, circle.offsetHeight],
-        ),
-      );
-      expect(circles).toEqual([
-        [48, 48],
-        [48, 48],
-        [48, 48],
-      ]);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts every member's name in the page outline", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(NAMES);
     });
   });
 }

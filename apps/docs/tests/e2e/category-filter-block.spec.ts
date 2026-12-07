@@ -501,35 +501,149 @@ test.describe("category-filter — either scheme", () => {
       expect(Math.abs(gaps.before - gaps.after), `${state}: horizontal`).toBeLessThan(2);
     }
   });
+
+  test("renders each state inside its drawer", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+
+    const loading = await openDrawer(page, "loading");
+    const status = loading.locator('[role="status"][aria-busy="true"]');
+    await expect(status).toContainText("Loading filters");
+    await expect(status.locator('[data-scope="skeleton"]')).toHaveCount(9);
+    await expect(loading.locator('[data-scope="accordion"]')).toHaveCount(0);
+    await closeDrawer(page, loading);
+
+    const empty = await openDrawer(page, "empty");
+    await expect(empty.locator("p.border-dashed")).toHaveText(EMPTY);
+    await closeDrawer(page, empty);
+
+    const failed = await openDrawer(page, "error");
+    await expect(failed.getByRole("alert")).toContainText(ERROR);
+    await expect(failed.getByRole("button", { name: "Try again" })).toBeEnabled();
+    await closeDrawer(page, failed);
+
+    await showState(page, "disabled");
+    await expect(filtersButton(page, "disabled")).toBeDisabled();
+  });
+
+  test("filters the products from the sidebar and clears them again", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const main = block(page, "default");
+    const sidebar = main.locator(SIDEBAR);
+    const count = main.locator('[aria-live="polite"]');
+    const range = sidebar.locator('[data-scope="slider"][data-part="value-text"]');
+    await expect(count).toHaveText("12 products");
+
+    await sidebar.getByText("Mugs", { exact: true }).click();
+    await expect(sidebar.getByRole("checkbox", { name: /Mugs/ })).toBeChecked();
+    await expect(count).toHaveText("3 products");
+
+    await sidebar.getByText("Porcelain", { exact: true }).click();
+    await expect(count).toHaveText("2 products");
+
+    // Moving the lowest price reports once the thumb settles.
+    const min = sidebar.getByRole("slider", { name: "Minimum price" });
+    await min.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(range).toHaveText("€30 – €200");
+    await expect(min).toHaveAttribute("aria-valuetext", "€30");
+    await expect(count).toHaveText("1 product");
+
+    await sidebar.getByRole("button", { name: "Clear all" }).click();
+    await expect(count).toHaveText("12 products");
+    await expect(range).toHaveText(FULL_RANGE);
+    await expect(sidebar.getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
+  });
+
+  test("filters from the drawer, counts what is active and hands focus back", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const main = block(page, "default");
+    const count = main.locator('[aria-live="polite"]');
+    const button = filtersButton(page, "default");
+    await expect(button).toBeVisible();
+
+    const drawer = await openDrawer(page, "default");
+    expect(
+      await drawer.evaluate((el) => el.contains(document.activeElement)),
+      `focus moves into the drawer`,
+    ).toBe(true);
+    await drawer.getByText("Oat", { exact: true }).click();
+    await drawer.getByText("Stoneware", { exact: true }).click();
+    await expect(count).toHaveText("1 product");
+    await drawer.getByRole("button", { name: "Show results" }).click();
+    await expect(drawer).toBeHidden();
+    await expect(button).toHaveText("Filters (2)");
+    await expect(button).toBeFocused();
+
+    // The drawer opens on the same filters, and the hidden sidebar holds them too.
+    const again = await openDrawer(page, "default");
+    await expect(again.getByRole("checkbox", { checked: true })).toHaveCount(2);
+    await again.getByRole("button", { name: "Close filters" }).click();
+    await expect(again).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(
+      main.locator(`${SIDEBAR} input[type="checkbox"]:checked`),
+      `the sidebar shares the state`,
+    ).toHaveCount(2);
+
+    const last = await openDrawer(page, "default");
+    await last.getByRole("button", { name: "Clear all" }).click();
+    await expect(count).toHaveText("12 products");
+    await closeDrawer(page, last);
+    await expect(button).toHaveText("Filters");
+    await expect(button).toBeFocused();
+  });
+
+  test("keeps the disabled filters off", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const sidebar = block(page, "disabled").locator(SIDEBAR);
+    const mugs = sidebar.getByRole("checkbox", { name: /Mugs/ });
+    await expect(mugs).toBeDisabled();
+    await sidebar.getByText("Mugs", { exact: true }).click({ force: true });
+    await expect(mugs).not.toBeChecked();
+    await expect(sidebar.getByRole("slider", { name: "Minimum price" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
+  });
+
+  test("announces the loading filters once and clears the error on retry", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const loading = block(page, "loading");
+    // The drawer is not mounted until it opens, so there is one busy region.
+    await expect(loading.getByRole("status")).toHaveCount(1);
+    const hidden = await loading
+      .locator('[role="status"]')
+      .evaluate((el) =>
+        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+        ),
+      );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const failed = block(page, "error");
+    await expect(failed.locator(`${SIDEBAR} [role="alert"]`)).toContainText(ERROR);
+    // The demo's retry clears its message to "", the way a consumer holding
+    // the error as a string does once the load succeeds.
+    await failed.locator(SIDEBAR).getByRole("button", { name: "Try again" }).click();
+    await expect(failed.locator('[data-scope="alert"]')).toHaveCount(0);
+    await expect(failed.locator(`${SIDEBAR} h3 > [data-part="item-trigger"]`)).toHaveText(FACETS);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`category-filter — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state inside its drawer", async ({ page }) => {
-      await page.setViewportSize({ width: 375, height: 900 });
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-
-      const loading = await openDrawer(page, "loading");
-      const status = loading.locator('[role="status"][aria-busy="true"]');
-      await expect(status).toContainText("Loading filters");
-      await expect(status.locator('[data-scope="skeleton"]')).toHaveCount(9);
-      await expect(loading.locator('[data-scope="accordion"]')).toHaveCount(0);
-      await closeDrawer(page, loading);
-
-      const empty = await openDrawer(page, "empty");
-      await expect(empty.locator("p.border-dashed")).toHaveText(EMPTY);
-      await closeDrawer(page, empty);
-
-      const failed = await openDrawer(page, "error");
-      await expect(failed.getByRole("alert")).toContainText(ERROR);
-      await expect(failed.getByRole("button", { name: "Try again" })).toBeEnabled();
-      await closeDrawer(page, failed);
-
-      await showState(page, "disabled");
-      await expect(filtersButton(page, "disabled")).toBeDisabled();
-    });
 
     test("clears AA contrast on every text it paints", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
@@ -701,122 +815,6 @@ for (const scheme of ["light", "dark"] as const) {
         })),
         `${scheme}: Filters focus ring`,
       ).toEqual({ focused: true, none: false });
-    });
-
-    test("filters the products from the sidebar and clears them again", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const main = block(page, "default");
-      const sidebar = main.locator(SIDEBAR);
-      const count = main.locator('[aria-live="polite"]');
-      const range = sidebar.locator('[data-scope="slider"][data-part="value-text"]');
-      await expect(count).toHaveText("12 products");
-
-      await sidebar.getByText("Mugs", { exact: true }).click();
-      await expect(sidebar.getByRole("checkbox", { name: /Mugs/ })).toBeChecked();
-      await expect(count).toHaveText("3 products");
-
-      await sidebar.getByText("Porcelain", { exact: true }).click();
-      await expect(count).toHaveText("2 products");
-
-      // Moving the lowest price reports once the thumb settles.
-      const min = sidebar.getByRole("slider", { name: "Minimum price" });
-      await min.focus();
-      await page.keyboard.press("ArrowRight");
-      await page.keyboard.press("ArrowRight");
-      await page.keyboard.press("ArrowRight");
-      await expect(range).toHaveText("€30 – €200");
-      await expect(min).toHaveAttribute("aria-valuetext", "€30");
-      await expect(count).toHaveText("1 product");
-
-      await sidebar.getByRole("button", { name: "Clear all" }).click();
-      await expect(count).toHaveText("12 products");
-      await expect(range).toHaveText(FULL_RANGE);
-      await expect(sidebar.getByRole("checkbox", { checked: true })).toHaveCount(0);
-      await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
-    });
-
-    test("filters from the drawer, counts what is active and hands focus back", async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 375, height: 900 });
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const main = block(page, "default");
-      const count = main.locator('[aria-live="polite"]');
-      const button = filtersButton(page, "default");
-      await expect(button).toBeVisible();
-
-      const drawer = await openDrawer(page, "default");
-      expect(
-        await drawer.evaluate((el) => el.contains(document.activeElement)),
-        `${scheme}: focus moves into the drawer`,
-      ).toBe(true);
-      await drawer.getByText("Oat", { exact: true }).click();
-      await drawer.getByText("Stoneware", { exact: true }).click();
-      await expect(count).toHaveText("1 product");
-      await drawer.getByRole("button", { name: "Show results" }).click();
-      await expect(drawer).toBeHidden();
-      await expect(button).toHaveText("Filters (2)");
-      await expect(button).toBeFocused();
-
-      // The drawer opens on the same filters, and the hidden sidebar holds them too.
-      const again = await openDrawer(page, "default");
-      await expect(again.getByRole("checkbox", { checked: true })).toHaveCount(2);
-      await again.getByRole("button", { name: "Close filters" }).click();
-      await expect(again).toBeHidden();
-      await expect(button).toBeFocused();
-      await expect(
-        main.locator(`${SIDEBAR} input[type="checkbox"]:checked`),
-        `${scheme}: the sidebar shares the state`,
-      ).toHaveCount(2);
-
-      const last = await openDrawer(page, "default");
-      await last.getByRole("button", { name: "Clear all" }).click();
-      await expect(count).toHaveText("12 products");
-      await closeDrawer(page, last);
-      await expect(button).toHaveText("Filters");
-      await expect(button).toBeFocused();
-    });
-
-    test("keeps the disabled filters off", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const sidebar = block(page, "disabled").locator(SIDEBAR);
-      const mugs = sidebar.getByRole("checkbox", { name: /Mugs/ });
-      await expect(mugs).toBeDisabled();
-      await sidebar.getByText("Mugs", { exact: true }).click({ force: true });
-      await expect(mugs).not.toBeChecked();
-      await expect(sidebar.getByRole("slider", { name: "Minimum price" })).toHaveAttribute(
-        "aria-disabled",
-        "true",
-      );
-      await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
-    });
-
-    test("announces the loading filters once and clears the error on retry", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const loading = block(page, "loading");
-      // The drawer is not mounted until it opens, so there is one busy region.
-      await expect(loading.getByRole("status")).toHaveCount(1);
-      const hidden = await loading
-        .locator('[role="status"]')
-        .evaluate((el) =>
-          [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-            (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-          ),
-        );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const failed = block(page, "error");
-      await expect(failed.locator(`${SIDEBAR} [role="alert"]`)).toContainText(ERROR);
-      // The demo's retry clears its message to "", the way a consumer holding
-      // the error as a string does once the load succeeds.
-      await failed.locator(SIDEBAR).getByRole("button", { name: "Try again" }).click();
-      await expect(failed.locator('[data-scope="alert"]')).toHaveCount(0);
-      await expect(failed.locator(`${SIDEBAR} h3 > [data-part="item-trigger"]`)).toHaveText(FACETS);
     });
   });
 }

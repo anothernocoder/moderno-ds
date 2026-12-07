@@ -399,43 +399,65 @@ test.describe("app-shell — either scheme", () => {
       STATS.length,
     );
   });
+
+  test("opens the navigation in a left Drawer on a narrow container", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "narrow");
+    const block = page.locator(`[data-demo-state="narrow"] ${BLOCK}`);
+    const menu = block.getByRole("button", { name: "Menu", exact: true });
+
+    await menu.click();
+    const drawer = page.getByRole("dialog", { name: BRAND });
+    await expect(drawer).toBeVisible();
+    const content = page.locator('[data-scope="drawer"][data-part="content"]');
+    await expect(content).toHaveAttribute("data-placement", "left");
+    expect(await content.evaluate((el) => el.getBoundingClientRect().left)).toBe(0);
+    const links = drawer.getByRole("navigation", { name: "Main" }).getByRole("link");
+    await expect(links).toHaveText(LINKS);
+    await expect(drawer.getByRole("link", { name: "Overview" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    // A link in the Drawer takes the user to the page and closes it.
+    await drawer.getByRole("link", { name: "Transactions" }).click();
+    await expect(drawer).toBeHidden();
+    await expect(page).toHaveURL(/#app-shell-transactions$/);
+
+    // Escape closes it too, and hands focus back to "Menu".
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test("announces the loading page once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading this page");
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the page heading and the navigation in the outline", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+    await expect(block.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+    await expect(block.getByRole("main")).toHaveCount(1);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`app-shell — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("opens the navigation in a left Drawer on a narrow container", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "narrow");
-      const block = page.locator(`[data-demo-state="narrow"] ${BLOCK}`);
-      const menu = block.getByRole("button", { name: "Menu", exact: true });
-
-      await menu.click();
-      const drawer = page.getByRole("dialog", { name: BRAND });
-      await expect(drawer).toBeVisible();
-      const content = page.locator('[data-scope="drawer"][data-part="content"]');
-      await expect(content).toHaveAttribute("data-placement", "left");
-      expect(await content.evaluate((el) => el.getBoundingClientRect().left)).toBe(0);
-      const links = drawer.getByRole("navigation", { name: "Main" }).getByRole("link");
-      await expect(links).toHaveText(LINKS);
-      await expect(drawer.getByRole("link", { name: "Overview" })).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
-
-      // A link in the Drawer takes the user to the page and closes it.
-      await drawer.getByRole("link", { name: "Transactions" }).click();
-      await expect(drawer).toBeHidden();
-      await expect(page).toHaveURL(/#app-shell-transactions$/);
-
-      // Escape closes it too, and hands focus back to "Menu".
-      await menu.click();
-      await expect(drawer).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(drawer).toBeHidden();
-      await expect(menu).toBeFocused();
-    });
 
     test("opens the account Menu from the top bar", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
@@ -557,28 +579,6 @@ for (const scheme of ["light", "dark"] as const) {
       await block.getByRole("link", { name: "Overview" }).focus();
       await page.keyboard.press("Tab");
       await expect(block.getByRole("link", { name: "Transactions" })).toBeFocused();
-    });
-
-    test("announces the loading page once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading this page");
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the page heading and the navigation in the outline", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 1 })).toHaveText(HEADING);
-      await expect(block.getByRole("navigation", { name: "Main" })).toHaveCount(1);
-      await expect(block.getByRole("main")).toHaveCount(1);
     });
   });
 }

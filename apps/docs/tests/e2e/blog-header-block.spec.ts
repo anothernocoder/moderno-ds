@@ -408,6 +408,36 @@ test.describe("blog-header — either scheme", () => {
     await expect(block.locator('[data-scope="alert"]')).toHaveCount(0);
     await expect(block.getByRole("link")).toHaveText(CATEGORIES);
   });
+
+  test("announces the loading chips once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the categories");
+    const placeholders = await region.evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"]')].map((placeholder) => ({
+        hidden: placeholder.closest('[aria-hidden="true"]') !== null,
+        height: placeholder.offsetHeight,
+      })),
+    );
+    // Five hidden placeholders, each as tall as a chip.
+    expect(placeholders).toEqual(Array(5).fill({ hidden: true, height: 28 }));
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the title at the top of the page outline", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 1 })).toHaveText(TITLE);
+    await expect(block.getByRole("navigation", { name: "Categories" })).toBeVisible();
+    await expect(block.getByRole("link")).toHaveText(CATEGORIES);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -497,36 +527,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(style.border, `${scheme}: no hover outline`).toBe("rgba(0, 0, 0, 0)");
       expect(style.cursor, `${scheme}: not-allowed cursor`).toBe("not-allowed");
-    });
-
-    test("announces the loading chips once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the categories");
-      const placeholders = await region.evaluate((el) =>
-        [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"]')].map((placeholder) => ({
-          hidden: placeholder.closest('[aria-hidden="true"]') !== null,
-          height: placeholder.offsetHeight,
-        })),
-      );
-      // Five hidden placeholders, each as tall as a chip.
-      expect(placeholders).toEqual(Array(5).fill({ hidden: true, height: 28 }));
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the title at the top of the page outline", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 1 })).toHaveText(TITLE);
-      await expect(block.getByRole("navigation", { name: "Categories" })).toBeVisible();
-      await expect(block.getByRole("link")).toHaveText(CATEGORIES);
     });
   });
 }

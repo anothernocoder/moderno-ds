@@ -292,75 +292,75 @@ test.describe("cart — either scheme", () => {
       expect(screens[2]!.summaryUnderLines, `${width}px: desktop summary`).toBe(false);
     });
   }
+
+  test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        lines: root.locator(`${BLOCK} ul > li`),
+        summary: root.locator(`${BLOCK} [data-scope="card"][data-part="root"]`),
+        busy: root.locator("[role='status'][aria-busy='true']"),
+        alerts: root.getByRole("alert"),
+      };
+    };
+
+    // Default: the heading is the page's h1, three lines, the summary and
+    // Checkout. The ranks are `aria-level` on the block's own h2 and h3s
+    // (Playwright's role query reads the tag's native level instead).
+    const initial = await read("tablet");
+    await expect(initial.root.locator('[aria-level="1"]')).toHaveText("Your cart");
+    await expect(initial.root.locator('[aria-level="2"]')).toHaveText([
+      "Stoneware mug",
+      "Serving bowl",
+      "Bud vase",
+      "Order summary",
+    ]);
+    await expect(initial.lines).toHaveCount(3);
+    await expect(initial.summary).toContainText("€134");
+    await expect(initial.root.getByRole("button", { name: "Checkout" })).toBeEnabled();
+    await expect(initial.root.getByRole("link", { name: "Continue shopping" })).toBeVisible();
+
+    // The quantity and Remove reach the page, which passes the new cart back in.
+    await initial.lines
+      .first()
+      .getByRole("button", { name: /increment/i })
+      .click();
+    await expect(initial.lines.first()).toContainText("€84");
+    await expect(initial.summary).toContainText("€162");
+    await initial.root.getByRole("button", { name: "Remove Bud vase" }).click();
+    await expect(initial.lines).toHaveCount(2);
+    await expect(initial.summary).toContainText("€130");
+
+    // Loading: the heading and placeholder lines in one busy region.
+    const loading = await read("loading");
+    await expect(loading.root.locator('[aria-level="1"]')).toHaveText("Your cart");
+    await expect(loading.busy).toHaveCount(1);
+    await expect(loading.lines).toHaveCount(0);
+
+    // Error: the message and a retry, which brings the cart back.
+    const error = await read("error");
+    await expect(error.alerts).toHaveCount(1);
+    await expect(error.alerts).toContainText("We could not load your cart.");
+    await error.root.getByRole("button", { name: "Try again" }).click();
+    await expect(error.alerts).toHaveCount(0);
+    await expect(error.lines).toHaveCount(3);
+
+    // Empty: the message in place of the lines and the summary.
+    const empty = await read("empty");
+    await expect(empty.root).toContainText("Your cart is empty.");
+    await expect(empty.lines).toHaveCount(0);
+    await expect(empty.summary).toHaveCount(0);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`cart — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          lines: root.locator(`${BLOCK} ul > li`),
-          summary: root.locator(`${BLOCK} [data-scope="card"][data-part="root"]`),
-          busy: root.locator("[role='status'][aria-busy='true']"),
-          alerts: root.getByRole("alert"),
-        };
-      };
-
-      // Default: the heading is the page's h1, three lines, the summary and
-      // Checkout. The ranks are `aria-level` on the block's own h2 and h3s
-      // (Playwright's role query reads the tag's native level instead).
-      const initial = await read("tablet");
-      await expect(initial.root.locator('[aria-level="1"]')).toHaveText("Your cart");
-      await expect(initial.root.locator('[aria-level="2"]')).toHaveText([
-        "Stoneware mug",
-        "Serving bowl",
-        "Bud vase",
-        "Order summary",
-      ]);
-      await expect(initial.lines).toHaveCount(3);
-      await expect(initial.summary).toContainText("€134");
-      await expect(initial.root.getByRole("button", { name: "Checkout" })).toBeEnabled();
-      await expect(initial.root.getByRole("link", { name: "Continue shopping" })).toBeVisible();
-
-      // The quantity and Remove reach the page, which passes the new cart back in.
-      await initial.lines
-        .first()
-        .getByRole("button", { name: /increment/i })
-        .click();
-      await expect(initial.lines.first()).toContainText("€84");
-      await expect(initial.summary).toContainText("€162");
-      await initial.root.getByRole("button", { name: "Remove Bud vase" }).click();
-      await expect(initial.lines).toHaveCount(2);
-      await expect(initial.summary).toContainText("€130");
-
-      // Loading: the heading and placeholder lines in one busy region.
-      const loading = await read("loading");
-      await expect(loading.root.locator('[aria-level="1"]')).toHaveText("Your cart");
-      await expect(loading.busy).toHaveCount(1);
-      await expect(loading.lines).toHaveCount(0);
-
-      // Error: the message and a retry, which brings the cart back.
-      const error = await read("error");
-      await expect(error.alerts).toHaveCount(1);
-      await expect(error.alerts).toContainText("We could not load your cart.");
-      await error.root.getByRole("button", { name: "Try again" }).click();
-      await expect(error.alerts).toHaveCount(0);
-      await expect(error.lines).toHaveCount(3);
-
-      // Empty: the message in place of the lines and the summary.
-      const empty = await read("empty");
-      await expect(empty.root).toContainText("Your cart is empty.");
-      await expect(empty.lines).toHaveCount(0);
-      await expect(empty.summary).toHaveCount(0);
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

@@ -313,6 +313,38 @@ test.describe("grid-list — either scheme", () => {
       }
     });
   }
+
+  test("names the card in every Open button's accessible name", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const names = await page.evaluate((selector) => {
+      const section = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
+      return [...section.querySelectorAll('ul > li [data-scope="card"][data-part="root"]')].map(
+        (card) => ({
+          name: card.querySelector('[data-scope="button"]')?.getAttribute("aria-label") ?? "",
+          title: card.querySelector('[data-part="title"]')?.textContent?.trim() ?? "",
+        }),
+      );
+    }, BLOCK);
+    expect(names).toHaveLength(6);
+    for (const { name, title } of names) {
+      expect(name).toBe(`Open ${title}`);
+    }
+  });
+
+  test("announces the loading grid once, not each skeleton", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading projects");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(':scope > [data-scope="card"]')].every(
+        (card) => card.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -331,38 +363,6 @@ for (const scheme of ["light", "dark"] as const) {
       for (const [what, ratio] of Object.entries(ratios)) {
         expect(ratio, `${scheme}: ${what} contrast`).toBeGreaterThanOrEqual(4.5);
       }
-    });
-
-    test("names the card in every Open button's accessible name", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const names = await page.evaluate((selector) => {
-        const section = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
-        return [...section.querySelectorAll('ul > li [data-scope="card"][data-part="root"]')].map(
-          (card) => ({
-            name: card.querySelector('[data-scope="button"]')?.getAttribute("aria-label") ?? "",
-            title: card.querySelector('[data-part="title"]')?.textContent?.trim() ?? "",
-          }),
-        );
-      }, BLOCK);
-      expect(names).toHaveLength(6);
-      for (const { name, title } of names) {
-        expect(name).toBe(`Open ${title}`);
-      }
-    });
-
-    test("announces the loading grid once, not each skeleton", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading projects");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(':scope > [data-scope="card"]')].every(
-          (card) => card.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

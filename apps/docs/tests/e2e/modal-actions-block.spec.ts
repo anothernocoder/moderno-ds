@@ -377,6 +377,102 @@ test.describe("modal-actions — either scheme", () => {
       }
     });
   }
+
+  test("describes each row button by its row description", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    await expect(rowTrigger(page, "Export")).toHaveAccessibleDescription(
+      "Download every document and comment as one archive.",
+    );
+    await expect(rowTrigger(page, "Delete")).toHaveAccessibleDescription(
+      "Remove the workspace, its documents and its members for good.",
+    );
+  });
+
+  test("confirms in a dialog and hands focus back on cancel", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const dialog = await openDialog(page, "Export", "dialog", "Export your data?");
+    await expect(dialog).toHaveAccessibleDescription(
+      "We will email you a link to the archive when it is ready.",
+    );
+    expect(
+      await dialog.evaluate((el) => el.contains(document.activeElement)),
+      `focus moves into the dialog`,
+    ).toBe(true);
+    await expect(dialog.getByRole("button", { name: "Export" })).toHaveAttribute(
+      "data-variant",
+      "primary",
+    );
+
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(rowTrigger(page, "Export")).toBeFocused();
+
+    await rowTrigger(page, "Export").click();
+    await page
+      .getByRole("dialog", { name: "Export your data?" })
+      .getByRole("button", {
+        name: "Export",
+      })
+      .click();
+    await expect(page.getByRole("dialog", { name: "Export your data?" })).toBeHidden();
+  });
+
+  test("warns in an alertdialog before a destructive action", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const dialog = await openDialog(page, "Delete", "alertdialog", "Delete this workspace?");
+    await expect(dialog).toHaveAccessibleDescription(
+      "Every document, comment and member goes with it. This cannot be undone.",
+    );
+    await expect(dialog.getByRole("button", { name: "Delete workspace" })).toHaveAttribute(
+      "data-variant",
+      "destructive",
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(rowTrigger(page, "Delete")).toBeFocused();
+  });
+
+  test("refuses an empty value in the form dialog, then saves", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const dialog = await openDialog(page, "Rename", "dialog", "Rename workspace");
+    const input = dialog.getByRole("textbox", { name: "Workspace name" });
+    await expect(input).toHaveValue("Acme");
+    await expect(dialog.getByText("Enter a value to continue.")).toHaveCount(0);
+
+    await input.fill("   ");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeVisible();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toBeFocused();
+    await expect(dialog.getByText("Enter a value to continue.")).toBeVisible();
+    await expect(input).toHaveAccessibleDescription(/Enter a value to continue\./);
+
+    await input.fill("Acme Inc");
+    await input.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(rowTrigger(page, "Rename")).toBeFocused();
+
+    // A fresh open starts clean: the first value back and no error.
+    await rowTrigger(page, "Rename").click();
+    const reopened = page.getByRole("dialog", { name: "Rename workspace" });
+    await expect(reopened.getByRole("textbox")).toHaveValue("Acme");
+    await expect(reopened.getByRole("textbox")).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("announces the loading list once, not each skeleton row", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading actions");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(":scope > div")].every(
+        (row) => row.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -471,102 +567,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("describes each row button by its row description", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      await expect(rowTrigger(page, "Export")).toHaveAccessibleDescription(
-        "Download every document and comment as one archive.",
-      );
-      await expect(rowTrigger(page, "Delete")).toHaveAccessibleDescription(
-        "Remove the workspace, its documents and its members for good.",
-      );
-    });
-
-    test("confirms in a dialog and hands focus back on cancel", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const dialog = await openDialog(page, "Export", "dialog", "Export your data?");
-      await expect(dialog).toHaveAccessibleDescription(
-        "We will email you a link to the archive when it is ready.",
-      );
-      expect(
-        await dialog.evaluate((el) => el.contains(document.activeElement)),
-        `${scheme}: focus moves into the dialog`,
-      ).toBe(true);
-      await expect(dialog.getByRole("button", { name: "Export" })).toHaveAttribute(
-        "data-variant",
-        "primary",
-      );
-
-      await dialog.getByRole("button", { name: "Cancel" }).click();
-      await expect(dialog).toBeHidden();
-      await expect(rowTrigger(page, "Export")).toBeFocused();
-
-      await rowTrigger(page, "Export").click();
-      await page
-        .getByRole("dialog", { name: "Export your data?" })
-        .getByRole("button", {
-          name: "Export",
-        })
-        .click();
-      await expect(page.getByRole("dialog", { name: "Export your data?" })).toBeHidden();
-    });
-
-    test("warns in an alertdialog before a destructive action", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const dialog = await openDialog(page, "Delete", "alertdialog", "Delete this workspace?");
-      await expect(dialog).toHaveAccessibleDescription(
-        "Every document, comment and member goes with it. This cannot be undone.",
-      );
-      await expect(dialog.getByRole("button", { name: "Delete workspace" })).toHaveAttribute(
-        "data-variant",
-        "destructive",
-      );
-      await page.keyboard.press("Escape");
-      await expect(dialog).toBeHidden();
-      await expect(rowTrigger(page, "Delete")).toBeFocused();
-    });
-
-    test("refuses an empty value in the form dialog, then saves", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const dialog = await openDialog(page, "Rename", "dialog", "Rename workspace");
-      const input = dialog.getByRole("textbox", { name: "Workspace name" });
-      await expect(input).toHaveValue("Acme");
-      await expect(dialog.getByText("Enter a value to continue.")).toHaveCount(0);
-
-      await input.fill("   ");
-      await dialog.getByRole("button", { name: "Save" }).click();
-      await expect(dialog).toBeVisible();
-      await expect(input).toHaveAttribute("aria-invalid", "true");
-      await expect(input).toBeFocused();
-      await expect(dialog.getByText("Enter a value to continue.")).toBeVisible();
-      await expect(input).toHaveAccessibleDescription(/Enter a value to continue\./);
-
-      await input.fill("Acme Inc");
-      await input.press("Enter");
-      await expect(dialog).toBeHidden();
-      await expect(rowTrigger(page, "Rename")).toBeFocused();
-
-      // A fresh open starts clean: the first value back and no error.
-      await rowTrigger(page, "Rename").click();
-      const reopened = page.getByRole("dialog", { name: "Rename workspace" });
-      await expect(reopened.getByRole("textbox")).toHaveValue("Acme");
-      await expect(reopened.getByRole("textbox")).not.toHaveAttribute("aria-invalid", "true");
-    });
-
-    test("announces the loading list once, not each skeleton row", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading actions");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(":scope > div")].every(
-          (row) => row.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

@@ -397,6 +397,34 @@ test.describe("status-monitoring — either scheme", () => {
       }
     });
   }
+
+  test("names each service's bars as one image of its days", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const rows = page.locator(`[data-demo-state="default"] ${BLOCK} ul > li [role="img"]`);
+    await expect(rows).toHaveCount(SAMPLE_SERVICES.length);
+    for (const [index, { days }] of SAMPLE_SERVICES.entries()) {
+      await expect(rows.nth(index)).toHaveAccessibleName(days);
+    }
+
+    await showState(page, "outage");
+    const outage = page.locator(`[data-demo-state="outage"] ${BLOCK} ul > li [role="img"]`);
+    await expect(outage.nth(1)).toHaveAccessibleName("Last 30 days: 12 operational, 18 no data");
+  });
+
+  test("announces the loading status once, not each placeholder", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading");
+    const hidden = await region.evaluate((el) =>
+      [...el.children]
+        .filter((child) => !child.classList.contains("sr-only"))
+        .every((child) => child.getAttribute("aria-hidden") === "true"),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -446,34 +474,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("names each service's bars as one image of its days", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const rows = page.locator(`[data-demo-state="default"] ${BLOCK} ul > li [role="img"]`);
-      await expect(rows).toHaveCount(SAMPLE_SERVICES.length);
-      for (const [index, { days }] of SAMPLE_SERVICES.entries()) {
-        await expect(rows.nth(index)).toHaveAccessibleName(days);
-      }
-
-      await showState(page, "outage");
-      const outage = page.locator(`[data-demo-state="outage"] ${BLOCK} ul > li [role="img"]`);
-      await expect(outage.nth(1)).toHaveAccessibleName("Last 30 days: 12 operational, 18 no data");
-    });
-
-    test("announces the loading status once, not each placeholder", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading");
-      const hidden = await region.evaluate((el) =>
-        [...el.children]
-          .filter((child) => !child.classList.contains("sr-only"))
-          .every((child) => child.getAttribute("aria-hidden") === "true"),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

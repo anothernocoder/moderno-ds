@@ -256,62 +256,60 @@ test.describe("referral-share — either scheme", () => {
       }
     });
   }
+
+  test("renders each state it is handed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        friends: root.getByRole("list", { name: "People with access" }).getByRole("listitem"),
+        channels: root.getByRole("group", { name: "Share to" }).getByRole("button"),
+        busy: root.locator("[role='status'][aria-busy='true']"),
+        alerts: root.getByRole("alert"),
+      };
+    };
+
+    // Default: the reward in the intro and the last step, the link, the
+    // channels, and each friend with their status.
+    const initial = await read("tablet");
+    await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Invite your friends");
+    await expect(initial.root).toContainText("you both get a free month.");
+    await expect(initial.root).toContainText("You both get a free month");
+    await expect(initial.root.getByRole("textbox", { name: "Share link" })).toHaveValue(
+      "https://example.com/r/ana-ruiz",
+    );
+    await expect(initial.channels).toHaveCount(4);
+    await expect(initial.friends).toHaveCount(2);
+    await expect(initial.friends.first()).toContainText("Leo Park");
+    await expect(initial.friends.first()).toContainText("Joined");
+    await expect(initial.friends.last()).toContainText("Invited");
+    await expect(initial.root.locator("section > ol > li")).toHaveCount(3);
+
+    // Loading: the card is busy and holds placeholders, not the form.
+    const loading = await read("loading");
+    await expect(loading.busy).toHaveCount(1);
+    await expect(loading.root.locator("input[name='email']")).toHaveCount(0);
+
+    // Error: the message and a retry in place of the card's content.
+    const error = await read("error");
+    await expect(error.alerts).toHaveCount(1);
+    await expect(error.alerts).toContainText("We could not load your referral link.");
+    await expect(error.alerts.getByRole("button", { name: "Try again" })).toBeEnabled();
+
+    // Empty: no friends yet, the block's empty state in their place.
+    const empty = await read("empty");
+    await expect(empty.friends).toHaveCount(0);
+    await expect(empty.root).toContainText("Only you have access");
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`referral-share — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          friends: root.getByRole("list", { name: "People with access" }).getByRole("listitem"),
-          channels: root.getByRole("group", { name: "Share to" }).getByRole("button"),
-          busy: root.locator("[role='status'][aria-busy='true']"),
-          alerts: root.getByRole("alert"),
-        };
-      };
-
-      // Default: the reward in the intro and the last step, the link, the
-      // channels, and each friend with their status.
-      const initial = await read("tablet");
-      await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText(
-        "Invite your friends",
-      );
-      await expect(initial.root).toContainText("you both get a free month.");
-      await expect(initial.root).toContainText("You both get a free month");
-      await expect(initial.root.getByRole("textbox", { name: "Share link" })).toHaveValue(
-        "https://example.com/r/ana-ruiz",
-      );
-      await expect(initial.channels).toHaveCount(4);
-      await expect(initial.friends).toHaveCount(2);
-      await expect(initial.friends.first()).toContainText("Leo Park");
-      await expect(initial.friends.first()).toContainText("Joined");
-      await expect(initial.friends.last()).toContainText("Invited");
-      await expect(initial.root.locator("section > ol > li")).toHaveCount(3);
-
-      // Loading: the card is busy and holds placeholders, not the form.
-      const loading = await read("loading");
-      await expect(loading.busy).toHaveCount(1);
-      await expect(loading.root.locator("input[name='email']")).toHaveCount(0);
-
-      // Error: the message and a retry in place of the card's content.
-      const error = await read("error");
-      await expect(error.alerts).toHaveCount(1);
-      await expect(error.alerts).toContainText("We could not load your referral link.");
-      await expect(error.alerts.getByRole("button", { name: "Try again" })).toBeEnabled();
-
-      // Empty: no friends yet, the block's empty state in their place.
-      const empty = await read("empty");
-      await expect(empty.friends).toHaveCount(0);
-      await expect(empty.root).toContainText("Only you have access");
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

@@ -482,6 +482,19 @@ test.describe("input-group — either scheme", () => {
       }
     });
   }
+
+  test("labels every input and names the search", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    for (const label of LABELS) {
+      await expect(block.getByLabel(label, { exact: true })).toHaveCount(1);
+    }
+    await expect(block.getByLabel("API key", { exact: true })).toHaveAttribute("readonly", "");
+    const search = block.getByRole("search");
+    await expect(search.getByRole("searchbox", { name: "Find a product" })).toBeVisible();
+    await expect(search.getByRole("button", { name: "Search" })).toHaveAttribute("type", "submit");
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -579,22 +592,6 @@ for (const scheme of ["light", "dark"] as const) {
         expect(focused.outline, `${scheme}: ${name} focus ring`).not.toBe("none");
         await page.keyboard.press("Tab");
       }
-    });
-
-    test("labels every input and names the search", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      for (const label of LABELS) {
-        await expect(block.getByLabel(label, { exact: true })).toHaveCount(1);
-      }
-      await expect(block.getByLabel("API key", { exact: true })).toHaveAttribute("readonly", "");
-      const search = block.getByRole("search");
-      await expect(search.getByRole("searchbox", { name: "Find a product" })).toBeVisible();
-      await expect(search.getByRole("button", { name: "Search" })).toHaveAttribute(
-        "type",
-        "submit",
-      );
     });
   });
 }

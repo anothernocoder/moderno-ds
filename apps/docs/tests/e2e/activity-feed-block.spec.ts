@@ -316,6 +316,30 @@ test.describe("activity-feed — either scheme", () => {
       }
     });
   }
+
+  test("names the event in every row action's accessible name", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const actions = await page.evaluate((selector) => {
+      const block = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
+      return [...block.querySelectorAll("ol > li")].flatMap((row) => {
+        const button = row.querySelector('[data-scope="button"]');
+        if (!button) return [];
+        return [
+          {
+            name: button.getAttribute("aria-label") ?? "",
+            label: button.textContent?.trim() ?? "",
+            sentence: row.querySelector(":scope > p")?.textContent?.replace(/\s+/g, " ").trim(),
+          },
+        ];
+      });
+    }, BLOCK);
+    expect(actions).toHaveLength(2);
+    for (const { name, label, sentence } of actions) {
+      expect(name.startsWith(label), `"${name}" starts with its visible label`).toBe(true);
+      expect(name).toContain(sentence!);
+    }
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -357,30 +381,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("names the event in every row action's accessible name", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const actions = await page.evaluate((selector) => {
-        const block = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
-        return [...block.querySelectorAll("ol > li")].flatMap((row) => {
-          const button = row.querySelector('[data-scope="button"]');
-          if (!button) return [];
-          return [
-            {
-              name: button.getAttribute("aria-label") ?? "",
-              label: button.textContent?.trim() ?? "",
-              sentence: row.querySelector(":scope > p")?.textContent?.replace(/\s+/g, " ").trim(),
-            },
-          ];
-        });
-      }, BLOCK);
-      expect(actions).toHaveLength(2);
-      for (const { name, label, sentence } of actions) {
-        expect(name.startsWith(label), `"${name}" starts with its visible label`).toBe(true);
-        expect(name).toContain(sentence!);
-      }
     });
   });
 }

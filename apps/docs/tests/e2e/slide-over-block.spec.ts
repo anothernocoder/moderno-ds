@@ -438,66 +438,154 @@ test.describe("slide-over — either scheme", () => {
       expect(Math.abs(gaps.before - gaps.after), `${state}: horizontal`).toBeLessThan(2);
     }
   });
+
+  test("renders each state inside its drawer", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const expected: Record<"default" | "empty" | "loading" | "error", Partial<DrawerMetrics>> = {
+      default: {
+        fields: FIELDS,
+        values: [NAME, EMAIL, ROLE, NOTES],
+        labels: FIELD_LABELS,
+        disabledFields: [],
+        invalidFields: [],
+        fieldErrors: [],
+        alerts: [],
+        buttons: ["Cancel", SAVE],
+        submitBusy: false,
+        submitDisabled: false,
+      },
+      empty: {
+        fields: FIELDS,
+        values: [EMPTY_NAME, EMPTY_EMAIL, "", ""],
+        invalidFields: [],
+        alerts: [],
+      },
+      loading: {
+        fields: FIELDS,
+        disabledFields: FIELDS,
+        alerts: [],
+        buttons: ["Cancel", SAVING],
+        submitBusy: true,
+        submitDisabled: true,
+      },
+      error: {
+        fields: FIELDS,
+        disabledFields: [],
+        alerts: [{ role: "alert", title: ERROR }],
+        buttons: ["Cancel", SAVE],
+        submitBusy: false,
+      },
+    };
+    for (const [state, want] of Object.entries(expected) as Array<
+      [keyof typeof expected, Partial<DrawerMetrics>]
+    >) {
+      const drawer = await openDrawer(page, state);
+      const got = await drawerMetrics(drawer);
+      for (const [key, value] of Object.entries(want)) {
+        expect(got[key as keyof DrawerMetrics], `${state}: ${key}`).toEqual(value);
+      }
+      await page.keyboard.press("Escape");
+      await expect(drawer).toBeHidden();
+    }
+
+    await showState(page, "disabled");
+    await expect(trigger(page, "disabled")).toBeDisabled();
+    await trigger(page, "disabled").click({ force: true });
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("names the drawer, drops unsaved edits and hands focus back", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const drawer = await openDrawer(page, "default");
+    await expect(drawer).toHaveAccessibleDescription(DRAWER_DESCRIPTION);
+    expect(
+      await drawer.evaluate((el) => el.contains(document.activeElement)),
+      `focus moves into the drawer`,
+    ).toBe(true);
+
+    const close = [
+      () => drawer.getByRole("button", { name: "Cancel" }).click(),
+      () => drawer.getByRole("button", { name: "Close" }).click(),
+      () => page.keyboard.press("Escape"),
+    ];
+    for (const closeDrawer of close) {
+      await drawer.getByRole("textbox", { name: "Name" }).fill("Someone else");
+      await closeDrawer();
+      await expect(drawer).toBeHidden();
+      await expect(trigger(page, "default")).toBeFocused();
+      await trigger(page, "default").click();
+      await expect(drawer).toBeVisible();
+      await expect(drawer.getByRole("textbox", { name: "Name" })).toHaveValue(NAME);
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.locator(`[data-demo-state="default"] ${BLOCK} h2`)).toHaveText(NAME);
+  });
+
+  test("refuses a form without a name or email, then saves a filled one", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const drawer = await openDrawer(page, "default");
+    const name = drawer.getByRole("textbox", { name: "Name" });
+    const email = drawer.getByRole("textbox", { name: "Email" });
+
+    await name.fill("   ");
+    await email.fill("");
+    await drawer.getByRole("button", { name: SAVE }).click();
+    await expect(drawer).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAccessibleDescription(/Enter a name\./);
+    await expect(email).toHaveAccessibleDescription(/Enter an email\./);
+    await expect(drawer.getByRole("textbox", { name: "Role" })).not.toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(drawer.getByRole("textbox", { name: "Role" })).toHaveValue(ROLE);
+
+    await name.fill("  Ada King  ");
+    await email.fill("ada.king@example.com");
+    await drawer.getByRole("textbox", { name: "Role" }).fill("");
+    await email.press("Enter");
+    await expect(drawer).toBeHidden();
+    await expect(trigger(page, "default")).toBeFocused();
+
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.locator("h2")).toHaveText("Ada King");
+    await expect(block.locator("h2 + p")).toHaveText("ada.king@example.com");
+    await expect(block.locator("dd")).toHaveText([NOT_ADDED, NOTES]);
+
+    await trigger(page, "default").click();
+    await expect(drawer).toBeVisible();
+    await expect(name).toHaveValue("Ada King");
+    await expect(name).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("keeps what was typed after a failed save and clears the error", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const drawer = await openDrawer(page, "error");
+    await expect(drawer.getByRole("alert")).toContainText(ERROR);
+
+    await drawer.getByRole("textbox", { name: "Name" }).fill("Ada King");
+    await drawer.getByRole("button", { name: SAVE }).click();
+    await expect(drawer.getByRole("alert")).toHaveCount(0);
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("textbox", { name: "Name" })).toHaveValue("Ada King");
+  });
+
+  test("announces the busy save", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const drawer = await openDrawer(page, "loading");
+    const save = drawer.locator('button[type="submit"]');
+    await expect(save).toHaveAttribute("aria-busy", "true");
+    await expect(save).toBeDisabled();
+    await expect(save).toHaveText(SAVING);
+    await expect(drawer.getByRole("button", { name: "Cancel" })).toBeEnabled();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`slide-over — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state inside its drawer", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const expected: Record<"default" | "empty" | "loading" | "error", Partial<DrawerMetrics>> = {
-        default: {
-          fields: FIELDS,
-          values: [NAME, EMAIL, ROLE, NOTES],
-          labels: FIELD_LABELS,
-          disabledFields: [],
-          invalidFields: [],
-          fieldErrors: [],
-          alerts: [],
-          buttons: ["Cancel", SAVE],
-          submitBusy: false,
-          submitDisabled: false,
-        },
-        empty: {
-          fields: FIELDS,
-          values: [EMPTY_NAME, EMPTY_EMAIL, "", ""],
-          invalidFields: [],
-          alerts: [],
-        },
-        loading: {
-          fields: FIELDS,
-          disabledFields: FIELDS,
-          alerts: [],
-          buttons: ["Cancel", SAVING],
-          submitBusy: true,
-          submitDisabled: true,
-        },
-        error: {
-          fields: FIELDS,
-          disabledFields: [],
-          alerts: [{ role: "alert", title: ERROR }],
-          buttons: ["Cancel", SAVE],
-          submitBusy: false,
-        },
-      };
-      for (const [state, want] of Object.entries(expected) as Array<
-        [keyof typeof expected, Partial<DrawerMetrics>]
-      >) {
-        const drawer = await openDrawer(page, state);
-        const got = await drawerMetrics(drawer);
-        for (const [key, value] of Object.entries(want)) {
-          expect(got[key as keyof DrawerMetrics], `${scheme} ${state}: ${key}`).toEqual(value);
-        }
-        await page.keyboard.press("Escape");
-        await expect(drawer).toBeHidden();
-      }
-
-      await showState(page, "disabled");
-      await expect(trigger(page, "disabled")).toBeDisabled();
-      await trigger(page, "disabled").click({ force: true });
-      await expect(page.getByRole("dialog")).toHaveCount(0);
-    });
 
     test("clears AA contrast on every text it paints", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
@@ -620,94 +708,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(closeRing.focused, `${scheme}: keyboard focus on the close button`).toBe(true);
       expect(closeRing.style, `${scheme}: close button focus ring`).not.toBe("none");
-    });
-
-    test("names the drawer, drops unsaved edits and hands focus back", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const drawer = await openDrawer(page, "default");
-      await expect(drawer).toHaveAccessibleDescription(DRAWER_DESCRIPTION);
-      expect(
-        await drawer.evaluate((el) => el.contains(document.activeElement)),
-        `${scheme}: focus moves into the drawer`,
-      ).toBe(true);
-
-      const close = [
-        () => drawer.getByRole("button", { name: "Cancel" }).click(),
-        () => drawer.getByRole("button", { name: "Close" }).click(),
-        () => page.keyboard.press("Escape"),
-      ];
-      for (const closeDrawer of close) {
-        await drawer.getByRole("textbox", { name: "Name" }).fill("Someone else");
-        await closeDrawer();
-        await expect(drawer).toBeHidden();
-        await expect(trigger(page, "default")).toBeFocused();
-        await trigger(page, "default").click();
-        await expect(drawer).toBeVisible();
-        await expect(drawer.getByRole("textbox", { name: "Name" })).toHaveValue(NAME);
-      }
-      await page.keyboard.press("Escape");
-      await expect(page.locator(`[data-demo-state="default"] ${BLOCK} h2`)).toHaveText(NAME);
-    });
-
-    test("refuses a form without a name or email, then saves a filled one", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const drawer = await openDrawer(page, "default");
-      const name = drawer.getByRole("textbox", { name: "Name" });
-      const email = drawer.getByRole("textbox", { name: "Email" });
-
-      await name.fill("   ");
-      await email.fill("");
-      await drawer.getByRole("button", { name: SAVE }).click();
-      await expect(drawer).toBeVisible();
-      await expect(name).toHaveAttribute("aria-invalid", "true");
-      await expect(email).toHaveAttribute("aria-invalid", "true");
-      await expect(name).toBeFocused();
-      await expect(name).toHaveAccessibleDescription(/Enter a name\./);
-      await expect(email).toHaveAccessibleDescription(/Enter an email\./);
-      await expect(drawer.getByRole("textbox", { name: "Role" })).not.toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-      await expect(drawer.getByRole("textbox", { name: "Role" })).toHaveValue(ROLE);
-
-      await name.fill("  Ada King  ");
-      await email.fill("ada.king@example.com");
-      await drawer.getByRole("textbox", { name: "Role" }).fill("");
-      await email.press("Enter");
-      await expect(drawer).toBeHidden();
-      await expect(trigger(page, "default")).toBeFocused();
-
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.locator("h2")).toHaveText("Ada King");
-      await expect(block.locator("h2 + p")).toHaveText("ada.king@example.com");
-      await expect(block.locator("dd")).toHaveText([NOT_ADDED, NOTES]);
-
-      await trigger(page, "default").click();
-      await expect(drawer).toBeVisible();
-      await expect(name).toHaveValue("Ada King");
-      await expect(name).not.toHaveAttribute("aria-invalid", "true");
-    });
-
-    test("keeps what was typed after a failed save and clears the error", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const drawer = await openDrawer(page, "error");
-      await expect(drawer.getByRole("alert")).toContainText(ERROR);
-
-      await drawer.getByRole("textbox", { name: "Name" }).fill("Ada King");
-      await drawer.getByRole("button", { name: SAVE }).click();
-      await expect(drawer.getByRole("alert")).toHaveCount(0);
-      await expect(drawer).toBeVisible();
-      await expect(drawer.getByRole("textbox", { name: "Name" })).toHaveValue("Ada King");
-    });
-
-    test("announces the busy save", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const drawer = await openDrawer(page, "loading");
-      const save = drawer.locator('button[type="submit"]');
-      await expect(save).toHaveAttribute("aria-busy", "true");
-      await expect(save).toBeDisabled();
-      await expect(save).toHaveText(SAVING);
-      await expect(drawer.getByRole("button", { name: "Cancel" })).toBeEnabled();
     });
   });
 }

@@ -480,28 +480,64 @@ test.describe("portfolio header — either scheme", () => {
       LINKS.length,
     );
   });
+
+  test("fits the name-only header to its name", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "empty");
+    // The header is as wide as what it holds, so the name alone sits in the
+    // middle of the block rather than at the start of a wide empty box.
+    const widths = await page.evaluate((selector) => {
+      const block = document.querySelector(`[data-demo-state="empty"] ${selector}`)!;
+      return {
+        header: block.querySelector("header")!.getBoundingClientRect().width,
+        name: block.querySelector("h1")!.getBoundingClientRect().width,
+      };
+    }, BLOCK);
+    expect(Math.abs(widths.header - widths.name), `header hugs the name`).toBeLessThan(1);
+  });
+
+  test("announces the loading header once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the profile");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    // The avatar's placeholder stays a 48px circle, the size of the avatar
+    // it stands in for, even when the text beside it is taller.
+    const circles = await region.evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="circle"]')].map(
+        (circle) => [circle.offsetWidth, circle.offsetHeight],
+      ),
+    );
+    expect(circles).toEqual([[48, 48]]);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the name in the page outline as an h1", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 1 })).toHaveText(NAME);
+    await expect(block.getByRole("heading")).toHaveCount(1);
+    // The block is not a page landmark: its <header> sits inside a section.
+    await expect(block.getByRole("banner")).toHaveCount(0);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`portfolio header — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("fits the name-only header to its name", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "empty");
-      // The header is as wide as what it holds, so the name alone sits in the
-      // middle of the block rather than at the start of a wide empty box.
-      const widths = await page.evaluate((selector) => {
-        const block = document.querySelector(`[data-demo-state="empty"] ${selector}`)!;
-        return {
-          header: block.querySelector("header")!.getBoundingClientRect().width,
-          name: block.querySelector("h1")!.getBoundingClientRect().width,
-        };
-      }, BLOCK);
-      expect(Math.abs(widths.header - widths.name), `${scheme}: header hugs the name`).toBeLessThan(
-        1,
-      );
-    });
 
     test("clears AA contrast on every text it paints", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
@@ -558,44 +594,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("announces the loading header once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the profile");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      // The avatar's placeholder stays a 48px circle, the size of the avatar
-      // it stands in for, even when the text beside it is taller.
-      const circles = await region.evaluate((el) =>
-        [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="circle"]')].map(
-          (circle) => [circle.offsetWidth, circle.offsetHeight],
-        ),
-      );
-      expect(circles).toEqual([[48, 48]]);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the name in the page outline as an h1", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 1 })).toHaveText(NAME);
-      await expect(block.getByRole("heading")).toHaveCount(1);
-      // The block is not a page landmark: its <header> sits inside a section.
-      await expect(block.getByRole("banner")).toHaveCount(0);
     });
   });
 }

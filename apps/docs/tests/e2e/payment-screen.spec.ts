@@ -298,94 +298,94 @@ test.describe("payment — either scheme", () => {
       expect(screens[2]!.summaryUnderForm, `${width}px: desktop summary`).toBe(false);
     });
   }
+
+  test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        form: root.locator(FORM),
+        summary: root.locator(SUMMARY),
+        lines: root.locator(`${SUMMARY} ul > li`),
+        fields: root.locator(`${FORM} input[placeholder]`),
+      };
+    };
+
+    // Default: the form's heading is the page's h1, the card fields, the
+    // order with its total, and the two buttons.
+    const initial = await read("tablet");
+    await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Payment");
+    await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText([
+      "Card details",
+      "Order summary",
+    ]);
+    for (const label of ["Name on card", "Card number", "Expiry", "CVC"]) {
+      await expect(initial.form.getByRole("textbox", { name: label })).toBeEnabled();
+    }
+    await expect(initial.root.getByRole("switch", { name: /save this card/i })).toBeEnabled();
+    await expect(initial.lines).toHaveCount(3);
+    await expect(initial.summary).toContainText("€168");
+    await expect(initial.root.getByRole("button", { name: "Back to shipping" })).toBeEnabled();
+    await expect(initial.root.getByRole("link", { name: "Edit cart" })).toBeVisible();
+
+    // Place order reaches the page, which keeps the reader where they are.
+    const url = page.url();
+    await initial.root.getByRole("button", { name: "Place order" }).click();
+    expect(page.url()).toBe(url);
+
+    // Declined: an alert above the card fields, and the wrong field marked.
+    const declined = await read("declined");
+    await expect(declined.form.getByRole("alert")).toContainText("Your card was declined.");
+    await expect(declined.form.getByRole("textbox", { name: "Card number" })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(declined.form).toContainText("Check the card number, or use another card.");
+    await expect(declined.root.getByRole("button", { name: "Place order" })).toBeEnabled();
+    await expect(declined.lines).toHaveCount(3);
+
+    // Placing the order: the button is busy and every control is inert.
+    const placing = await read("placing");
+    const busyButton = placing.root.getByRole("button", { name: "Placing order" });
+    await expect(busyButton).toBeDisabled();
+    await expect(busyButton).toHaveAttribute("aria-busy", "true");
+    await expect(placing.root.getByRole("button", { name: "Back to shipping" })).toBeDisabled();
+    for (const field of await placing.fields.all()) await expect(field).toBeDisabled();
+    for (const name of ["Stoneware mug", "Serving bowl", "Bud vase"]) {
+      await expect(placing.summary.getByText(name)).toHaveAttribute("aria-disabled", "true");
+    }
+
+    // Loading the order: placeholder lines in one busy region; the form stays usable.
+    const loading = await read("loading");
+    await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
+    await expect(loading.lines).toHaveCount(0);
+    await expect(loading.root.getByRole("button", { name: "Place order" })).toBeEnabled();
+
+    // Order error: the message and a retry in place of the summary, which brings the order back.
+    const orderError = await read("order-error");
+    await expect(orderError.summary.getByRole("alert")).toContainText(
+      "We could not load your order.",
+    );
+    await expect(orderError.form.getByRole("alert")).toHaveCount(0);
+    await orderError.root.getByRole("button", { name: "Try again" }).click();
+    await expect(orderError.summary.getByRole("alert")).toHaveCount(0);
+    await expect(orderError.lines).toHaveCount(3);
+
+    // Empty: the message in place of the lines and the totals.
+    const empty = await read("empty");
+    await expect(empty.summary).toContainText("Your order is empty.");
+    await expect(empty.lines).toHaveCount(0);
+    await expect(empty.summary.locator('[data-scope="card"][data-part="root"]')).toHaveCount(0);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`payment — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          form: root.locator(FORM),
-          summary: root.locator(SUMMARY),
-          lines: root.locator(`${SUMMARY} ul > li`),
-          fields: root.locator(`${FORM} input[placeholder]`),
-        };
-      };
-
-      // Default: the form's heading is the page's h1, the card fields, the
-      // order with its total, and the two buttons.
-      const initial = await read("tablet");
-      await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Payment");
-      await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText([
-        "Card details",
-        "Order summary",
-      ]);
-      for (const label of ["Name on card", "Card number", "Expiry", "CVC"]) {
-        await expect(initial.form.getByRole("textbox", { name: label })).toBeEnabled();
-      }
-      await expect(initial.root.getByRole("switch", { name: /save this card/i })).toBeEnabled();
-      await expect(initial.lines).toHaveCount(3);
-      await expect(initial.summary).toContainText("€168");
-      await expect(initial.root.getByRole("button", { name: "Back to shipping" })).toBeEnabled();
-      await expect(initial.root.getByRole("link", { name: "Edit cart" })).toBeVisible();
-
-      // Place order reaches the page, which keeps the reader where they are.
-      const url = page.url();
-      await initial.root.getByRole("button", { name: "Place order" }).click();
-      expect(page.url()).toBe(url);
-
-      // Declined: an alert above the card fields, and the wrong field marked.
-      const declined = await read("declined");
-      await expect(declined.form.getByRole("alert")).toContainText("Your card was declined.");
-      await expect(declined.form.getByRole("textbox", { name: "Card number" })).toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-      await expect(declined.form).toContainText("Check the card number, or use another card.");
-      await expect(declined.root.getByRole("button", { name: "Place order" })).toBeEnabled();
-      await expect(declined.lines).toHaveCount(3);
-
-      // Placing the order: the button is busy and every control is inert.
-      const placing = await read("placing");
-      const busyButton = placing.root.getByRole("button", { name: "Placing order" });
-      await expect(busyButton).toBeDisabled();
-      await expect(busyButton).toHaveAttribute("aria-busy", "true");
-      await expect(placing.root.getByRole("button", { name: "Back to shipping" })).toBeDisabled();
-      for (const field of await placing.fields.all()) await expect(field).toBeDisabled();
-      for (const name of ["Stoneware mug", "Serving bowl", "Bud vase"]) {
-        await expect(placing.summary.getByText(name)).toHaveAttribute("aria-disabled", "true");
-      }
-
-      // Loading the order: placeholder lines in one busy region; the form stays usable.
-      const loading = await read("loading");
-      await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
-      await expect(loading.lines).toHaveCount(0);
-      await expect(loading.root.getByRole("button", { name: "Place order" })).toBeEnabled();
-
-      // Order error: the message and a retry in place of the summary, which brings the order back.
-      const orderError = await read("order-error");
-      await expect(orderError.summary.getByRole("alert")).toContainText(
-        "We could not load your order.",
-      );
-      await expect(orderError.form.getByRole("alert")).toHaveCount(0);
-      await orderError.root.getByRole("button", { name: "Try again" }).click();
-      await expect(orderError.summary.getByRole("alert")).toHaveCount(0);
-      await expect(orderError.lines).toHaveCount(3);
-
-      // Empty: the message in place of the lines and the totals.
-      const empty = await read("empty");
-      await expect(empty.summary).toContainText("Your order is empty.");
-      await expect(empty.lines).toHaveCount(0);
-      await expect(empty.summary.locator('[data-scope="card"][data-part="root"]')).toHaveCount(0);
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

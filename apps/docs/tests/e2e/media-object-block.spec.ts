@@ -338,6 +338,39 @@ test.describe("media-object — either scheme", () => {
       }
     });
   }
+
+  test("names its action by its label and describes it by the heading", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    for (const [state, label, heading] of [
+      ["default", "Reply", SAMPLE_HEADING],
+      ["end", "Open thread", END_HEADING],
+    ] as const) {
+      await showState(page, state);
+      const action = page.locator(`[data-demo-state="${state}"] ${BLOCK} [data-scope="button"]`);
+      await expect(action).toHaveAccessibleName(label);
+      await expect(action).toHaveAccessibleDescription(heading);
+    }
+    // Each copy describes its action by its own heading: ids never repeat.
+    const ids = await page.evaluate(
+      (selector) => [...document.querySelectorAll(`${selector} h3`)].map((h) => h.id),
+      BLOCK,
+    );
+    expect(new Set(ids).size, "one heading id per copy").toBe(ids.length);
+  });
+
+  test("announces the loading object once, not each placeholder", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading");
+    const hidden = await region.evaluate((el) =>
+      [...el.children]
+        .filter((child) => !child.classList.contains("sr-only"))
+        .every((child) => child.getAttribute("aria-hidden") === "true"),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -378,39 +411,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("names its action by its label and describes it by the heading", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      for (const [state, label, heading] of [
-        ["default", "Reply", SAMPLE_HEADING],
-        ["end", "Open thread", END_HEADING],
-      ] as const) {
-        await showState(page, state);
-        const action = page.locator(`[data-demo-state="${state}"] ${BLOCK} [data-scope="button"]`);
-        await expect(action).toHaveAccessibleName(label);
-        await expect(action).toHaveAccessibleDescription(heading);
-      }
-      // Each copy describes its action by its own heading: ids never repeat.
-      const ids = await page.evaluate(
-        (selector) => [...document.querySelectorAll(`${selector} h3`)].map((h) => h.id),
-        BLOCK,
-      );
-      expect(new Set(ids).size, "one heading id per copy").toBe(ids.length);
-    });
-
-    test("announces the loading object once, not each placeholder", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading");
-      const hidden = await region.evaluate((el) =>
-        [...el.children]
-          .filter((child) => !child.classList.contains("sr-only"))
-          .every((child) => child.getAttribute("aria-hidden") === "true"),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

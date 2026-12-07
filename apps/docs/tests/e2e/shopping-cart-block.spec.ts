@@ -576,6 +576,175 @@ test.describe("shopping-cart — either scheme", () => {
     await expect(block.locator("ul > li")).toHaveCount(3);
     await expect(block.getByRole("button", { name: "Checkout" })).toBeEnabled();
   });
+
+  test("changes a quantity and removes a line", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    const lines = block.locator("ul > li");
+    const subtotal = block.locator('[data-scope="card"] dd');
+    await expect(lines).toHaveCount(3);
+    await expect(subtotal).toHaveText(SUBTOTAL);
+
+    // One more mug: its line reads 3 × €28, and the subtotal follows.
+    const mug = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
+    await lines
+      .nth(0)
+      .getByRole("button", { name: /increment/i })
+      .click();
+    await expect(mug).toHaveValue("3");
+    await expect(lines.nth(0).locator(":scope > p")).toHaveText("€84");
+    await expect(subtotal).toHaveText("€162");
+
+    // The bowl sits at 1, the least there is: its decrement is off.
+    const bowl = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[1]}` });
+    await expect(bowl).toHaveAttribute("aria-valuemin", "1");
+    await expect(lines.nth(1).getByRole("button", { name: /decrease/i })).toBeDisabled();
+
+    // Typing a number reports it too.
+    await bowl.fill("2");
+    await expect(lines.nth(1).locator(":scope > p")).toHaveText("€92");
+    await expect(subtotal).toHaveText("€208");
+
+    // Remove drops the line, and the subtotal follows.
+    await block.getByRole("button", { name: `Remove ${NAMES[2]}` }).click();
+    await expect(lines).toHaveCount(2);
+    await expect(block.getByRole("heading", { level: 3, name: NAMES[2] })).toHaveCount(0);
+    await expect(subtotal).toHaveText("€176");
+
+    // Removing every line leaves the empty message.
+    await block.getByRole("button", { name: `Remove ${NAMES[0]}` }).click();
+    await block.getByRole("button", { name: `Remove ${NAMES[1]}` }).click();
+    await expect(lines).toHaveCount(0);
+    await expect(block).toContainText(EMPTY);
+  });
+
+  test("reports only quantities from 1 to maxQuantity", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    const mugLine = block.locator("ul > li").nth(0);
+    const mugPrice = mugLine.locator(":scope > p");
+    const subtotal = block.locator('[data-scope="card"] dd');
+    const mug = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
+    await expect(mugPrice).toHaveText("€56");
+
+    // Typing 0 reports nothing: the line keeps its two mugs until the box
+    // loses focus, moves back to 1 and reports that.
+    await mug.fill("0");
+    await expect(mug).toHaveValue("0");
+    await expect(mugPrice).toHaveText("€56");
+    await expect(subtotal).toHaveText(SUBTOTAL);
+    await mug.blur();
+    await expect(mug).toHaveValue("1");
+    await expect(mugPrice).toHaveText("€28");
+    await expect(subtotal).toHaveText("€106");
+
+    // Typing past the most there is (99) reports nothing either, until the
+    // box moves back to 99 on blur.
+    await mug.fill("150");
+    await expect(mug).toHaveValue("150");
+    await expect(mugPrice).toHaveText("€28");
+    await expect(subtotal).toHaveText("€106");
+    await mug.blur();
+    await expect(mug).toHaveValue("99");
+    await expect(mugPrice).toHaveText("€2772");
+    await expect(subtotal).toHaveText("€2850");
+  });
+
+  test("reports only whole quantities", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    const mugPrice = block.locator("ul > li").nth(0).locator(":scope > p");
+    const subtotal = block.locator('[data-scope="card"] dd');
+    const mug = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
+    await expect(mugPrice).toHaveText("€56");
+
+    // The box refuses a decimal point: 1.5 typed key by key lands as 15.
+    await mug.selectText();
+    await mug.pressSequentially("1.5");
+    await expect(mug).toHaveValue("15");
+    await expect(mugPrice).toHaveText("€420");
+    await mug.blur();
+    await expect(mug).toHaveValue("15");
+
+    // A fraction that lands in the box at once, as a paste does, reports
+    // nothing: the line keeps its 15 mugs until the box loses focus, rounds
+    // to 4 and reports that.
+    await mug.focus();
+    await mug.evaluate((input: HTMLInputElement) => {
+      input.value = "3.5";
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
+    });
+    await expect(mug).toHaveValue("3.5");
+    await expect(mugPrice).toHaveText("€420");
+    await mug.blur();
+    await expect(mug).toHaveValue("4");
+    await expect(mugPrice).toHaveText("€112");
+    await expect(subtotal).toHaveText("€190");
+  });
+
+  test("keeps the disabled cart out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    const link = block.getByRole("link", { name: NAMES[0] });
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).not.toHaveAttribute("href");
+
+    // A link with no href takes no focus, so the keyboard skips it.
+    await link.evaluate((el) => (el as HTMLElement).focus());
+    await expect(link).not.toBeFocused();
+
+    // No underline on hover, and the not-allowed cursor of an inert control.
+    await link.hover();
+    const style = await link.evaluate((el) => ({
+      decoration: getComputedStyle(el).textDecorationLine,
+      cursor: getComputedStyle(el).cursor,
+    }));
+    expect(style.decoration, `no hover underline`).toBe("none");
+    expect(style.cursor, `not-allowed cursor`).toBe("not-allowed");
+
+    const quantity = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
+    await expect(quantity).toBeDisabled();
+    for (const name of [`Remove ${NAMES[0]}`, "Checkout"]) {
+      const button = block.getByRole("button", { name });
+      await expect(button).toBeDisabled();
+      await button.evaluate((el) => (el as HTMLElement).focus());
+      await expect(button).not.toBeFocused();
+    }
+  });
+
+  test("announces the loading lines once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading your cart");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the cart in the page outline and its images in the tree", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText([...NAMES, "Order summary"]);
+    for (const alt of ALTS) {
+      await expect(block.getByRole("img", { name: alt })).toBeVisible();
+    }
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -688,180 +857,6 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await filter(), `${scheme}: checkout resting`).toBe("none");
       await checkout.hover();
       await expect.poll(filter, { message: `${scheme}: checkout hover` }).not.toBe("none");
-    });
-
-    test("changes a quantity and removes a line", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      const lines = block.locator("ul > li");
-      const subtotal = block.locator('[data-scope="card"] dd');
-      await expect(lines).toHaveCount(3);
-      await expect(subtotal).toHaveText(SUBTOTAL);
-
-      // One more mug: its line reads 3 × €28, and the subtotal follows.
-      const mug = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
-      await lines
-        .nth(0)
-        .getByRole("button", { name: /increment/i })
-        .click();
-      await expect(mug).toHaveValue("3");
-      await expect(lines.nth(0).locator(":scope > p")).toHaveText("€84");
-      await expect(subtotal).toHaveText("€162");
-
-      // The bowl sits at 1, the least there is: its decrement is off.
-      const bowl = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[1]}` });
-      await expect(bowl).toHaveAttribute("aria-valuemin", "1");
-      await expect(lines.nth(1).getByRole("button", { name: /decrease/i })).toBeDisabled();
-
-      // Typing a number reports it too.
-      await bowl.fill("2");
-      await expect(lines.nth(1).locator(":scope > p")).toHaveText("€92");
-      await expect(subtotal).toHaveText("€208");
-
-      // Remove drops the line, and the subtotal follows.
-      await block.getByRole("button", { name: `Remove ${NAMES[2]}` }).click();
-      await expect(lines).toHaveCount(2);
-      await expect(block.getByRole("heading", { level: 3, name: NAMES[2] })).toHaveCount(0);
-      await expect(subtotal).toHaveText("€176");
-
-      // Removing every line leaves the empty message.
-      await block.getByRole("button", { name: `Remove ${NAMES[0]}` }).click();
-      await block.getByRole("button", { name: `Remove ${NAMES[1]}` }).click();
-      await expect(lines).toHaveCount(0);
-      await expect(block).toContainText(EMPTY);
-    });
-
-    test("reports only quantities from 1 to maxQuantity", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      const mugLine = block.locator("ul > li").nth(0);
-      const mugPrice = mugLine.locator(":scope > p");
-      const subtotal = block.locator('[data-scope="card"] dd');
-      const mug = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
-      await expect(mugPrice).toHaveText("€56");
-
-      // Typing 0 reports nothing: the line keeps its two mugs until the box
-      // loses focus, moves back to 1 and reports that.
-      await mug.fill("0");
-      await expect(mug).toHaveValue("0");
-      await expect(mugPrice).toHaveText("€56");
-      await expect(subtotal).toHaveText(SUBTOTAL);
-      await mug.blur();
-      await expect(mug).toHaveValue("1");
-      await expect(mugPrice).toHaveText("€28");
-      await expect(subtotal).toHaveText("€106");
-
-      // Typing past the most there is (99) reports nothing either, until the
-      // box moves back to 99 on blur.
-      await mug.fill("150");
-      await expect(mug).toHaveValue("150");
-      await expect(mugPrice).toHaveText("€28");
-      await expect(subtotal).toHaveText("€106");
-      await mug.blur();
-      await expect(mug).toHaveValue("99");
-      await expect(mugPrice).toHaveText("€2772");
-      await expect(subtotal).toHaveText("€2850");
-    });
-
-    test("reports only whole quantities", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      const mugPrice = block.locator("ul > li").nth(0).locator(":scope > p");
-      const subtotal = block.locator('[data-scope="card"] dd');
-      const mug = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
-      await expect(mugPrice).toHaveText("€56");
-
-      // The box refuses a decimal point: 1.5 typed key by key lands as 15.
-      await mug.selectText();
-      await mug.pressSequentially("1.5");
-      await expect(mug).toHaveValue("15");
-      await expect(mugPrice).toHaveText("€420");
-      await mug.blur();
-      await expect(mug).toHaveValue("15");
-
-      // A fraction that lands in the box at once, as a paste does, reports
-      // nothing: the line keeps its 15 mugs until the box loses focus, rounds
-      // to 4 and reports that.
-      await mug.focus();
-      await mug.evaluate((input: HTMLInputElement) => {
-        input.value = "3.5";
-        input.dispatchEvent(
-          new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }),
-        );
-      });
-      await expect(mug).toHaveValue("3.5");
-      await expect(mugPrice).toHaveText("€420");
-      await mug.blur();
-      await expect(mug).toHaveValue("4");
-      await expect(mugPrice).toHaveText("€112");
-      await expect(subtotal).toHaveText("€190");
-    });
-
-    test("keeps the disabled cart out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      const link = block.getByRole("link", { name: NAMES[0] });
-      await expect(link).toHaveAttribute("aria-disabled", "true");
-      await expect(link).not.toHaveAttribute("href");
-
-      // A link with no href takes no focus, so the keyboard skips it.
-      await link.evaluate((el) => (el as HTMLElement).focus());
-      await expect(link).not.toBeFocused();
-
-      // No underline on hover, and the not-allowed cursor of an inert control.
-      await link.hover();
-      const style = await link.evaluate((el) => ({
-        decoration: getComputedStyle(el).textDecorationLine,
-        cursor: getComputedStyle(el).cursor,
-      }));
-      expect(style.decoration, `${scheme}: no hover underline`).toBe("none");
-      expect(style.cursor, `${scheme}: not-allowed cursor`).toBe("not-allowed");
-
-      const quantity = block.getByRole("spinbutton", { name: `Quantity, ${NAMES[0]}` });
-      await expect(quantity).toBeDisabled();
-      for (const name of [`Remove ${NAMES[0]}`, "Checkout"]) {
-        const button = block.getByRole("button", { name });
-        await expect(button).toBeDisabled();
-        await button.evaluate((el) => (el as HTMLElement).focus());
-        await expect(button).not.toBeFocused();
-      }
-    });
-
-    test("announces the loading lines once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading your cart");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the cart in the page outline and its images in the tree", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText([
-        ...NAMES,
-        "Order summary",
-      ]);
-      for (const alt of ALTS) {
-        await expect(block.getByRole("img", { name: alt })).toBeVisible();
-      }
     });
   });
 }

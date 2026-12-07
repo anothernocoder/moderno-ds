@@ -506,6 +506,67 @@ test.describe("blog post header — either scheme", () => {
     await expect(block.getByRole("heading", { level: 1 })).toHaveText(TITLE);
     await expect(block.getByRole("link", { name: AUTHOR })).toHaveCount(1);
   });
+
+  test("keeps a disabled author link out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const link = page
+      .locator(`[data-demo-state="disabled"] ${BLOCK}`)
+      .getByRole("link", { name: AUTHOR });
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).not.toHaveAttribute("href");
+
+    // A link with no href takes no focus, so the keyboard skips it.
+    await link.evaluate((el) => (el as HTMLElement).focus());
+    await expect(link).not.toBeFocused();
+
+    // No underline on hover, and the not-allowed cursor of an inert control.
+    await link.hover();
+    const style = await link.evaluate((el) => ({
+      decoration: getComputedStyle(el).textDecorationLine,
+      cursor: getComputedStyle(el).cursor,
+    }));
+    expect(style.decoration, `no hover underline`).toBe("none");
+    expect(style.cursor, `not-allowed cursor`).toBe("not-allowed");
+  });
+
+  test("announces the loading header once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the post");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    // The byline's placeholder stays a 40px circle, the size of the avatar
+    // it stands in for.
+    const circles = await region.evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="circle"]')].map(
+        (circle) => [circle.offsetWidth, circle.offsetHeight],
+      ),
+    );
+    expect(circles).toEqual([[40, 40]]);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the title in the page outline as an h1", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 1 })).toHaveText(TITLE);
+    await expect(block.getByRole("heading")).toHaveCount(1);
+    // The block is not a page landmark: its <header> sits inside a section.
+    await expect(block.getByRole("banner")).toHaveCount(0);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -566,67 +627,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("keeps a disabled author link out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const link = page
-        .locator(`[data-demo-state="disabled"] ${BLOCK}`)
-        .getByRole("link", { name: AUTHOR });
-      await expect(link).toHaveAttribute("aria-disabled", "true");
-      await expect(link).not.toHaveAttribute("href");
-
-      // A link with no href takes no focus, so the keyboard skips it.
-      await link.evaluate((el) => (el as HTMLElement).focus());
-      await expect(link).not.toBeFocused();
-
-      // No underline on hover, and the not-allowed cursor of an inert control.
-      await link.hover();
-      const style = await link.evaluate((el) => ({
-        decoration: getComputedStyle(el).textDecorationLine,
-        cursor: getComputedStyle(el).cursor,
-      }));
-      expect(style.decoration, `${scheme}: no hover underline`).toBe("none");
-      expect(style.cursor, `${scheme}: not-allowed cursor`).toBe("not-allowed");
-    });
-
-    test("announces the loading header once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the post");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      // The byline's placeholder stays a 40px circle, the size of the avatar
-      // it stands in for.
-      const circles = await region.evaluate((el) =>
-        [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="circle"]')].map(
-          (circle) => [circle.offsetWidth, circle.offsetHeight],
-        ),
-      );
-      expect(circles).toEqual([[40, 40]]);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the title in the page outline as an h1", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 1 })).toHaveText(TITLE);
-      await expect(block.getByRole("heading")).toHaveCount(1);
-      // The block is not a page landmark: its <header> sits inside a section.
-      await expect(block.getByRole("banner")).toHaveCount(0);
     });
   });
 }

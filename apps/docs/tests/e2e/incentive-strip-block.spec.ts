@@ -465,6 +465,63 @@ test.describe("incentive strip — either scheme", () => {
     await expect(block.locator('[data-scope="alert"]')).toHaveCount(0);
     await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLES);
   });
+
+  test("keeps the disabled links out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    for (const name of LINKS) {
+      const link = block.getByRole("link", { name });
+      await expect(link).toHaveAttribute("aria-disabled", "true");
+      await expect(link).not.toHaveAttribute("href");
+
+      // A link with no href takes no focus, so the keyboard skips it.
+      await link.evaluate((el) => (el as HTMLElement).focus());
+      await expect(link).not.toBeFocused();
+    }
+
+    // No underline on hover, and the not-allowed cursor of an inert control.
+    const link = block.getByRole("link", { name: LINKS[0] });
+    await link.hover();
+    const style = await link.evaluate((el) => ({
+      decoration: getComputedStyle(el).textDecorationLine,
+      cursor: getComputedStyle(el).cursor,
+    }));
+    expect(style.decoration, `no hover underline`).toBe("none");
+    expect(style.cursor, `not-allowed cursor`).toBe("not-allowed");
+  });
+
+  test("puts the incentives in the page outline", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("list")).toHaveCount(1);
+    await expect(block.getByRole("listitem")).toHaveCount(TITLES.length);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLES);
+    await expect(block.getByRole("img")).toHaveCount(0);
+  });
+
+  test("announces the loading incentives once and the failed load as an alert", async ({
+    page,
+  }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading incentives");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -551,63 +608,6 @@ for (const scheme of ["light", "dark"] as const) {
       const resting = await fill();
       await retry.hover();
       await expect.poll(fill, { message: `${scheme}: retry hover` }).not.toBe(resting);
-    });
-
-    test("keeps the disabled links out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      for (const name of LINKS) {
-        const link = block.getByRole("link", { name });
-        await expect(link).toHaveAttribute("aria-disabled", "true");
-        await expect(link).not.toHaveAttribute("href");
-
-        // A link with no href takes no focus, so the keyboard skips it.
-        await link.evaluate((el) => (el as HTMLElement).focus());
-        await expect(link).not.toBeFocused();
-      }
-
-      // No underline on hover, and the not-allowed cursor of an inert control.
-      const link = block.getByRole("link", { name: LINKS[0] });
-      await link.hover();
-      const style = await link.evaluate((el) => ({
-        decoration: getComputedStyle(el).textDecorationLine,
-        cursor: getComputedStyle(el).cursor,
-      }));
-      expect(style.decoration, `${scheme}: no hover underline`).toBe("none");
-      expect(style.cursor, `${scheme}: not-allowed cursor`).toBe("not-allowed");
-    });
-
-    test("puts the incentives in the page outline", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("list")).toHaveCount(1);
-      await expect(block.getByRole("listitem")).toHaveCount(TITLES.length);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLES);
-      await expect(block.getByRole("img")).toHaveCount(0);
-    });
-
-    test("announces the loading incentives once and the failed load as an alert", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading incentives");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
     });
   });
 }

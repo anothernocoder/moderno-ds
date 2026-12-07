@@ -403,6 +403,33 @@ test.describe("alert-list — either scheme", () => {
       }
     });
   }
+
+  test("names the alert in every dismiss control's accessible name", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    // The label is a glyph below `--container-md` and a word above it, so the
+    // only thing that identifies the row at every width is the accessible
+    // name — and WCAG's "label in name" needs the visible word inside it.
+    const names = await page.evaluate(() => {
+      const panel = document.querySelector('[data-demo-state="default"]')!;
+      const section = [...panel.querySelectorAll("section.moderno-block-alert-list")].find((el) =>
+        el.querySelector("ul li"),
+      )!;
+      return [...section.querySelectorAll("ul li")].map((row) => {
+        const alert = row.querySelector('[data-scope="alert"][data-part="root"]')!;
+        const dismiss = alert.querySelector('[data-part="content"] > div > [data-scope="button"]')!;
+        return {
+          name: dismiss.getAttribute("aria-label") ?? "",
+          title: alert.querySelector('[data-part="title"]')?.textContent?.trim() ?? "",
+        };
+      });
+    });
+    expect(names).toHaveLength(4);
+    for (const { name, title } of names) {
+      expect(name).toContain("Dismiss");
+      expect(name).toContain(title);
+    }
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -418,35 +445,6 @@ for (const scheme of ["light", "dark"] as const) {
       }
       for (const [what, ratio] of Object.entries(ratios)) {
         expect(ratio, `${scheme}: ${what} contrast`).toBeGreaterThanOrEqual(4.5);
-      }
-    });
-
-    test("names the alert in every dismiss control's accessible name", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      // The label is a glyph below `--container-md` and a word above it, so the
-      // only thing that identifies the row at every width is the accessible
-      // name — and WCAG's "label in name" needs the visible word inside it.
-      const names = await page.evaluate(() => {
-        const panel = document.querySelector('[data-demo-state="default"]')!;
-        const section = [...panel.querySelectorAll("section.moderno-block-alert-list")].find((el) =>
-          el.querySelector("ul li"),
-        )!;
-        return [...section.querySelectorAll("ul li")].map((row) => {
-          const alert = row.querySelector('[data-scope="alert"][data-part="root"]')!;
-          const dismiss = alert.querySelector(
-            '[data-part="content"] > div > [data-scope="button"]',
-          )!;
-          return {
-            name: dismiss.getAttribute("aria-label") ?? "",
-            title: alert.querySelector('[data-part="title"]')?.textContent?.trim() ?? "",
-          };
-        });
-      });
-      expect(names).toHaveLength(4);
-      for (const { name, title } of names) {
-        expect(name).toContain("Dismiss");
-        expect(name).toContain(title);
       }
     });
   });

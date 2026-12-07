@@ -307,102 +307,102 @@ test.describe("review — either scheme", () => {
       expect(screens[2]!.summaryUnderDetails, `${width}px: desktop summary`).toBe(false);
     });
   }
+
+  test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        details: root.locator(DETAILS),
+        summary: root.locator(SUMMARY),
+        rows: root.locator(`${DETAILS} dl > div`),
+        lines: root.locator(`${SUMMARY} ul > li`),
+        place: root.getByRole("button", { name: /^Plac(e|ing) order$/ }),
+        back: root.getByRole("button", { name: "Back to payment" }),
+        change: root.locator(DETAILS).getByRole("button", { name: /^Change / }),
+      };
+    };
+
+    // Default: the page's h1, the four details each with Change, the order
+    // with its total, and the two buttons.
+    const initial = await read("tablet");
+    await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Review your order");
+    await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText([
+      "Delivery and payment",
+      "Order summary",
+    ]);
+    await expect(initial.rows).toHaveCount(4);
+    await expect(initial.details).toContainText("Visa ending in 4242");
+    await expect(initial.change).toHaveCount(4);
+    for (const button of await initial.change.all()) await expect(button).toBeEnabled();
+    await expect(initial.lines).toHaveCount(3);
+    await expect(initial.summary).toContainText("€168");
+    await expect(initial.back).toBeEnabled();
+    await expect(initial.root.getByRole("link", { name: "Edit cart" })).toBeVisible();
+    await expect(initial.root.getByRole("alert")).toHaveCount(0);
+
+    // Place order reports the press and leaves the reader where they are.
+    const url = page.url();
+    await expect(initial.place).toHaveText("Place order");
+    await initial.place.click();
+    expect(page.url()).toBe(url);
+
+    // Placing the order failed: an alert under the heading; everything stays usable.
+    const failed = await read("failed");
+    await expect(failed.root.getByRole("alert")).toContainText("We could not place your order.");
+    await expect(failed.root.getByRole("alert")).toContainText("You have not been charged.");
+    await expect(failed.place).toBeEnabled();
+    await expect(failed.back).toBeEnabled();
+    await expect(failed.lines).toHaveCount(3);
+
+    // Placing the order: the button is busy and every control is inert.
+    const placing = await read("placing");
+    await expect(placing.place).toHaveText("Placing order");
+    await expect(placing.place).toBeDisabled();
+    await expect(placing.place).toHaveAttribute("aria-busy", "true");
+    await expect(placing.back).toBeDisabled();
+    for (const button of await placing.change.all()) await expect(button).toBeDisabled();
+    for (const name of ["Stoneware mug", "Serving bowl", "Bud vase"]) {
+      await expect(placing.summary.getByText(name)).toHaveAttribute("aria-disabled", "true");
+    }
+
+    // Loading the order: placeholder lines in the details and the summary; nothing to place yet.
+    const loading = await read("loading");
+    await expect(loading.details.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
+    await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
+    await expect(loading.rows).toHaveCount(0);
+    await expect(loading.lines).toHaveCount(0);
+    await expect(loading.place).toBeDisabled();
+    await expect(loading.back).toBeEnabled();
+
+    // Order error: the message and a retry in place of the summary, which brings the order back.
+    const orderError = await read("order-error");
+    await expect(orderError.summary.getByRole("alert")).toContainText(
+      "We could not load your order.",
+    );
+    await expect(orderError.details.getByRole("alert")).toHaveCount(0);
+    await expect(orderError.place).toBeDisabled();
+    await orderError.root.getByRole("button", { name: "Try again" }).click();
+    await expect(orderError.summary.getByRole("alert")).toHaveCount(0);
+    await expect(orderError.lines).toHaveCount(3);
+    await expect(orderError.place).toBeEnabled();
+
+    // Empty: the message in place of the lines and the totals; nothing to place.
+    const empty = await read("empty");
+    await expect(empty.summary).toContainText("Your order is empty.");
+    await expect(empty.lines).toHaveCount(0);
+    await expect(empty.summary.locator('[data-scope="card"][data-part="root"]')).toHaveCount(0);
+    await expect(empty.place).toBeDisabled();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`review — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          details: root.locator(DETAILS),
-          summary: root.locator(SUMMARY),
-          rows: root.locator(`${DETAILS} dl > div`),
-          lines: root.locator(`${SUMMARY} ul > li`),
-          place: root.getByRole("button", { name: /^Plac(e|ing) order$/ }),
-          back: root.getByRole("button", { name: "Back to payment" }),
-          change: root.locator(DETAILS).getByRole("button", { name: /^Change / }),
-        };
-      };
-
-      // Default: the page's h1, the four details each with Change, the order
-      // with its total, and the two buttons.
-      const initial = await read("tablet");
-      await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Review your order");
-      await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText([
-        "Delivery and payment",
-        "Order summary",
-      ]);
-      await expect(initial.rows).toHaveCount(4);
-      await expect(initial.details).toContainText("Visa ending in 4242");
-      await expect(initial.change).toHaveCount(4);
-      for (const button of await initial.change.all()) await expect(button).toBeEnabled();
-      await expect(initial.lines).toHaveCount(3);
-      await expect(initial.summary).toContainText("€168");
-      await expect(initial.back).toBeEnabled();
-      await expect(initial.root.getByRole("link", { name: "Edit cart" })).toBeVisible();
-      await expect(initial.root.getByRole("alert")).toHaveCount(0);
-
-      // Place order reports the press and leaves the reader where they are.
-      const url = page.url();
-      await expect(initial.place).toHaveText("Place order");
-      await initial.place.click();
-      expect(page.url()).toBe(url);
-
-      // Placing the order failed: an alert under the heading; everything stays usable.
-      const failed = await read("failed");
-      await expect(failed.root.getByRole("alert")).toContainText("We could not place your order.");
-      await expect(failed.root.getByRole("alert")).toContainText("You have not been charged.");
-      await expect(failed.place).toBeEnabled();
-      await expect(failed.back).toBeEnabled();
-      await expect(failed.lines).toHaveCount(3);
-
-      // Placing the order: the button is busy and every control is inert.
-      const placing = await read("placing");
-      await expect(placing.place).toHaveText("Placing order");
-      await expect(placing.place).toBeDisabled();
-      await expect(placing.place).toHaveAttribute("aria-busy", "true");
-      await expect(placing.back).toBeDisabled();
-      for (const button of await placing.change.all()) await expect(button).toBeDisabled();
-      for (const name of ["Stoneware mug", "Serving bowl", "Bud vase"]) {
-        await expect(placing.summary.getByText(name)).toHaveAttribute("aria-disabled", "true");
-      }
-
-      // Loading the order: placeholder lines in the details and the summary; nothing to place yet.
-      const loading = await read("loading");
-      await expect(loading.details.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
-      await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
-      await expect(loading.rows).toHaveCount(0);
-      await expect(loading.lines).toHaveCount(0);
-      await expect(loading.place).toBeDisabled();
-      await expect(loading.back).toBeEnabled();
-
-      // Order error: the message and a retry in place of the summary, which brings the order back.
-      const orderError = await read("order-error");
-      await expect(orderError.summary.getByRole("alert")).toContainText(
-        "We could not load your order.",
-      );
-      await expect(orderError.details.getByRole("alert")).toHaveCount(0);
-      await expect(orderError.place).toBeDisabled();
-      await orderError.root.getByRole("button", { name: "Try again" }).click();
-      await expect(orderError.summary.getByRole("alert")).toHaveCount(0);
-      await expect(orderError.lines).toHaveCount(3);
-      await expect(orderError.place).toBeEnabled();
-
-      // Empty: the message in place of the lines and the totals; nothing to place.
-      const empty = await read("empty");
-      await expect(empty.summary).toContainText("Your order is empty.");
-      await expect(empty.lines).toHaveCount(0);
-      await expect(empty.summary.locator('[data-scope="card"][data-part="root"]')).toHaveCount(0);
-      await expect(empty.place).toBeDisabled();
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

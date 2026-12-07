@@ -439,6 +439,73 @@ test.describe("newsletter — either scheme", () => {
       expect(Math.abs(gaps.before - gaps.after), `${state}: horizontal`).toBeLessThan(2);
     }
   });
+
+  test("keeps the disabled field and button out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+
+    for (const control of [
+      block.getByRole("textbox", { name: "Email address" }),
+      block.getByRole("button", { name: SUBSCRIBE }),
+    ]) {
+      await expect(control).toBeDisabled();
+      await control.evaluate((el) => (el as HTMLElement).focus());
+      await expect(control).not.toBeFocused();
+    }
+  });
+
+  test("puts its heading in the page outline as an h2", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+  });
+
+  test("announces the busy subscribe and ties the error to the field", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const busy = page.locator(`[data-demo-state="loading"] ${BLOCK} button[type="submit"]`);
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    await expect(busy).toHaveText(SUBSCRIBING);
+    const spinnerHidden = await busy.evaluate(
+      (el) => el.querySelector('[aria-hidden="true"]') !== null,
+    );
+    expect(spinnerHidden).toBe(true);
+
+    await showState(page, "error");
+    const field = page
+      .locator(`[data-demo-state="error"] ${BLOCK}`)
+      .getByRole("textbox", { name: "Email address" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(ERROR);
+  });
+
+  test("subscribes from the default copy and clears the error by subscribing again", async ({
+    page,
+  }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+
+    await showState(page, "error");
+    const failed = page.locator(`[data-demo-state="error"] ${BLOCK}`);
+    await failed.getByRole("textbox", { name: "Email address" }).fill("ada@example.com");
+    // The demo clears its message to "", the way a consumer holding the
+    // error as a string does once a subscribe succeeds.
+    await failed.getByRole("button", { name: SUBSCRIBE }).click();
+    await expect(failed.locator('[aria-invalid="true"]')).toHaveCount(0);
+    await expect(failed.locator('[data-part="error-text"]')).toHaveCount(0);
+    // What the reader typed is still there.
+    await expect(failed.getByRole("textbox", { name: "Email address" })).toHaveValue(
+      "ada@example.com",
+    );
+
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await block.getByRole("button", { name: SUBSCRIBE }).click();
+    await expect(block.getByRole("status")).toContainText(SUBSCRIBED);
+    await expect(block.locator("form")).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -509,73 +576,6 @@ for (const scheme of ["light", "dark"] as const) {
       const pressed = await ring(button);
       expect(pressed.focused, `${scheme}: button keyboard focus`).toBe(true);
       expect(pressed.style, `${scheme}: button ring`).not.toBe("none");
-    });
-
-    test("keeps the disabled field and button out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-
-      for (const control of [
-        block.getByRole("textbox", { name: "Email address" }),
-        block.getByRole("button", { name: SUBSCRIBE }),
-      ]) {
-        await expect(control).toBeDisabled();
-        await control.evaluate((el) => (el as HTMLElement).focus());
-        await expect(control).not.toBeFocused();
-      }
-    });
-
-    test("puts its heading in the page outline as an h2", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-    });
-
-    test("announces the busy subscribe and ties the error to the field", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const busy = page.locator(`[data-demo-state="loading"] ${BLOCK} button[type="submit"]`);
-      await expect(busy).toHaveAttribute("aria-busy", "true");
-      await expect(busy).toHaveText(SUBSCRIBING);
-      const spinnerHidden = await busy.evaluate(
-        (el) => el.querySelector('[aria-hidden="true"]') !== null,
-      );
-      expect(spinnerHidden).toBe(true);
-
-      await showState(page, "error");
-      const field = page
-        .locator(`[data-demo-state="error"] ${BLOCK}`)
-        .getByRole("textbox", { name: "Email address" });
-      await expect(field).toHaveAttribute("aria-invalid", "true");
-      await expect(field).toHaveAccessibleDescription(ERROR);
-    });
-
-    test("subscribes from the default copy and clears the error by subscribing again", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-
-      await showState(page, "error");
-      const failed = page.locator(`[data-demo-state="error"] ${BLOCK}`);
-      await failed.getByRole("textbox", { name: "Email address" }).fill("ada@example.com");
-      // The demo clears its message to "", the way a consumer holding the
-      // error as a string does once a subscribe succeeds.
-      await failed.getByRole("button", { name: SUBSCRIBE }).click();
-      await expect(failed.locator('[aria-invalid="true"]')).toHaveCount(0);
-      await expect(failed.locator('[data-part="error-text"]')).toHaveCount(0);
-      // What the reader typed is still there.
-      await expect(failed.getByRole("textbox", { name: "Email address" })).toHaveValue(
-        "ada@example.com",
-      );
-
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await block.getByRole("button", { name: SUBSCRIBE }).click();
-      await expect(block.getByRole("status")).toContainText(SUBSCRIBED);
-      await expect(block.locator("form")).toHaveCount(0);
-      await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
     });
   });
 }

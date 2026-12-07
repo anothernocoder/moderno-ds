@@ -339,6 +339,26 @@ test.describe("kpi-card — either scheme", () => {
       }
     });
   }
+
+  test("announces the loading number and the failed load, and retries", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading Revenue");
+
+    await showState(page, "error");
+    const block = page.locator(`[data-demo-state="error"] ${BLOCK}`);
+    const alert = block.locator('[role="alert"]');
+    await expect(alert).toContainText("We could not load this number.");
+    await expect(block.getByRole("button", { name: "View report" })).toBeDisabled();
+
+    // The demo's retry clears its message to "", which counts as no error.
+    await alert.getByRole("button", { name: "Try again" }).click();
+    await expect(alert).toHaveCount(0);
+    await expect(block.locator("p.font-serif")).toHaveText("$48,294");
+    await expect(block.getByRole("button", { name: "View report" })).toBeEnabled();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -379,26 +399,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(ring.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(ring.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("announces the loading number and the failed load, and retries", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading Revenue");
-
-      await showState(page, "error");
-      const block = page.locator(`[data-demo-state="error"] ${BLOCK}`);
-      const alert = block.locator('[role="alert"]');
-      await expect(alert).toContainText("We could not load this number.");
-      await expect(block.getByRole("button", { name: "View report" })).toBeDisabled();
-
-      // The demo's retry clears its message to "", which counts as no error.
-      await alert.getByRole("button", { name: "Try again" }).click();
-      await expect(alert).toHaveCount(0);
-      await expect(block.locator("p.font-serif")).toHaveText("$48,294");
-      await expect(block.getByRole("button", { name: "View report" })).toBeEnabled();
     });
 
     test("clears AA contrast on every text it paints", async ({ page }) => {

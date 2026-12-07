@@ -542,6 +542,44 @@ test.describe("story-card — either scheme", () => {
     await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLE);
     await expect(block.getByRole("button", { name: `${ACTION}: ${TITLE}` })).toBeEnabled();
   });
+
+  test("keeps the disabled action out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    const action = block.getByRole("button", { name: `${ACTION}: ${TITLE}` });
+    await expect(action).toBeDisabled();
+    await action.evaluate((el) => (el as HTMLElement).focus());
+    await expect(action).not.toBeFocused();
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLE);
+  });
+
+  test("announces the loading card once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the story");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the story's title in the page outline and its image in the tree", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLE);
+    await expect(block.getByRole("img", { name: ALT })).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -601,46 +639,6 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await filter(), `${scheme}: resting`).toBe("none");
       await action.hover();
       await expect.poll(filter, { message: `${scheme}: hover` }).not.toBe("none");
-    });
-
-    test("keeps the disabled action out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      const action = block.getByRole("button", { name: `${ACTION}: ${TITLE}` });
-      await expect(action).toBeDisabled();
-      await action.evaluate((el) => (el as HTMLElement).focus());
-      await expect(action).not.toBeFocused();
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLE);
-    });
-
-    test("announces the loading card once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the story");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the story's title in the page outline and its image in the tree", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLE);
-      await expect(block.getByRole("img", { name: ALT })).toBeVisible();
     });
   });
 }
