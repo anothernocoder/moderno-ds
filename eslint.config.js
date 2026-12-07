@@ -5,6 +5,7 @@ import globals from "globals";
 import vue from "eslint-plugin-vue";
 import svelte from "eslint-plugin-svelte";
 import astro from "eslint-plugin-astro";
+import { e2eSchemeLoopPlugin } from "./tooling/eslint/e2e-scheme-loop.js";
 
 export default tseslint.config(
   {
@@ -111,6 +112,15 @@ export default tseslint.config(
         workflow: "readonly",
         budget: "readonly",
       },
+    },
+  },
+  {
+    files: ["apps/docs/tests/e2e/**/*.spec.ts"],
+    plugins: {
+      "moderno-e2e": e2eSchemeLoopPlugin,
+    },
+    rules: {
+      "moderno-e2e/scheme-loop-color-only": "error",
     },
   },
   prettier,
