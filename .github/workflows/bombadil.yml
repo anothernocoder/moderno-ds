@@ -1,0 +1,49 @@
+name: Bombadil
+
+# Nightly property-based UI exploration against the built docs. Not a PR gate:
+# traces are uploaded as artifacts so any violation can be inspected and turned
+# into a deterministic unit test.
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      time_limit:
+        description: "Time limit per spec (e.g. 3m, 5m)"
+        required: false
+        default: "3m"
+        type: string
+
+concurrency:
+  group: bombadil
+  cancel-in-progress: false
+
+# OpenUI (@moderno-ui/genui) sends telemetry unless this is set (ADR-0011).
+env:
+  OPENUI_TELEMETRY_DISABLED: "1"
+
+jobs:
+  sortable-list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm theme:build
+      - run: pnpm --filter @moderno-ui/docs... build
+      # Runs the pinned @antithesishq/bombadil@0.8.1 CLI directly from
+      # devDependencies so --allow-url is supported and the version stays locked.
+      - run: pnpm bombadil:sortable-list
+        env:
+          BOMBADIL_TIME_LIMIT: ${{ inputs.time_limit || '3m' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bombadil-sortable-list-trace
+          path: test-results/bombadil/sortable-list.bin
+          if-no-files-found: ignore
+          retention-days: 14
