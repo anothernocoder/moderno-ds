@@ -14,3 +14,6 @@ blob-report/
 
 # Local env files (API keys for the genui demo and others).
 .env*.local
+
+# Verification evidence (.claude/skills/verify-docs).
+.verify/

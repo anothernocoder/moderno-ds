@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# docsctl — launch, check, drive and tear down a private copy of the built
+# Moderno docs site for verification. See ../SKILL.md.
+set -euo pipefail
+
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO="$(cd "$SKILL_DIR/../../.." && pwd)"
+DOCS="$REPO/apps/docs"
+PORT="${VERIFY_PORT:-4399}"
+STATE="${TMPDIR:-/tmp}/verify-docs/$PORT"
+ARTIFACTS_ROOT="$REPO/.verify/docs"
+
+die() { echo "docsctl: $*" >&2; exit 1; }
+port_pid() { lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1; }
+our_pid() { [[ -s "$STATE/listener" ]] && cat "$STATE/listener" || { [[ -f "$STATE/pid" ]] && cat "$STATE/pid"; }; }
+
+cmd_build() {
+  # Same as CI: the docs plus every workspace package it depends on.
+  (cd "$REPO" && pnpm --filter "@moderno-ui/docs..." build)
+  git -C "$REPO" rev-parse HEAD > "$DOCS/dist/.verify-rev"
+  echo "built dist/ at $(cat "$DOCS/dist/.verify-rev")"
+}
+
+cmd_start() {
+  [[ -d "$DOCS/dist/en/pagefind" ]] || die "no built site with a search index; run: docsctl build"
+  local holder; holder="$(port_pid || true)"
+  [[ -z "$holder" ]] || die "port $PORT is taken by pid $holder ($(ps -o comm= -p "$holder")). Pick another: VERIFY_PORT=44xx docsctl start"
+  mkdir -p "$STATE"
+  (cd "$DOCS" && PORT="$PORT" nohup node --experimental-strip-types ./scripts/serve-dist.ts > "$STATE/server.log" 2>&1 & echo $! > "$STATE/pid")
+  for _ in $(seq 1 50); do
+    if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/en/pagefind/pagefind.js"; then
+      # The launched pid can be a wrapper (mise/volta shims): record the listener itself.
+      port_pid > "$STATE/listener"
+      echo "ready: http://127.0.0.1:$PORT (pid $(our_pid), state $STATE)"; return 0
+    fi
+    sleep 0.2
+  done
+  cat "$STATE/server.log" >&2; cmd_stop; die "server did not become ready"
+}
+
+cmd_doctor() {
+  local ok=1 pid holder rev head
+  pid="$(our_pid || true)"; holder="$(port_pid || true)"
+  if [[ -z "$pid" ]]; then echo "FAIL no instance started by docsctl on port $PORT"; ok=0
+  elif ! kill -0 "$pid" 2>/dev/null; then echo "FAIL recorded pid $pid is dead"; ok=0
+  elif [[ "$holder" != "$pid" ]]; then echo "FAIL port $PORT is held by ${holder:-nobody}, not our pid $pid"; ok=0
+  else echo "ok   pid $pid owns port $PORT"; fi
+  for path in /en/button/ /es/button/ /en/pagefind/pagefind.js /en/theme-builder/; do
+    if curl -fsS -o /dev/null "http://127.0.0.1:$PORT$path"; then echo "ok   GET $path"; else echo "FAIL GET $path"; ok=0; fi
+  done
+  rev="$(cat "$DOCS/dist/.verify-rev" 2>/dev/null || echo unknown)"; head="$(git -C "$REPO" rev-parse HEAD)"
+  if [[ "$rev" == "$head" ]]; then echo "ok   dist/ built at HEAD $head"
+  else echo "WARN dist/ built at $rev, HEAD is $head"; fi
+  if [[ -n "$(git -C "$REPO" status --porcelain -- apps/docs/src packages registry)" ]]; then
+    echo "WARN uncommitted source changes: rebuild if they should be in the proof"
+  fi
+  [[ $ok == 1 ]]
+}
+
+cmd_drive() {
+  local journey="${1:-}"; [[ -n "$journey" ]] || die "usage: docsctl drive <journey.mjs> [run-id]"
+  [[ -f "$journey" ]] || journey="$SKILL_DIR/journeys/$journey"
+  [[ -f "$journey" ]] || die "journey not found: $1"
+  local run="${2:-$(basename "$journey" .mjs)-$(date +%Y%m%d-%H%M%S)}"
+  local out="$ARTIFACTS_ROOT/$run"; mkdir -p "$out"
+  BASE_URL="http://127.0.0.1:$PORT" ARTIFACTS="$out" DOCS_DIR="$DOCS" \
+    node "$SKILL_DIR/bin/drive.mjs" "$(cd "$(dirname "$journey")" && pwd)/$(basename "$journey")"
+}
+
+cmd_stop() {
+  local pid
+  for f in listener pid; do
+    pid="$(cat "$STATE/$f" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then kill "$pid"; echo "stopped pid $pid"; fi
+  done
+  rm -rf "$STATE"
+  echo "evidence kept in $ARTIFACTS_ROOT"
+}
+
+case "${1:-}" in
+  build) cmd_build ;;
+  start) cmd_start ;;
+  doctor) cmd_doctor ;;
+  drive) shift; cmd_drive "$@" ;;
+  stop) cmd_stop ;;
+  *) echo "usage: docsctl build|start|doctor|drive <journey> [run-id]|stop   (port: VERIFY_PORT, default 4399)"; exit 2 ;;
+esac
