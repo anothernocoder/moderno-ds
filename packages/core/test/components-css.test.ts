@@ -1,5 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import postcss, { type AtRule, type Declaration, type Rule } from "postcss";
+import componentsCssAggregator from "../../../tooling/gen/src/aggregators/components-css.ts";
+import { withGeneratedBanner } from "../../../tooling/gen/src/banner.ts";
 import {
   normalizeSelector,
   partialNames,
@@ -67,6 +70,20 @@ describe("@moderno-ui/core components.css — one partial per scope, assembled",
     const layer = root.last as AtRule;
     expect(`@${layer.name} ${layer.params}`).toBe("@layer moderno.components");
     expect((layer.last as Rule).selector).toBe("[data-scope][data-part][hidden]");
+  });
+
+  it("matches the output of pnpm gen (components-css) — never hand-edited or stale", () => {
+    const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
+    const expected = withGeneratedBanner(
+      "components-css",
+      componentsCssAggregator.source,
+      componentsCssAggregator.output,
+      componentsCssAggregator.generate({ root: repoRoot, outputs: [] }),
+    );
+    expect(
+      css,
+      "packages/core/src/styles/components.css drifted from packages/core/src/styles/components/*.css — edit the partial and run `pnpm gen`",
+    ).toBe(expected);
   });
 });
 
