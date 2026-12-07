@@ -46,25 +46,25 @@
 }
 /* Density driven by the recipe's data-size on the root part. `lg` exceeds the
    top spacing slot, so it sums two slots rather than inventing a token. */
-[data-scope="pin-input"][data-size="sm"] [data-part="input"] {
+[data-scope="pin-input"][data-size="sm"] [data-scope="pin-input"][data-part="input"] {
   width: var(--spacing-7);
   height: var(--spacing-7);
   font-size: var(--text-ui-sm);
 }
-[data-scope="pin-input"][data-size="lg"] [data-part="input"] {
+[data-scope="pin-input"][data-size="lg"] [data-scope="pin-input"][data-part="input"] {
   width: calc(var(--spacing-8) + var(--spacing-2));
   height: calc(var(--spacing-8) + var(--spacing-2));
   font-size: var(--text-ui-lg);
 }
 /* Ark flags each cell that holds a character, and the root once every cell
-   does. The three state rules below share one specificity (0,3,0), so their
+   does. The three state rules below share one specificity (0,4,0), so their
    source order is the precedence: filled < complete < invalid. */
-[data-scope="pin-input"] [data-part="input"][data-filled] {
+[data-scope="pin-input"] [data-scope="pin-input"][data-part="input"][data-filled] {
   border-color: color-mix(in oklab, var(--primary) 35%, var(--input));
 }
-[data-scope="pin-input"][data-complete] [data-part="input"] {
+[data-scope="pin-input"][data-complete] [data-scope="pin-input"][data-part="input"] {
   border-color: var(--primary);
 }
-[data-scope="pin-input"] [data-part="input"][data-invalid] {
+[data-scope="pin-input"] [data-scope="pin-input"][data-part="input"][data-invalid] {
   border-color: var(--destructive);
 }

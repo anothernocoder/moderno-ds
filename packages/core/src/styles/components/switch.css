@@ -68,33 +68,35 @@
   user-select: none;
 }
 /* Density driven by the recipe's data-size on the root part. */
-[data-scope="switch"][data-size="sm"] [data-part="control"] {
+[data-scope="switch"][data-size="sm"] [data-scope="switch"][data-part="control"] {
   width: var(--spacing-7);
   height: var(--spacing-4);
 }
-[data-scope="switch"][data-size="sm"] [data-part="thumb"] {
+[data-scope="switch"][data-size="sm"] [data-scope="switch"][data-part="thumb"] {
   width: var(--spacing-3);
   height: var(--spacing-3);
 }
-[data-scope="switch"][data-size="sm"] [data-part="thumb"][data-state="checked"] {
+[data-scope="switch"][data-size="sm"]
+  [data-scope="switch"][data-part="thumb"][data-state="checked"] {
   margin-inline-start: calc(var(--spacing-7) - var(--spacing-4));
 }
-[data-scope="switch"][data-size="sm"] [data-part="label"] {
+[data-scope="switch"][data-size="sm"] [data-scope="switch"][data-part="label"] {
   font-size: var(--text-ui-sm);
   line-height: var(--leading-ui-sm);
 }
-[data-scope="switch"][data-size="lg"] [data-part="control"] {
+[data-scope="switch"][data-size="lg"] [data-scope="switch"][data-part="control"] {
   width: calc(var(--spacing-8) + var(--spacing-3));
   height: var(--spacing-6);
 }
-[data-scope="switch"][data-size="lg"] [data-part="thumb"] {
+[data-scope="switch"][data-size="lg"] [data-scope="switch"][data-part="thumb"] {
   width: var(--spacing-5);
   height: var(--spacing-5);
 }
-[data-scope="switch"][data-size="lg"] [data-part="thumb"][data-state="checked"] {
+[data-scope="switch"][data-size="lg"]
+  [data-scope="switch"][data-part="thumb"][data-state="checked"] {
   margin-inline-start: calc(var(--spacing-8) + var(--spacing-3) - var(--spacing-6));
 }
-[data-scope="switch"][data-size="lg"] [data-part="label"] {
+[data-scope="switch"][data-size="lg"] [data-scope="switch"][data-part="label"] {
   font-size: var(--text-ui-lg);
   line-height: var(--leading-ui-lg);
 }

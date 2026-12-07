@@ -58,23 +58,23 @@
   user-select: none;
 }
 /* Density driven by the recipe's data-size on the root part. */
-[data-scope="checkbox"][data-size="sm"] [data-part="control"] {
+[data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="control"] {
   width: var(--spacing-3);
   height: var(--spacing-3);
 }
-[data-scope="checkbox"][data-size="sm"] [data-part="indicator"] {
+[data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="indicator"] {
   font-size: 0.5625rem;
 }
-[data-scope="checkbox"][data-size="sm"] [data-part="label"] {
+[data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="label"] {
   font-size: var(--text-ui-sm);
 }
-[data-scope="checkbox"][data-size="lg"] [data-part="control"] {
+[data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="control"] {
   width: var(--spacing-5);
   height: var(--spacing-5);
 }
-[data-scope="checkbox"][data-size="lg"] [data-part="indicator"] {
+[data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="indicator"] {
   font-size: 0.8125rem;
 }
-[data-scope="checkbox"][data-size="lg"] [data-part="label"] {
+[data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="label"] {
   font-size: var(--text-ui-lg);
 }

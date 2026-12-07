@@ -64,8 +64,8 @@
   gap: var(--spacing-2);
   margin-top: var(--spacing-2);
 }
-[data-scope="alert"][data-size="sm"] [data-part="title"],
-[data-scope="alert"][data-size="sm"] [data-part="description"] {
+[data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="title"],
+[data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="description"] {
   font-size: var(--text-ui-sm);
 }
 
@@ -75,27 +75,27 @@
   border-color: color-mix(in oklab, var(--info) 28%, var(--border));
   background-color: color-mix(in oklab, var(--info) 8%, var(--card));
 }
-[data-scope="alert"][data-variant="info"] [data-part="icon"] {
+[data-scope="alert"][data-variant="info"] [data-scope="alert"][data-part="icon"] {
   color: var(--info);
 }
 [data-scope="alert"][data-part="root"][data-variant="success"] {
   border-color: color-mix(in oklab, var(--success) 28%, var(--border));
   background-color: color-mix(in oklab, var(--success) 8%, var(--card));
 }
-[data-scope="alert"][data-variant="success"] [data-part="icon"] {
+[data-scope="alert"][data-variant="success"] [data-scope="alert"][data-part="icon"] {
   color: var(--success);
 }
 [data-scope="alert"][data-part="root"][data-variant="warning"] {
   border-color: color-mix(in oklab, var(--warning) 28%, var(--border));
   background-color: color-mix(in oklab, var(--warning) 8%, var(--card));
 }
-[data-scope="alert"][data-variant="warning"] [data-part="icon"] {
+[data-scope="alert"][data-variant="warning"] [data-scope="alert"][data-part="icon"] {
   color: var(--warning);
 }
 [data-scope="alert"][data-part="root"][data-variant="error"] {
   border-color: color-mix(in oklab, var(--destructive) 28%, var(--border));
   background-color: color-mix(in oklab, var(--destructive) 8%, var(--card));
 }
-[data-scope="alert"][data-variant="error"] [data-part="icon"] {
+[data-scope="alert"][data-variant="error"] [data-scope="alert"][data-part="icon"] {
   color: var(--destructive);
 }

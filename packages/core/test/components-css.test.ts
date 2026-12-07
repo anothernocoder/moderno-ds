@@ -217,3 +217,62 @@ describe("@moderno-ui/core components.css — _base.css owns disabled dimming", 
     ).toEqual([]);
   });
 });
+
+/*
+ * Every descendant selector targeting a named `[data-part="…"]` must also name
+ * its `[data-scope="…"]` on that compound (or use a child combinator `>`).
+ * Without `[data-scope]`, `[data-scope="field"][data-size="sm"] [data-part="input"]`
+ * leaks into any nested PinInput, Combobox, NumberInput, or Editable inside it.
+ */
+function splitTopLevelTokens(selector: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let inBracket = false;
+  let start = 0;
+  for (let i = 0; i < selector.length; i += 1) {
+    const c = selector[i]!;
+    if (c === "[") inBracket = true;
+    else if (c === "]") inBracket = false;
+    else if (!inBracket && c === "(") depth += 1;
+    else if (!inBracket && c === ")") depth -= 1;
+    else if (!inBracket && depth === 0 && /\s/.test(c)) {
+      const piece = selector.slice(start, i).trim();
+      if (piece) out.push(piece);
+      start = i + 1;
+    }
+  }
+  const tail = selector.slice(start).trim();
+  if (tail) out.push(tail);
+  return out;
+}
+
+describe("@moderno-ui/core components.css — descendant part selectors are scoped", () => {
+  const scopePartials = partialNames().filter((name) => name !== "_base" && name !== "_hidden");
+
+  it('never targets a named [data-part="…"] across a descendant combinator without [data-scope]', () => {
+    const offenders: string[] = [];
+    for (const name of scopePartials) {
+      const partialRoot = postcss.parse(readPartial(name));
+      partialRoot.walkRules((rule: Rule) => {
+        for (const sel of rule.selectors) {
+          const tokens = splitTopLevelTokens(normalizeSelector(sel));
+          for (let i = 1; i < tokens.length; i += 1) {
+            const token = tokens[i]!;
+            const prev = tokens[i - 1]!;
+            if (token === ">" || token === "+" || token === "~") continue;
+            if (prev === ">" || prev === "+" || prev === "~") continue;
+            // Descendant combinator: a compound targeting a named part must include [data-scope=…].
+            if (/\[data-part=/.test(token) && !/\[data-scope=/.test(token)) {
+              offenders.push(`${name}.css: ${normalizeSelector(sel)}`);
+              break;
+            }
+          }
+        }
+      });
+    }
+    expect(
+      offenders,
+      'Prefix descendant [data-part="…"] compounds with [data-scope="<scope>"] (or use >) so styles cannot leak into nested components',
+    ).toEqual([]);
+  });
+});

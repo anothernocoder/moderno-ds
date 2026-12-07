@@ -32,11 +32,11 @@
   outline-offset: -2px;
 }
 /* Density driven by the recipe's data-size on the root part. */
-[data-scope="select"][data-size="sm"] [data-part="trigger"] {
+[data-scope="select"][data-size="sm"] [data-scope="select"][data-part="trigger"] {
   height: var(--spacing-7);
   font-size: var(--text-ui-sm);
 }
-[data-scope="select"][data-size="lg"] [data-part="trigger"] {
+[data-scope="select"][data-size="lg"] [data-scope="select"][data-part="trigger"] {
   height: calc(var(--spacing-8) + var(--spacing-2));
   font-size: var(--text-ui-lg);
 }

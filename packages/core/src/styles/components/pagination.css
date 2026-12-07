@@ -102,7 +102,7 @@
    the top spacing slot, so it sums two slots rather than inventing a
    token. */
 [data-scope="pagination"][data-part="root"][data-size="sm"]
-  :is(
+  [data-scope="pagination"]:is(
     [data-part="item"],
     [data-part="first-trigger"],
     [data-part="prev-trigger"],
@@ -116,7 +116,7 @@
   font-size: var(--text-ui-sm);
 }
 [data-scope="pagination"][data-part="root"][data-size="lg"]
-  :is(
+  [data-scope="pagination"]:is(
     [data-part="item"],
     [data-part="first-trigger"],
     [data-part="prev-trigger"],
