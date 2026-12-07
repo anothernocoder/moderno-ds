@@ -26,28 +26,28 @@
   background-color: currentColor;
   color: var(--muted-foreground);
 }
-[data-scope="indicator"][data-size="sm"] [data-part="dot"] {
+[data-scope="indicator"][data-size="sm"] [data-scope="indicator"][data-part="dot"] {
   width: calc(var(--spacing-1) * 1.5);
   height: calc(var(--spacing-1) * 1.5);
 }
-[data-scope="indicator"][data-size="sm"] [data-part="label"] {
+[data-scope="indicator"][data-size="sm"] [data-scope="indicator"][data-part="label"] {
   font-size: var(--text-ui-xs);
 }
-[data-scope="indicator"][data-variant="info"] [data-part="dot"] {
+[data-scope="indicator"][data-variant="info"] [data-scope="indicator"][data-part="dot"] {
   color: var(--info);
 }
-[data-scope="indicator"][data-variant="success"] [data-part="dot"] {
+[data-scope="indicator"][data-variant="success"] [data-scope="indicator"][data-part="dot"] {
   color: var(--success);
 }
-[data-scope="indicator"][data-variant="warning"] [data-part="dot"] {
+[data-scope="indicator"][data-variant="warning"] [data-scope="indicator"][data-part="dot"] {
   color: var(--warning);
 }
-[data-scope="indicator"][data-variant="error"] [data-part="dot"] {
+[data-scope="indicator"][data-variant="error"] [data-scope="indicator"][data-part="dot"] {
   color: var(--destructive);
 }
 /* The pulse: a copy of the dot that grows and fades. Five --motion-normal
    steps make one slow, calm beat rather than a flicker. */
-[data-scope="indicator"][data-pulse] [data-part="dot"]::after {
+[data-scope="indicator"][data-pulse] [data-scope="indicator"][data-part="dot"]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -67,7 +67,7 @@
 }
 /* A user who asked for less motion keeps the status, loses the beat. */
 @media (prefers-reduced-motion: reduce) {
-  [data-scope="indicator"][data-pulse] [data-part="dot"]::after {
+  [data-scope="indicator"][data-pulse] [data-scope="indicator"][data-part="dot"]::after {
     display: none;
   }
 }

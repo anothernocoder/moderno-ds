@@ -108,17 +108,20 @@
   border-radius: var(--radius);
   background-color: var(--background);
 }
-[data-scope="toggle-group"][data-part="root"][data-variant="outline"] [data-part="item"] {
+[data-scope="toggle-group"][data-part="root"][data-variant="outline"]
+  [data-scope="toggle-group"][data-part="item"] {
   border-radius: calc(var(--radius) - var(--spacing-1) / 2);
 }
 /* Density driven by the recipe's data-size on the group's root. */
-[data-scope="toggle-group"][data-part="root"][data-size="sm"] [data-part="item"] {
+[data-scope="toggle-group"][data-part="root"][data-size="sm"]
+  [data-scope="toggle-group"][data-part="item"] {
   height: var(--spacing-7);
   min-width: var(--spacing-7);
   padding-inline: var(--spacing-2);
   font-size: var(--text-ui-sm);
 }
-[data-scope="toggle-group"][data-part="root"][data-size="lg"] [data-part="item"] {
+[data-scope="toggle-group"][data-part="root"][data-size="lg"]
+  [data-scope="toggle-group"][data-part="item"] {
   height: calc(var(--spacing-8) + var(--spacing-2));
   min-width: calc(var(--spacing-8) + var(--spacing-2));
   padding-inline: var(--spacing-4);

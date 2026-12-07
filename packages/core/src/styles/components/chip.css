@@ -48,7 +48,7 @@
   line-height: var(--leading-ui-sm);
   text-overflow: ellipsis;
 }
-[data-scope="chip"][data-part="root"][data-size="sm"] [data-part="label"] {
+[data-scope="chip"][data-part="root"][data-size="sm"] [data-scope="chip"][data-part="label"] {
   line-height: var(--leading-ui-xs);
 }
 /* The trigger pulls into the end padding so the × sits optically centred

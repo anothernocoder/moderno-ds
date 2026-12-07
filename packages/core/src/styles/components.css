@@ -286,8 +286,8 @@
     gap: var(--spacing-2);
     margin-top: var(--spacing-2);
   }
-  [data-scope="alert"][data-size="sm"] [data-part="title"],
-  [data-scope="alert"][data-size="sm"] [data-part="description"] {
+  [data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="title"],
+  [data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="description"] {
     font-size: var(--text-ui-sm);
   }
 
@@ -297,28 +297,28 @@
     border-color: color-mix(in oklab, var(--info) 28%, var(--border));
     background-color: color-mix(in oklab, var(--info) 8%, var(--card));
   }
-  [data-scope="alert"][data-variant="info"] [data-part="icon"] {
+  [data-scope="alert"][data-variant="info"] [data-scope="alert"][data-part="icon"] {
     color: var(--info);
   }
   [data-scope="alert"][data-part="root"][data-variant="success"] {
     border-color: color-mix(in oklab, var(--success) 28%, var(--border));
     background-color: color-mix(in oklab, var(--success) 8%, var(--card));
   }
-  [data-scope="alert"][data-variant="success"] [data-part="icon"] {
+  [data-scope="alert"][data-variant="success"] [data-scope="alert"][data-part="icon"] {
     color: var(--success);
   }
   [data-scope="alert"][data-part="root"][data-variant="warning"] {
     border-color: color-mix(in oklab, var(--warning) 28%, var(--border));
     background-color: color-mix(in oklab, var(--warning) 8%, var(--card));
   }
-  [data-scope="alert"][data-variant="warning"] [data-part="icon"] {
+  [data-scope="alert"][data-variant="warning"] [data-scope="alert"][data-part="icon"] {
     color: var(--warning);
   }
   [data-scope="alert"][data-part="root"][data-variant="error"] {
     border-color: color-mix(in oklab, var(--destructive) 28%, var(--border));
     background-color: color-mix(in oklab, var(--destructive) 8%, var(--card));
   }
-  [data-scope="alert"][data-variant="error"] [data-part="icon"] {
+  [data-scope="alert"][data-variant="error"] [data-scope="alert"][data-part="icon"] {
     color: var(--destructive);
   }
 
@@ -797,25 +797,25 @@
   [data-scope="callout"][data-part="root"][data-variant="info"] {
     border-inline-start-color: var(--info);
   }
-  [data-scope="callout"][data-variant="info"] [data-part="icon"] {
+  [data-scope="callout"][data-variant="info"] [data-scope="callout"][data-part="icon"] {
     color: var(--info);
   }
   [data-scope="callout"][data-part="root"][data-variant="success"] {
     border-inline-start-color: var(--success);
   }
-  [data-scope="callout"][data-variant="success"] [data-part="icon"] {
+  [data-scope="callout"][data-variant="success"] [data-scope="callout"][data-part="icon"] {
     color: var(--success);
   }
   [data-scope="callout"][data-part="root"][data-variant="warning"] {
     border-inline-start-color: var(--warning);
   }
-  [data-scope="callout"][data-variant="warning"] [data-part="icon"] {
+  [data-scope="callout"][data-variant="warning"] [data-scope="callout"][data-part="icon"] {
     color: var(--warning);
   }
   [data-scope="callout"][data-part="root"][data-variant="error"] {
     border-inline-start-color: var(--destructive);
   }
-  [data-scope="callout"][data-variant="error"] [data-part="icon"] {
+  [data-scope="callout"][data-variant="error"] [data-scope="callout"][data-part="icon"] {
     color: var(--destructive);
   }
 
@@ -1360,24 +1360,24 @@
     user-select: none;
   }
   /* Density driven by the recipe's data-size on the root part. */
-  [data-scope="checkbox"][data-size="sm"] [data-part="control"] {
+  [data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="control"] {
     width: var(--spacing-3);
     height: var(--spacing-3);
   }
-  [data-scope="checkbox"][data-size="sm"] [data-part="indicator"] {
+  [data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="indicator"] {
     font-size: 0.5625rem;
   }
-  [data-scope="checkbox"][data-size="sm"] [data-part="label"] {
+  [data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="label"] {
     font-size: var(--text-ui-sm);
   }
-  [data-scope="checkbox"][data-size="lg"] [data-part="control"] {
+  [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="control"] {
     width: var(--spacing-5);
     height: var(--spacing-5);
   }
-  [data-scope="checkbox"][data-size="lg"] [data-part="indicator"] {
+  [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="indicator"] {
     font-size: 0.8125rem;
   }
-  [data-scope="checkbox"][data-size="lg"] [data-part="label"] {
+  [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="label"] {
     font-size: var(--text-ui-lg);
   }
 
@@ -1431,7 +1431,7 @@
     line-height: var(--leading-ui-sm);
     text-overflow: ellipsis;
   }
-  [data-scope="chip"][data-part="root"][data-size="sm"] [data-part="label"] {
+  [data-scope="chip"][data-part="root"][data-size="sm"] [data-scope="chip"][data-part="label"] {
     line-height: var(--leading-ui-xs);
   }
   /* The trigger pulls into the end padding so the × sits optically centred
@@ -2402,7 +2402,7 @@
     line-height: var(--leading-ui-lg);
   }
   [data-scope="date-picker"][data-part="content"][data-size="sm"]
-    :is(
+    [data-scope="date-picker"]:is(
       [data-part="table-header"],
       [data-part="table-cell-trigger"],
       [data-part="prev-trigger"],
@@ -2411,11 +2411,12 @@
     width: var(--spacing-7);
     height: var(--spacing-7);
   }
-  [data-scope="date-picker"][data-part="content"][data-size="sm"] [data-part="view-trigger"] {
+  [data-scope="date-picker"][data-part="content"][data-size="sm"]
+    [data-scope="date-picker"][data-part="view-trigger"] {
     height: var(--spacing-7);
   }
   [data-scope="date-picker"][data-part="content"][data-size="lg"]
-    :is(
+    [data-scope="date-picker"]:is(
       [data-part="table-header"],
       [data-part="table-cell-trigger"],
       [data-part="prev-trigger"],
@@ -2424,20 +2425,28 @@
     width: calc(var(--spacing-8) + var(--spacing-2));
     height: calc(var(--spacing-8) + var(--spacing-2));
   }
-  [data-scope="date-picker"][data-part="content"][data-size="lg"] [data-part="view-trigger"] {
+  [data-scope="date-picker"][data-part="content"][data-size="lg"]
+    [data-scope="date-picker"][data-part="view-trigger"] {
     height: calc(var(--spacing-8) + var(--spacing-2));
   }
   [data-scope="date-picker"][data-part="content"][data-size="sm"]
-    [data-part="table-cell-trigger"]:is([data-view="month"], [data-view="year"]) {
+    [data-scope="date-picker"][data-part="table-cell-trigger"]:is(
+      [data-view="month"],
+      [data-view="year"]
+    ) {
     width: calc(var(--spacing-7) * 7 / 4);
     height: calc(var(--spacing-7) * 3 / 2);
   }
   [data-scope="date-picker"][data-part="content"][data-size="lg"]
-    [data-part="table-cell-trigger"]:is([data-view="month"], [data-view="year"]) {
+    [data-scope="date-picker"][data-part="table-cell-trigger"]:is(
+      [data-view="month"],
+      [data-view="year"]
+    ) {
     width: calc((var(--spacing-8) + var(--spacing-2)) * 7 / 4);
     height: calc((var(--spacing-8) + var(--spacing-2)) * 3 / 2);
   }
-  [data-scope="date-picker"][data-part="content"][data-size="lg"] [data-part="table-header"] {
+  [data-scope="date-picker"][data-part="content"][data-size="lg"]
+    [data-scope="date-picker"][data-part="table-header"] {
     font-size: var(--text-ui-sm);
     line-height: var(--leading-ui-sm);
   }
@@ -2608,10 +2617,10 @@
     line-height: 1;
     white-space: nowrap;
   }
-  [data-scope="divider"][data-orientation="horizontal"] [data-part="label"] {
+  [data-scope="divider"][data-orientation="horizontal"] [data-scope="divider"][data-part="label"] {
     margin-inline: var(--spacing-3);
   }
-  [data-scope="divider"][data-orientation="vertical"] [data-part="label"] {
+  [data-scope="divider"][data-orientation="vertical"] [data-scope="divider"][data-part="label"] {
     writing-mode: vertical-rl;
     margin-inline: var(--spacing-2);
   }
@@ -3217,43 +3226,43 @@
   [data-scope="field"][data-part="root"][data-size="sm"] {
     gap: var(--spacing-1);
   }
-  [data-scope="field"][data-size="sm"] [data-part="label"] {
+  [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="label"] {
     font-size: var(--text-ui-sm);
   }
-  [data-scope="field"][data-size="sm"] [data-part="input"],
-  [data-scope="field"][data-size="sm"] [data-part="textarea"] {
+  [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="input"],
+  [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="textarea"] {
     padding-inline: var(--spacing-2);
     font-size: var(--text-ui-sm);
   }
-  [data-scope="field"][data-size="sm"] [data-part="input"] {
+  [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="input"] {
     height: var(--spacing-7);
   }
-  [data-scope="field"][data-size="sm"] [data-part="textarea"] {
+  [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="textarea"] {
     min-height: calc(var(--spacing-8) * 2);
     padding-block: var(--spacing-1);
   }
-  [data-scope="field"][data-size="sm"] [data-part="helper-text"],
-  [data-scope="field"][data-size="sm"] [data-part="error-text"] {
+  [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="helper-text"],
+  [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="error-text"] {
     font-size: var(--text-ui-xs);
   }
 
-  [data-scope="field"][data-size="lg"] [data-part="label"] {
+  [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="label"] {
     font-size: var(--text-ui-lg);
   }
-  [data-scope="field"][data-size="lg"] [data-part="input"],
-  [data-scope="field"][data-size="lg"] [data-part="textarea"] {
+  [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="input"],
+  [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="textarea"] {
     padding-inline: var(--spacing-4);
     font-size: var(--text-ui-lg);
   }
-  [data-scope="field"][data-size="lg"] [data-part="input"] {
+  [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="input"] {
     height: calc(var(--spacing-8) + var(--spacing-2));
   }
-  [data-scope="field"][data-size="lg"] [data-part="textarea"] {
+  [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="textarea"] {
     min-height: calc(var(--spacing-8) * 3);
     padding-block: var(--spacing-3);
   }
-  [data-scope="field"][data-size="lg"] [data-part="helper-text"],
-  [data-scope="field"][data-size="lg"] [data-part="error-text"] {
+  [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="helper-text"],
+  [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="error-text"] {
     font-size: var(--text-ui-md);
   }
 
@@ -3547,28 +3556,28 @@
     background-color: currentColor;
     color: var(--muted-foreground);
   }
-  [data-scope="indicator"][data-size="sm"] [data-part="dot"] {
+  [data-scope="indicator"][data-size="sm"] [data-scope="indicator"][data-part="dot"] {
     width: calc(var(--spacing-1) * 1.5);
     height: calc(var(--spacing-1) * 1.5);
   }
-  [data-scope="indicator"][data-size="sm"] [data-part="label"] {
+  [data-scope="indicator"][data-size="sm"] [data-scope="indicator"][data-part="label"] {
     font-size: var(--text-ui-xs);
   }
-  [data-scope="indicator"][data-variant="info"] [data-part="dot"] {
+  [data-scope="indicator"][data-variant="info"] [data-scope="indicator"][data-part="dot"] {
     color: var(--info);
   }
-  [data-scope="indicator"][data-variant="success"] [data-part="dot"] {
+  [data-scope="indicator"][data-variant="success"] [data-scope="indicator"][data-part="dot"] {
     color: var(--success);
   }
-  [data-scope="indicator"][data-variant="warning"] [data-part="dot"] {
+  [data-scope="indicator"][data-variant="warning"] [data-scope="indicator"][data-part="dot"] {
     color: var(--warning);
   }
-  [data-scope="indicator"][data-variant="error"] [data-part="dot"] {
+  [data-scope="indicator"][data-variant="error"] [data-scope="indicator"][data-part="dot"] {
     color: var(--destructive);
   }
   /* The pulse: a copy of the dot that grows and fades. Five --motion-normal
      steps make one slow, calm beat rather than a flicker. */
-  [data-scope="indicator"][data-pulse] [data-part="dot"]::after {
+  [data-scope="indicator"][data-pulse] [data-scope="indicator"][data-part="dot"]::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -3588,7 +3597,7 @@
   }
   /* A user who asked for less motion keeps the status, loses the beat. */
   @media (prefers-reduced-motion: reduce) {
-    [data-scope="indicator"][data-pulse] [data-part="dot"]::after {
+    [data-scope="indicator"][data-pulse] [data-scope="indicator"][data-part="dot"]::after {
       display: none;
     }
   }
@@ -4105,7 +4114,7 @@
      the top spacing slot, so it sums two slots rather than inventing a
      token. */
   [data-scope="pagination"][data-part="root"][data-size="sm"]
-    :is(
+    [data-scope="pagination"]:is(
       [data-part="item"],
       [data-part="first-trigger"],
       [data-part="prev-trigger"],
@@ -4119,7 +4128,7 @@
     font-size: var(--text-ui-sm);
   }
   [data-scope="pagination"][data-part="root"][data-size="lg"]
-    :is(
+    [data-scope="pagination"]:is(
       [data-part="item"],
       [data-part="first-trigger"],
       [data-part="prev-trigger"],
@@ -4192,26 +4201,26 @@
   }
   /* Density driven by the recipe's data-size on the root part. `lg` exceeds the
      top spacing slot, so it sums two slots rather than inventing a token. */
-  [data-scope="pin-input"][data-size="sm"] [data-part="input"] {
+  [data-scope="pin-input"][data-size="sm"] [data-scope="pin-input"][data-part="input"] {
     width: var(--spacing-7);
     height: var(--spacing-7);
     font-size: var(--text-ui-sm);
   }
-  [data-scope="pin-input"][data-size="lg"] [data-part="input"] {
+  [data-scope="pin-input"][data-size="lg"] [data-scope="pin-input"][data-part="input"] {
     width: calc(var(--spacing-8) + var(--spacing-2));
     height: calc(var(--spacing-8) + var(--spacing-2));
     font-size: var(--text-ui-lg);
   }
   /* Ark flags each cell that holds a character, and the root once every cell
-     does. The three state rules below share one specificity (0,3,0), so their
+     does. The three state rules below share one specificity (0,4,0), so their
      source order is the precedence: filled < complete < invalid. */
-  [data-scope="pin-input"] [data-part="input"][data-filled] {
+  [data-scope="pin-input"] [data-scope="pin-input"][data-part="input"][data-filled] {
     border-color: color-mix(in oklab, var(--primary) 35%, var(--input));
   }
-  [data-scope="pin-input"][data-complete] [data-part="input"] {
+  [data-scope="pin-input"][data-complete] [data-scope="pin-input"][data-part="input"] {
     border-color: var(--primary);
   }
-  [data-scope="pin-input"] [data-part="input"][data-invalid] {
+  [data-scope="pin-input"] [data-scope="pin-input"][data-part="input"][data-invalid] {
     border-color: var(--destructive);
   }
 
@@ -4668,37 +4677,41 @@
     color: var(--muted-foreground);
   }
   /* Density driven by the recipe's data-size on the root part. */
-  [data-scope="radio-group"][data-size="sm"] [data-part="label"],
-  [data-scope="radio-group"][data-size="sm"] [data-part="item-text"] {
+  [data-scope="radio-group"][data-size="sm"] [data-scope="radio-group"][data-part="label"],
+  [data-scope="radio-group"][data-size="sm"] [data-scope="radio-group"][data-part="item-text"] {
     font-size: var(--text-ui-sm);
     line-height: var(--leading-ui-sm);
   }
-  [data-scope="radio-group"][data-size="sm"] [data-part="item-control"] {
+  [data-scope="radio-group"][data-size="sm"] [data-scope="radio-group"][data-part="item-control"] {
     width: var(--spacing-3);
     height: var(--spacing-3);
     margin-block-start: calc((var(--leading-ui-sm) - var(--spacing-3)) / 2);
   }
-  [data-scope="radio-group"][data-size="sm"] [data-part="item-control"][data-state="checked"] {
+  [data-scope="radio-group"][data-size="sm"]
+    [data-scope="radio-group"][data-part="item-control"][data-state="checked"] {
     border-width: calc(var(--spacing-3) / 4);
   }
-  [data-scope="radio-group"][data-size="sm"] [data-part="item-description"] {
+  [data-scope="radio-group"][data-size="sm"]
+    [data-scope="radio-group"][data-part="item-description"] {
     font-size: var(--text-ui-xs);
     line-height: var(--leading-ui-xs);
   }
-  [data-scope="radio-group"][data-size="lg"] [data-part="label"],
-  [data-scope="radio-group"][data-size="lg"] [data-part="item-text"] {
+  [data-scope="radio-group"][data-size="lg"] [data-scope="radio-group"][data-part="label"],
+  [data-scope="radio-group"][data-size="lg"] [data-scope="radio-group"][data-part="item-text"] {
     font-size: var(--text-ui-lg);
     line-height: var(--leading-ui-lg);
   }
-  [data-scope="radio-group"][data-size="lg"] [data-part="item-control"] {
+  [data-scope="radio-group"][data-size="lg"] [data-scope="radio-group"][data-part="item-control"] {
     width: var(--spacing-5);
     height: var(--spacing-5);
     margin-block-start: calc((var(--leading-ui-lg) - var(--spacing-5)) / 2);
   }
-  [data-scope="radio-group"][data-size="lg"] [data-part="item-control"][data-state="checked"] {
+  [data-scope="radio-group"][data-size="lg"]
+    [data-scope="radio-group"][data-part="item-control"][data-state="checked"] {
     border-width: calc(var(--spacing-5) / 4);
   }
-  [data-scope="radio-group"][data-size="lg"] [data-part="item-description"] {
+  [data-scope="radio-group"][data-size="lg"]
+    [data-scope="radio-group"][data-part="item-description"] {
     font-size: var(--text-ui-md);
     line-height: var(--leading-ui-md);
   }
@@ -5068,11 +5081,11 @@
     outline-offset: -2px;
   }
   /* Density driven by the recipe's data-size on the root part. */
-  [data-scope="select"][data-size="sm"] [data-part="trigger"] {
+  [data-scope="select"][data-size="sm"] [data-scope="select"][data-part="trigger"] {
     height: var(--spacing-7);
     font-size: var(--text-ui-sm);
   }
-  [data-scope="select"][data-size="lg"] [data-part="trigger"] {
+  [data-scope="select"][data-size="lg"] [data-scope="select"][data-part="trigger"] {
     height: calc(var(--spacing-8) + var(--spacing-2));
     font-size: var(--text-ui-lg);
   }
@@ -5535,14 +5548,16 @@
     min-height: var(--spacing-7);
     font-size: var(--text-ui-sm);
   }
-  [data-scope="sortable-list"][data-part="root"][data-size="sm"] [data-part="item-trigger"] {
+  [data-scope="sortable-list"][data-part="root"][data-size="sm"]
+    [data-scope="sortable-list"][data-part="item-trigger"] {
     min-height: var(--spacing-6);
   }
   [data-scope="sortable-list"][data-part="root"][data-size="lg"] > [data-part="item"] {
     min-height: calc(var(--spacing-8) + var(--spacing-2));
     font-size: var(--text-ui-lg);
   }
-  [data-scope="sortable-list"][data-part="root"][data-size="lg"] [data-part="item-trigger"] {
+  [data-scope="sortable-list"][data-part="root"][data-size="lg"]
+    [data-scope="sortable-list"][data-part="item-trigger"] {
     min-height: var(--spacing-8);
   }
 
@@ -5575,11 +5590,11 @@
     border-radius: var(--radius-full);
     animation: moderno-spinner-spin calc(var(--motion-normal) * 2.5) linear infinite;
   }
-  [data-scope="spinner"][data-size="sm"] [data-part="circle"] {
+  [data-scope="spinner"][data-size="sm"] [data-scope="spinner"][data-part="circle"] {
     width: var(--spacing-4);
     height: var(--spacing-4);
   }
-  [data-scope="spinner"][data-size="lg"] [data-part="circle"] {
+  [data-scope="spinner"][data-size="lg"] [data-scope="spinner"][data-part="circle"] {
     width: var(--spacing-8);
     height: var(--spacing-8);
     border-width: calc(var(--spacing-1) * 0.75);
@@ -5790,33 +5805,35 @@
     user-select: none;
   }
   /* Density driven by the recipe's data-size on the root part. */
-  [data-scope="switch"][data-size="sm"] [data-part="control"] {
+  [data-scope="switch"][data-size="sm"] [data-scope="switch"][data-part="control"] {
     width: var(--spacing-7);
     height: var(--spacing-4);
   }
-  [data-scope="switch"][data-size="sm"] [data-part="thumb"] {
+  [data-scope="switch"][data-size="sm"] [data-scope="switch"][data-part="thumb"] {
     width: var(--spacing-3);
     height: var(--spacing-3);
   }
-  [data-scope="switch"][data-size="sm"] [data-part="thumb"][data-state="checked"] {
+  [data-scope="switch"][data-size="sm"]
+    [data-scope="switch"][data-part="thumb"][data-state="checked"] {
     margin-inline-start: calc(var(--spacing-7) - var(--spacing-4));
   }
-  [data-scope="switch"][data-size="sm"] [data-part="label"] {
+  [data-scope="switch"][data-size="sm"] [data-scope="switch"][data-part="label"] {
     font-size: var(--text-ui-sm);
     line-height: var(--leading-ui-sm);
   }
-  [data-scope="switch"][data-size="lg"] [data-part="control"] {
+  [data-scope="switch"][data-size="lg"] [data-scope="switch"][data-part="control"] {
     width: calc(var(--spacing-8) + var(--spacing-3));
     height: var(--spacing-6);
   }
-  [data-scope="switch"][data-size="lg"] [data-part="thumb"] {
+  [data-scope="switch"][data-size="lg"] [data-scope="switch"][data-part="thumb"] {
     width: var(--spacing-5);
     height: var(--spacing-5);
   }
-  [data-scope="switch"][data-size="lg"] [data-part="thumb"][data-state="checked"] {
+  [data-scope="switch"][data-size="lg"]
+    [data-scope="switch"][data-part="thumb"][data-state="checked"] {
     margin-inline-start: calc(var(--spacing-8) + var(--spacing-3) - var(--spacing-6));
   }
-  [data-scope="switch"][data-size="lg"] [data-part="label"] {
+  [data-scope="switch"][data-size="lg"] [data-scope="switch"][data-part="label"] {
     font-size: var(--text-ui-lg);
     line-height: var(--leading-ui-lg);
   }
@@ -6560,17 +6577,20 @@
     border-radius: var(--radius);
     background-color: var(--background);
   }
-  [data-scope="toggle-group"][data-part="root"][data-variant="outline"] [data-part="item"] {
+  [data-scope="toggle-group"][data-part="root"][data-variant="outline"]
+    [data-scope="toggle-group"][data-part="item"] {
     border-radius: calc(var(--radius) - var(--spacing-1) / 2);
   }
   /* Density driven by the recipe's data-size on the group's root. */
-  [data-scope="toggle-group"][data-part="root"][data-size="sm"] [data-part="item"] {
+  [data-scope="toggle-group"][data-part="root"][data-size="sm"]
+    [data-scope="toggle-group"][data-part="item"] {
     height: var(--spacing-7);
     min-width: var(--spacing-7);
     padding-inline: var(--spacing-2);
     font-size: var(--text-ui-sm);
   }
-  [data-scope="toggle-group"][data-part="root"][data-size="lg"] [data-part="item"] {
+  [data-scope="toggle-group"][data-part="root"][data-size="lg"]
+    [data-scope="toggle-group"][data-part="item"] {
     height: calc(var(--spacing-8) + var(--spacing-2));
     min-width: calc(var(--spacing-8) + var(--spacing-2));
     padding-inline: var(--spacing-4);

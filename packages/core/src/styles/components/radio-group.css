@@ -86,37 +86,41 @@
   color: var(--muted-foreground);
 }
 /* Density driven by the recipe's data-size on the root part. */
-[data-scope="radio-group"][data-size="sm"] [data-part="label"],
-[data-scope="radio-group"][data-size="sm"] [data-part="item-text"] {
+[data-scope="radio-group"][data-size="sm"] [data-scope="radio-group"][data-part="label"],
+[data-scope="radio-group"][data-size="sm"] [data-scope="radio-group"][data-part="item-text"] {
   font-size: var(--text-ui-sm);
   line-height: var(--leading-ui-sm);
 }
-[data-scope="radio-group"][data-size="sm"] [data-part="item-control"] {
+[data-scope="radio-group"][data-size="sm"] [data-scope="radio-group"][data-part="item-control"] {
   width: var(--spacing-3);
   height: var(--spacing-3);
   margin-block-start: calc((var(--leading-ui-sm) - var(--spacing-3)) / 2);
 }
-[data-scope="radio-group"][data-size="sm"] [data-part="item-control"][data-state="checked"] {
+[data-scope="radio-group"][data-size="sm"]
+  [data-scope="radio-group"][data-part="item-control"][data-state="checked"] {
   border-width: calc(var(--spacing-3) / 4);
 }
-[data-scope="radio-group"][data-size="sm"] [data-part="item-description"] {
+[data-scope="radio-group"][data-size="sm"]
+  [data-scope="radio-group"][data-part="item-description"] {
   font-size: var(--text-ui-xs);
   line-height: var(--leading-ui-xs);
 }
-[data-scope="radio-group"][data-size="lg"] [data-part="label"],
-[data-scope="radio-group"][data-size="lg"] [data-part="item-text"] {
+[data-scope="radio-group"][data-size="lg"] [data-scope="radio-group"][data-part="label"],
+[data-scope="radio-group"][data-size="lg"] [data-scope="radio-group"][data-part="item-text"] {
   font-size: var(--text-ui-lg);
   line-height: var(--leading-ui-lg);
 }
-[data-scope="radio-group"][data-size="lg"] [data-part="item-control"] {
+[data-scope="radio-group"][data-size="lg"] [data-scope="radio-group"][data-part="item-control"] {
   width: var(--spacing-5);
   height: var(--spacing-5);
   margin-block-start: calc((var(--leading-ui-lg) - var(--spacing-5)) / 2);
 }
-[data-scope="radio-group"][data-size="lg"] [data-part="item-control"][data-state="checked"] {
+[data-scope="radio-group"][data-size="lg"]
+  [data-scope="radio-group"][data-part="item-control"][data-state="checked"] {
   border-width: calc(var(--spacing-5) / 4);
 }
-[data-scope="radio-group"][data-size="lg"] [data-part="item-description"] {
+[data-scope="radio-group"][data-size="lg"]
+  [data-scope="radio-group"][data-part="item-description"] {
   font-size: var(--text-ui-md);
   line-height: var(--leading-ui-md);
 }

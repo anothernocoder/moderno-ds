@@ -423,7 +423,7 @@
   line-height: var(--leading-ui-lg);
 }
 [data-scope="date-picker"][data-part="content"][data-size="sm"]
-  :is(
+  [data-scope="date-picker"]:is(
     [data-part="table-header"],
     [data-part="table-cell-trigger"],
     [data-part="prev-trigger"],
@@ -432,11 +432,12 @@
   width: var(--spacing-7);
   height: var(--spacing-7);
 }
-[data-scope="date-picker"][data-part="content"][data-size="sm"] [data-part="view-trigger"] {
+[data-scope="date-picker"][data-part="content"][data-size="sm"]
+  [data-scope="date-picker"][data-part="view-trigger"] {
   height: var(--spacing-7);
 }
 [data-scope="date-picker"][data-part="content"][data-size="lg"]
-  :is(
+  [data-scope="date-picker"]:is(
     [data-part="table-header"],
     [data-part="table-cell-trigger"],
     [data-part="prev-trigger"],
@@ -445,20 +446,28 @@
   width: calc(var(--spacing-8) + var(--spacing-2));
   height: calc(var(--spacing-8) + var(--spacing-2));
 }
-[data-scope="date-picker"][data-part="content"][data-size="lg"] [data-part="view-trigger"] {
+[data-scope="date-picker"][data-part="content"][data-size="lg"]
+  [data-scope="date-picker"][data-part="view-trigger"] {
   height: calc(var(--spacing-8) + var(--spacing-2));
 }
 [data-scope="date-picker"][data-part="content"][data-size="sm"]
-  [data-part="table-cell-trigger"]:is([data-view="month"], [data-view="year"]) {
+  [data-scope="date-picker"][data-part="table-cell-trigger"]:is(
+    [data-view="month"],
+    [data-view="year"]
+  ) {
   width: calc(var(--spacing-7) * 7 / 4);
   height: calc(var(--spacing-7) * 3 / 2);
 }
 [data-scope="date-picker"][data-part="content"][data-size="lg"]
-  [data-part="table-cell-trigger"]:is([data-view="month"], [data-view="year"]) {
+  [data-scope="date-picker"][data-part="table-cell-trigger"]:is(
+    [data-view="month"],
+    [data-view="year"]
+  ) {
   width: calc((var(--spacing-8) + var(--spacing-2)) * 7 / 4);
   height: calc((var(--spacing-8) + var(--spacing-2)) * 3 / 2);
 }
-[data-scope="date-picker"][data-part="content"][data-size="lg"] [data-part="table-header"] {
+[data-scope="date-picker"][data-part="content"][data-size="lg"]
+  [data-scope="date-picker"][data-part="table-header"] {
   font-size: var(--text-ui-sm);
   line-height: var(--leading-ui-sm);
 }

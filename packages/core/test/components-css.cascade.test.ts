@@ -677,3 +677,45 @@ describe("components.css cascade — disabled dims once across every scope", () 
     expect(resolve("pointer-events", [rootEl, itemEl, handleEl])?.value).toBe("none");
   });
 });
+
+describe("components.css cascade — sized/variant parents do not leak into nested scopes", () => {
+  const el = (attrs: Record<string, string>, tag = "div"): El => ({
+    tag,
+    attrs,
+    pseudos: new Set(),
+  });
+
+  it("a small Field does not resize a nested PinInput input or Checkbox label", () => {
+    const smallField = el({ "data-scope": "field", "data-part": "root", "data-size": "sm" });
+    const pinInputAlone = [
+      el({ "data-scope": "pin-input", "data-part": "root" }),
+      el({ "data-scope": "pin-input", "data-part": "input" }, "input"),
+    ];
+    const pinHeightAlone = resolve("height", pinInputAlone)?.value;
+    const pinHeightNested = resolve("height", [smallField, ...pinInputAlone]);
+    expect(pinHeightNested?.value, `won by \`${pinHeightNested?.selector}\``).toBe(pinHeightAlone);
+
+    const checkboxLabelAlone = [
+      el({ "data-scope": "checkbox", "data-part": "root" }),
+      el({ "data-scope": "checkbox", "data-part": "label" }, "span"),
+    ];
+    const checkboxFontAlone = resolve("font-size", checkboxLabelAlone)?.value;
+    const checkboxFontNested = resolve("font-size", [smallField, ...checkboxLabelAlone]);
+    expect(checkboxFontNested?.value, `won by \`${checkboxFontNested?.selector}\``).toBe(
+      checkboxFontAlone,
+    );
+  });
+
+  it("a small Alert does not shrink a nested Card title or description", () => {
+    const smallAlert = el({ "data-scope": "alert", "data-part": "root", "data-size": "sm" });
+    for (const part of ["title", "description"] as const) {
+      const cardPartAlone = [
+        el({ "data-scope": "card", "data-part": "root" }),
+        el({ "data-scope": "card", "data-part": part }),
+      ];
+      const alone = resolve("font-size", cardPartAlone)?.value;
+      const nested = resolve("font-size", [smallAlert, ...cardPartAlone]);
+      expect(nested?.value, `Card ${part} won by \`${nested?.selector}\``).toBe(alone);
+    }
+  });
+});

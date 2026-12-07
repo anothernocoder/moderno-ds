@@ -49,24 +49,24 @@
 [data-scope="callout"][data-part="root"][data-variant="info"] {
   border-inline-start-color: var(--info);
 }
-[data-scope="callout"][data-variant="info"] [data-part="icon"] {
+[data-scope="callout"][data-variant="info"] [data-scope="callout"][data-part="icon"] {
   color: var(--info);
 }
 [data-scope="callout"][data-part="root"][data-variant="success"] {
   border-inline-start-color: var(--success);
 }
-[data-scope="callout"][data-variant="success"] [data-part="icon"] {
+[data-scope="callout"][data-variant="success"] [data-scope="callout"][data-part="icon"] {
   color: var(--success);
 }
 [data-scope="callout"][data-part="root"][data-variant="warning"] {
   border-inline-start-color: var(--warning);
 }
-[data-scope="callout"][data-variant="warning"] [data-part="icon"] {
+[data-scope="callout"][data-variant="warning"] [data-scope="callout"][data-part="icon"] {
   color: var(--warning);
 }
 [data-scope="callout"][data-part="root"][data-variant="error"] {
   border-inline-start-color: var(--destructive);
 }
-[data-scope="callout"][data-variant="error"] [data-part="icon"] {
+[data-scope="callout"][data-variant="error"] [data-scope="callout"][data-part="icon"] {
   color: var(--destructive);
 }

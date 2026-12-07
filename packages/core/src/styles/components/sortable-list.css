@@ -154,14 +154,16 @@
   min-height: var(--spacing-7);
   font-size: var(--text-ui-sm);
 }
-[data-scope="sortable-list"][data-part="root"][data-size="sm"] [data-part="item-trigger"] {
+[data-scope="sortable-list"][data-part="root"][data-size="sm"]
+  [data-scope="sortable-list"][data-part="item-trigger"] {
   min-height: var(--spacing-6);
 }
 [data-scope="sortable-list"][data-part="root"][data-size="lg"] > [data-part="item"] {
   min-height: calc(var(--spacing-8) + var(--spacing-2));
   font-size: var(--text-ui-lg);
 }
-[data-scope="sortable-list"][data-part="root"][data-size="lg"] [data-part="item-trigger"] {
+[data-scope="sortable-list"][data-part="root"][data-size="lg"]
+  [data-scope="sortable-list"][data-part="item-trigger"] {
   min-height: var(--spacing-8);
 }
 

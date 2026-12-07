@@ -60,10 +60,10 @@
   line-height: 1;
   white-space: nowrap;
 }
-[data-scope="divider"][data-orientation="horizontal"] [data-part="label"] {
+[data-scope="divider"][data-orientation="horizontal"] [data-scope="divider"][data-part="label"] {
   margin-inline: var(--spacing-3);
 }
-[data-scope="divider"][data-orientation="vertical"] [data-part="label"] {
+[data-scope="divider"][data-orientation="vertical"] [data-scope="divider"][data-part="label"] {
   writing-mode: vertical-rl;
   margin-inline: var(--spacing-2);
 }
