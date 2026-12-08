@@ -16,7 +16,8 @@
     "preview": "astro preview",
     "typecheck": "astro check",
     "test:e2e": "playwright test",
-    "check:parity": "node --experimental-strip-types ./scripts/check-parity.ts"
+    "check:parity": "node --experimental-strip-types ./scripts/check-parity.ts",
+    "check:simplicity": "node --experimental-strip-types ./scripts/check-simplicity.ts"
   },
   "dependencies": {
     "@fontsource/hedvig-letters-sans": "^5.3.0",

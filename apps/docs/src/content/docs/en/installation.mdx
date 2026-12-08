@@ -141,7 +141,7 @@ See [Token contract](/en/token-contract#tailwind-v4) for every mapped slot.
 - Every command takes `--registry <url|path>`.
 - Registry lookup order: `--registry`, then `components.json`, then `MODERNO_REGISTRY_URL`, then `https://moderno.style/r/registry.json`.
 - Re-running `init` updates the `AGENTS.md` stanza in place and keeps the rest of the file.
-- A theme also installs its `DESIGN.md`, the brand's rules for people and agents: at your project root for a theme that replaces the default, such as `theme-moderno`, or at `design/<theme>/DESIGN.md` for a brand theme, such as `theme-contrast`.
+- A theme also installs its `DESIGN.md`, the brand's rules for people and agents. It lands at the project root for a default theme (`theme-moderno`), or at `design/<theme>/DESIGN.md` for a brand theme (`theme-contrast`).
 - `add` never overwrites a file it did not write. If you already have your own `DESIGN.md`, it is kept and reported, and `update` keeps it too; `moderno diff <theme>` shows the theme's version.
 - The CLI and the MCP server need Node 22 or later.
 
