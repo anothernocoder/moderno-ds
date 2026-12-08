@@ -23,6 +23,7 @@ import {
 import { checkAgentDrift, type AgentDriftCheckInput } from "./agent-drift.ts";
 import { checkBlockDrift, currentBlockHashes } from "./agent-blocks.ts";
 import { BLOCK_PROPS_HASHES } from "./blocks.generated.ts";
+import { checkClaudeRulesTable, type RuleTableDriftReason } from "./claude-rules-drift.ts";
 import { readFrontmatter } from "./mdx-frontmatter.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ const repoRoot = resolve(here, "../../..");
 const REACT_TSCONFIG = join(repoRoot, "packages/react/tsconfig.json");
 const DOCS_EN_DIR = join(repoRoot, "apps/docs/src/content/docs/en");
 
-function main(): number {
+async function main(): Promise<number> {
   const docsByName = resolveComponentProps(AGENT_COMPONENTS, REACT_TSCONFIG);
 
   const inputs: AgentDriftCheckInput[] = AGENT_COMPONENTS.map((c) => {
@@ -67,7 +68,8 @@ function main(): number {
   }
 
   console.log(`✓ agent: blocks current for all ${AGENT_COMPONENTS.length} components`);
-  return checkBlocks();
+  if (checkBlocks() !== 0) return 1;
+  return checkClaudeRules();
 }
 
 const BLOCK_DRIFT_MESSAGES = {
@@ -89,4 +91,29 @@ function checkBlocks(): number {
   return 0;
 }
 
-process.exit(main());
+const RULE_TABLE_MESSAGES: Record<RuleTableDriftReason, string> = {
+  "missing-table": "CLAUDE.md is missing a `## Rule → check` table",
+  "missing-source-file": "source document does not exist",
+  "missing-script": "pnpm script not found in root package.json",
+  "missing-file": "referenced check file does not exist",
+  "missing-eslint-rule": "ESLint rule is not enabled in eslint.config.js",
+  "unrecognized-check": "check reference must be `pnpm <script>`, `eslint:<rule>`, or a file path",
+  "missing-check": "row has no mechanical check and is not marked as a judgment call",
+};
+
+async function checkClaudeRules(): Promise<number> {
+  const { rowCount, issues } = await checkClaudeRulesTable(repoRoot);
+  if (issues.length > 0) {
+    console.error("✗ CLAUDE.md Rule → check table drift detected:");
+    for (const issue of issues) {
+      console.error(
+        `  CLAUDE.md:${issue.line} (${issue.reference}) — ${RULE_TABLE_MESSAGES[issue.reason]}`,
+      );
+    }
+    return 1;
+  }
+  console.log(`✓ CLAUDE.md Rule → check table verified (${rowCount} rules)`);
+  return 0;
+}
+
+process.exit(await main());
