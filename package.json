@@ -22,6 +22,7 @@
     "docs:e2e": "pnpm --filter @moderno-ui/docs test:e2e",
     "bombadil:sortable-list": "node --experimental-strip-types tooling/bombadil/run.ts sortable-list",
     "agent:check-drift": "node --experimental-strip-types tooling/props-doc/src/bin-check-agent-drift.ts",
+    "agent:verify": "node --experimental-strip-types tooling/agent-verify/src/bin.ts",
     "check:tests-changed": "node --experimental-strip-types tooling/ci-guards/src/bin-tests-changed.ts",
     "test": "vitest run",
     "theme:build": "node --experimental-strip-types tooling/theme-compile/src/bin.ts",
