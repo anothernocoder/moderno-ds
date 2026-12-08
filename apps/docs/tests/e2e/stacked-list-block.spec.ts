@@ -340,6 +340,36 @@ test.describe("stacked-list — either scheme", () => {
       }
     });
   }
+
+  test("names the row in every View button's accessible name", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const names = await page.evaluate((selector) => {
+      const section = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
+      return [...section.querySelectorAll("ul > li")].map((row) => ({
+        name: row.querySelector('[data-scope="button"]')?.getAttribute("aria-label") ?? "",
+        title: row.querySelector("p")?.textContent?.trim() ?? "",
+      }));
+    }, BLOCK);
+    expect(names).toHaveLength(5);
+    for (const { name, title } of names) {
+      expect(name).toBe(`View ${title}`);
+    }
+  });
+
+  test("announces the loading list once, not each skeleton row", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading team members");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(":scope > div")].every(
+        (row) => row.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -383,36 +413,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("names the row in every View button's accessible name", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const names = await page.evaluate((selector) => {
-        const section = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
-        return [...section.querySelectorAll("ul > li")].map((row) => ({
-          name: row.querySelector('[data-scope="button"]')?.getAttribute("aria-label") ?? "",
-          title: row.querySelector("p")?.textContent?.trim() ?? "",
-        }));
-      }, BLOCK);
-      expect(names).toHaveLength(5);
-      for (const { name, title } of names) {
-        expect(name).toBe(`View ${title}`);
-      }
-    });
-
-    test("announces the loading list once, not each skeleton row", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading team members");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(":scope > div")].every(
-          (row) => row.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

@@ -407,60 +407,136 @@ test.describe("contact-modal — either scheme", () => {
       expect(Math.abs(gaps.before - gaps.after), `${state}: horizontal`).toBeLessThan(2);
     }
   });
+
+  test("renders each state inside its dialog", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const expected: Record<"default" | "loading" | "error" | "sent", Partial<DialogMetrics>> = {
+      default: {
+        fields: FIELDS,
+        labels: FIELD_LABELS,
+        disabledFields: [],
+        invalidFields: [],
+        fieldErrors: [],
+        alerts: [],
+        buttons: ["Cancel", SEND],
+        submitBusy: false,
+        submitDisabled: false,
+      },
+      loading: {
+        fields: FIELDS,
+        disabledFields: FIELDS,
+        alerts: [],
+        buttons: ["Cancel", SENDING],
+        submitBusy: true,
+        submitDisabled: true,
+      },
+      error: {
+        fields: FIELDS,
+        disabledFields: [],
+        alerts: [{ role: "alert", title: ERROR }],
+        buttons: ["Cancel", SEND],
+        submitBusy: false,
+      },
+      sent: { fields: [], alerts: [{ role: "status", title: SENT }], buttons: ["Close"] },
+    };
+    for (const [state, want] of Object.entries(expected) as Array<
+      [keyof typeof expected, Partial<DialogMetrics>]
+    >) {
+      const dialog = await openDialog(page, state);
+      const got = await dialogMetrics(dialog);
+      for (const [key, value] of Object.entries(want)) {
+        expect(got[key as keyof DialogMetrics], `${state}: ${key}`).toEqual(value);
+      }
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+
+    await showState(page, "disabled");
+    await expect(trigger(page, "disabled")).toBeDisabled();
+    await trigger(page, "disabled").click({ force: true });
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("names the dialog and hands focus back on cancel and Escape", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const dialog = await openDialog(page, "default");
+    await expect(dialog).toHaveAccessibleDescription(DIALOG_DESCRIPTION);
+    expect(
+      await dialog.evaluate((el) => el.contains(document.activeElement)),
+      `focus moves into the dialog`,
+    ).toBe(true);
+
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger(page, "default")).toBeFocused();
+
+    await trigger(page, "default").click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger(page, "default")).toBeFocused();
+  });
+
+  test("refuses an empty form, then sends a filled one", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const dialog = await openDialog(page, "default");
+    const name = dialog.getByRole("textbox", { name: "Name" });
+    const email = dialog.getByRole("textbox", { name: "Work email" });
+
+    await name.fill("   ");
+    await dialog.getByRole("button", { name: SEND }).click();
+    await expect(dialog).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAccessibleDescription(/Enter your name\./);
+    await expect(email).toHaveAccessibleDescription(/Enter your work email\./);
+    await expect(dialog.getByRole("textbox", { name: "Company" })).not.toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+
+    await name.fill("Ada Lovelace");
+    await email.fill("ada@example.com");
+    await email.press("Enter");
+    await expect(dialog.getByRole("status")).toContainText(SENT);
+    await expect(dialog.getByRole("textbox")).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger(page, "default")).toBeFocused();
+  });
+
+  test("keeps what was typed after a failed send and clears the error", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const dialog = await openDialog(page, "error");
+    await expect(dialog.getByRole("alert")).toContainText(ERROR);
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace");
+    await dialog.getByRole("textbox", { name: "Work email" }).fill("ada@example.com");
+    await dialog.getByRole("button", { name: SEND }).click();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Ada Lovelace");
+    await expect(dialog.getByRole("textbox", { name: "Work email" })).toHaveValue(
+      "ada@example.com",
+    );
+  });
+
+  test("announces the busy send", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    const dialog = await openDialog(page, "loading");
+    const send = dialog.locator('button[type="submit"]');
+    await expect(send).toHaveAttribute("aria-busy", "true");
+    await expect(send).toBeDisabled();
+    await expect(send).toHaveText(SENDING);
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeEnabled();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`contact-modal — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state inside its dialog", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const expected: Record<"default" | "loading" | "error" | "sent", Partial<DialogMetrics>> = {
-        default: {
-          fields: FIELDS,
-          labels: FIELD_LABELS,
-          disabledFields: [],
-          invalidFields: [],
-          fieldErrors: [],
-          alerts: [],
-          buttons: ["Cancel", SEND],
-          submitBusy: false,
-          submitDisabled: false,
-        },
-        loading: {
-          fields: FIELDS,
-          disabledFields: FIELDS,
-          alerts: [],
-          buttons: ["Cancel", SENDING],
-          submitBusy: true,
-          submitDisabled: true,
-        },
-        error: {
-          fields: FIELDS,
-          disabledFields: [],
-          alerts: [{ role: "alert", title: ERROR }],
-          buttons: ["Cancel", SEND],
-          submitBusy: false,
-        },
-        sent: { fields: [], alerts: [{ role: "status", title: SENT }], buttons: ["Close"] },
-      };
-      for (const [state, want] of Object.entries(expected) as Array<
-        [keyof typeof expected, Partial<DialogMetrics>]
-      >) {
-        const dialog = await openDialog(page, state);
-        const got = await dialogMetrics(dialog);
-        for (const [key, value] of Object.entries(want)) {
-          expect(got[key as keyof DialogMetrics], `${scheme} ${state}: ${key}`).toEqual(value);
-        }
-        await page.keyboard.press("Escape");
-        await expect(dialog).toBeHidden();
-      }
-
-      await showState(page, "disabled");
-      await expect(trigger(page, "disabled")).toBeDisabled();
-      await trigger(page, "disabled").click({ force: true });
-      await expect(page.getByRole("dialog")).toHaveCount(0);
-    });
 
     test("clears AA contrast on every text it paints", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
@@ -562,82 +638,6 @@ for (const scheme of ["light", "dark"] as const) {
         field.outline !== "none" || field.shadow !== "none",
         `${scheme}: field focus ring`,
       ).toBe(true);
-    });
-
-    test("names the dialog and hands focus back on cancel and Escape", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const dialog = await openDialog(page, "default");
-      await expect(dialog).toHaveAccessibleDescription(DIALOG_DESCRIPTION);
-      expect(
-        await dialog.evaluate((el) => el.contains(document.activeElement)),
-        `${scheme}: focus moves into the dialog`,
-      ).toBe(true);
-
-      await dialog.getByRole("button", { name: "Cancel" }).click();
-      await expect(dialog).toBeHidden();
-      await expect(trigger(page, "default")).toBeFocused();
-
-      await trigger(page, "default").click();
-      await expect(dialog).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(dialog).toBeHidden();
-      await expect(trigger(page, "default")).toBeFocused();
-    });
-
-    test("refuses an empty form, then sends a filled one", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const dialog = await openDialog(page, "default");
-      const name = dialog.getByRole("textbox", { name: "Name" });
-      const email = dialog.getByRole("textbox", { name: "Work email" });
-
-      await name.fill("   ");
-      await dialog.getByRole("button", { name: SEND }).click();
-      await expect(dialog).toBeVisible();
-      await expect(name).toHaveAttribute("aria-invalid", "true");
-      await expect(email).toHaveAttribute("aria-invalid", "true");
-      await expect(name).toBeFocused();
-      await expect(name).toHaveAccessibleDescription(/Enter your name\./);
-      await expect(email).toHaveAccessibleDescription(/Enter your work email\./);
-      await expect(dialog.getByRole("textbox", { name: "Company" })).not.toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-
-      await name.fill("Ada Lovelace");
-      await email.fill("ada@example.com");
-      await email.press("Enter");
-      await expect(dialog.getByRole("status")).toContainText(SENT);
-      await expect(dialog.getByRole("textbox")).toHaveCount(0);
-      await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
-
-      await dialog.getByRole("button", { name: "Close" }).click();
-      await expect(dialog).toBeHidden();
-      await expect(trigger(page, "default")).toBeFocused();
-    });
-
-    test("keeps what was typed after a failed send and clears the error", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const dialog = await openDialog(page, "error");
-      await expect(dialog.getByRole("alert")).toContainText(ERROR);
-
-      await dialog.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace");
-      await dialog.getByRole("textbox", { name: "Work email" }).fill("ada@example.com");
-      await dialog.getByRole("button", { name: SEND }).click();
-      await expect(dialog.getByRole("alert")).toHaveCount(0);
-      await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Ada Lovelace");
-      await expect(dialog.getByRole("textbox", { name: "Work email" })).toHaveValue(
-        "ada@example.com",
-      );
-    });
-
-    test("announces the busy send", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      const dialog = await openDialog(page, "loading");
-      const send = dialog.locator('button[type="submit"]');
-      await expect(send).toHaveAttribute("aria-busy", "true");
-      await expect(send).toBeDisabled();
-      await expect(send).toHaveText(SENDING);
-      await expect(dialog.getByRole("button", { name: "Cancel" })).toBeEnabled();
     });
   });
 }

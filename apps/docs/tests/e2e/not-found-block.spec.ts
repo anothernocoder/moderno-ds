@@ -441,6 +441,35 @@ test.describe("not-found — either scheme", () => {
     await expect(block.locator("nav a")).toHaveCount(LINKS.length);
     await expect(block.locator('[data-scope="button"]')).toHaveText(ACTIONS);
   });
+
+  test("heads the page with an h1 and names the popular pages", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 1 })).toHaveText(TITLE);
+    const nav = block.getByRole("navigation", { name: LINKS_TITLE });
+    await expect(nav.getByRole("heading", { level: 2 })).toHaveText(LINKS_TITLE);
+    await expect(nav.getByRole("link")).toHaveCount(LINKS.length);
+  });
+
+  test("announces the loading pages once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -511,35 +540,6 @@ for (const scheme of ["light", "dark"] as const) {
         expect(outline.focused, `${scheme}: ${name} keyboard focus`).toBe(true);
         expect(outline.style, `${scheme}: ${name} focus ring`).not.toBe("none");
       }
-    });
-
-    test("heads the page with an h1 and names the popular pages", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 1 })).toHaveText(TITLE);
-      const nav = block.getByRole("navigation", { name: LINKS_TITLE });
-      await expect(nav.getByRole("heading", { level: 2 })).toHaveText(LINKS_TITLE);
-      await expect(nav.getByRole("link")).toHaveCount(LINKS.length);
-    });
-
-    test("announces the loading pages once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
     });
   });
 }

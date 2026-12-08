@@ -660,6 +660,56 @@ test.describe("order-history — either scheme", () => {
     await expect(block.getByRole("heading", { level: 3 })).toHaveCount(ORDERS.length);
     await expect(block.getByRole("button", { name: /^View order / })).toHaveCount(ORDERS.length);
   });
+
+  test("keeps the disabled buttons out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    for (const order of ORDERS) {
+      const button = block.getByRole("button", { name: `View order ${order.number}` });
+      await expect(button).toBeDisabled();
+      await button.evaluate((el) => (el as HTMLElement).focus());
+      await expect(button).not.toBeFocused();
+    }
+  });
+
+  test("announces the loading orders once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading your orders");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the orders in the page outline and their images in the tree", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(
+      ORDERS.map((order) => `Order ${order.number}`),
+    );
+    for (const alt of [MUG, BOWL, VASE]) {
+      await expect(block.getByRole("img", { name: alt }).first()).toBeVisible();
+    }
+    // The badge's dot is decoration: the status is read from its text.
+    const dots = block.locator('[data-scope="badge"] [data-part="dot"]');
+    await expect(dots).toHaveCount(ORDERS.length);
+    for (const dot of await dots.all()) {
+      await expect(dot).toHaveAttribute("aria-hidden", "true");
+    }
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -743,56 +793,6 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(
         block.getByRole("button", { name: `View order ${ORDERS[1]!.number}` }),
       ).toBeFocused();
-    });
-
-    test("keeps the disabled buttons out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      for (const order of ORDERS) {
-        const button = block.getByRole("button", { name: `View order ${order.number}` });
-        await expect(button).toBeDisabled();
-        await button.evaluate((el) => (el as HTMLElement).focus());
-        await expect(button).not.toBeFocused();
-      }
-    });
-
-    test("announces the loading orders once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading your orders");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the orders in the page outline and their images in the tree", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(
-        ORDERS.map((order) => `Order ${order.number}`),
-      );
-      for (const alt of [MUG, BOWL, VASE]) {
-        await expect(block.getByRole("img", { name: alt }).first()).toBeVisible();
-      }
-      // The badge's dot is decoration: the status is read from its text.
-      const dots = block.locator('[data-scope="badge"] [data-part="dot"]');
-      await expect(dots).toHaveCount(ORDERS.length);
-      for (const dot of await dots.all()) {
-        await expect(dot).toHaveAttribute("aria-hidden", "true");
-      }
     });
   });
 }

@@ -579,6 +579,62 @@ test.describe("order-summary — either scheme", () => {
     await expect(block.locator("ul > li")).toHaveCount(3);
     await expect(block.locator('[data-scope="card"] dd').last()).toHaveText(TOTAL);
   });
+
+  test("keeps the disabled links out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    for (const name of NAMES) {
+      const link = block.getByRole("link", { name });
+      await expect(link).toHaveAttribute("aria-disabled", "true");
+      await expect(link).not.toHaveAttribute("href");
+
+      // A link with no href takes no focus, so the keyboard skips it.
+      await link.evaluate((el) => (el as HTMLElement).focus());
+      await expect(link).not.toBeFocused();
+    }
+
+    // No underline on hover, and the not-allowed cursor of an inert control.
+    const link = block.getByRole("link", { name: NAMES[0] });
+    await link.hover();
+    const style = await link.evaluate((el) => ({
+      decoration: getComputedStyle(el).textDecorationLine,
+      cursor: getComputedStyle(el).cursor,
+    }));
+    expect(style.decoration, `no hover underline`).toBe("none");
+    expect(style.cursor, `not-allowed cursor`).toBe("not-allowed");
+  });
+
+  test("announces the loading lines once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading your order");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the order in the page outline and its images in the tree", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(NAMES);
+    for (const alt of ALTS) {
+      await expect(block.getByRole("img", { name: alt })).toBeVisible();
+    }
+    await expect(block.getByRole("separator")).toHaveCount(1);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -669,62 +725,6 @@ for (const scheme of ["light", "dark"] as const) {
       const resting = await fill();
       await retry.hover();
       await expect.poll(fill, { message: `${scheme}: retry hover` }).not.toBe(resting);
-    });
-
-    test("keeps the disabled links out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      for (const name of NAMES) {
-        const link = block.getByRole("link", { name });
-        await expect(link).toHaveAttribute("aria-disabled", "true");
-        await expect(link).not.toHaveAttribute("href");
-
-        // A link with no href takes no focus, so the keyboard skips it.
-        await link.evaluate((el) => (el as HTMLElement).focus());
-        await expect(link).not.toBeFocused();
-      }
-
-      // No underline on hover, and the not-allowed cursor of an inert control.
-      const link = block.getByRole("link", { name: NAMES[0] });
-      await link.hover();
-      const style = await link.evaluate((el) => ({
-        decoration: getComputedStyle(el).textDecorationLine,
-        cursor: getComputedStyle(el).cursor,
-      }));
-      expect(style.decoration, `${scheme}: no hover underline`).toBe("none");
-      expect(style.cursor, `${scheme}: not-allowed cursor`).toBe("not-allowed");
-    });
-
-    test("announces the loading lines once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading your order");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the order in the page outline and its images in the tree", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(NAMES);
-      for (const alt of ALTS) {
-        await expect(block.getByRole("img", { name: alt })).toBeVisible();
-      }
-      await expect(block.getByRole("separator")).toHaveCount(1);
     });
   });
 }

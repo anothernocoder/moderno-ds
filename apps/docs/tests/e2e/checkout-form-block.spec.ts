@@ -515,6 +515,76 @@ test.describe("checkout-form — either scheme", () => {
       expect(Math.abs(gaps.before - gaps.after), `${state}: horizontal`).toBeLessThan(2);
     }
   });
+
+  test("keeps disabled controls out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+
+    for (const name of [...SHIPPING.fields, "delivery"]) {
+      for (const control of await block.locator(`input[name="${name}"]`).all()) {
+        await expect(control).toBeDisabled();
+        await control.evaluate((el) => (el as HTMLElement).focus());
+        await expect(control).not.toBeFocused();
+      }
+    }
+    for (const label of [SHIPPING.back, SHIPPING.submit]) {
+      const button = block.getByRole("button", { name: label });
+      await expect(button).toBeDisabled();
+      await button.evaluate((el) => (el as HTMLElement).focus());
+      await expect(button).not.toBeFocused();
+    }
+  });
+
+  test("announces the busy step and the failed one as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const busy = page.locator(`[data-demo-state="loading"] ${BLOCK} button[type="submit"]`);
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    await expect(busy).toHaveText(SHIPPING.busy);
+    expect(await busy.evaluate((el) => el.querySelector('[aria-hidden="true"]') !== null)).toBe(
+      true,
+    );
+
+    await showState(page, "error");
+    const block = page.locator(`[data-demo-state="error"] ${BLOCK}`);
+    await expect(block.getByRole("alert")).toContainText(ERROR);
+    await expect(block.getByRole("textbox", { name: /Postal code/ })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    // Each group is named by its own title.
+    await expect(block.getByRole("group", { name: "Shipping address" })).toBeVisible();
+    await expect(block.getByRole("radiogroup", { name: "Delivery method" })).toBeVisible();
+  });
+
+  test("walks the steps and clears the error by submitting again", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+
+    await showState(page, "error");
+    const failed = page.locator(`[data-demo-state="error"] ${BLOCK}`);
+    await failed.locator('input[name="postalCode"]').fill("94103");
+    // The demo clears its messages to "" and {}, the way a consumer holding
+    // them as strings does once the step succeeds.
+    await failed.getByRole("button", { name: SHIPPING.submit }).click();
+    await expect(failed.locator('[data-scope="alert"]')).toHaveCount(0);
+    await expect(failed.locator('[aria-invalid="true"]')).toHaveCount(0);
+    // What was typed is still there.
+    await expect(failed.locator('input[name="postalCode"]')).toHaveValue("94103");
+
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await block.getByRole("button", { name: SHIPPING.submit }).click();
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(PAYMENT.heading);
+    await expect(block.locator('input[name="cardNumber"]')).toHaveAttribute(
+      "autocomplete",
+      "cc-number",
+    );
+    await expect(block.getByRole("switch", { name: SAVE_CARD })).not.toBeChecked();
+    await block.getByRole("button", { name: PAYMENT.back }).click();
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(SHIPPING.heading);
+    await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -614,76 +684,6 @@ for (const scheme of ["light", "dark"] as const) {
       const submit = await ring('button[type="submit"]');
       expect(submit.focused, `${scheme}: submit keyboard focus`).toBe(true);
       expect(submit.style, `${scheme}: submit ring`).not.toBe("none");
-    });
-
-    test("keeps disabled controls out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-
-      for (const name of [...SHIPPING.fields, "delivery"]) {
-        for (const control of await block.locator(`input[name="${name}"]`).all()) {
-          await expect(control).toBeDisabled();
-          await control.evaluate((el) => (el as HTMLElement).focus());
-          await expect(control).not.toBeFocused();
-        }
-      }
-      for (const label of [SHIPPING.back, SHIPPING.submit]) {
-        const button = block.getByRole("button", { name: label });
-        await expect(button).toBeDisabled();
-        await button.evaluate((el) => (el as HTMLElement).focus());
-        await expect(button).not.toBeFocused();
-      }
-    });
-
-    test("announces the busy step and the failed one as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const busy = page.locator(`[data-demo-state="loading"] ${BLOCK} button[type="submit"]`);
-      await expect(busy).toHaveAttribute("aria-busy", "true");
-      await expect(busy).toHaveText(SHIPPING.busy);
-      expect(await busy.evaluate((el) => el.querySelector('[aria-hidden="true"]') !== null)).toBe(
-        true,
-      );
-
-      await showState(page, "error");
-      const block = page.locator(`[data-demo-state="error"] ${BLOCK}`);
-      await expect(block.getByRole("alert")).toContainText(ERROR);
-      await expect(block.getByRole("textbox", { name: /Postal code/ })).toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-      // Each group is named by its own title.
-      await expect(block.getByRole("group", { name: "Shipping address" })).toBeVisible();
-      await expect(block.getByRole("radiogroup", { name: "Delivery method" })).toBeVisible();
-    });
-
-    test("walks the steps and clears the error by submitting again", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-
-      await showState(page, "error");
-      const failed = page.locator(`[data-demo-state="error"] ${BLOCK}`);
-      await failed.locator('input[name="postalCode"]').fill("94103");
-      // The demo clears its messages to "" and {}, the way a consumer holding
-      // them as strings does once the step succeeds.
-      await failed.getByRole("button", { name: SHIPPING.submit }).click();
-      await expect(failed.locator('[data-scope="alert"]')).toHaveCount(0);
-      await expect(failed.locator('[aria-invalid="true"]')).toHaveCount(0);
-      // What was typed is still there.
-      await expect(failed.locator('input[name="postalCode"]')).toHaveValue("94103");
-
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await block.getByRole("button", { name: SHIPPING.submit }).click();
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(PAYMENT.heading);
-      await expect(block.locator('input[name="cardNumber"]')).toHaveAttribute(
-        "autocomplete",
-        "cc-number",
-      );
-      await expect(block.getByRole("switch", { name: SAVE_CARD })).not.toBeChecked();
-      await block.getByRole("button", { name: PAYMENT.back }).click();
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(SHIPPING.heading);
-      await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
     });
   });
 }

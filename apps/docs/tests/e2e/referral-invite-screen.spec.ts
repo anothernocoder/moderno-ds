@@ -271,73 +271,73 @@ test.describe("referral-invite — either scheme", () => {
       }
     });
   }
+
+  test("renders each state it is handed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        emails: root.locator("textarea[name='emails']"),
+        message: root.locator("textarea[name='message']"),
+        send: root.locator("button[type='submit']"),
+        cancel: root.getByRole("button", { name: "Not now" }),
+        sentAlert: root.getByRole("status").filter({ hasText: "Invites sent" }),
+        errorAlerts: root.getByRole("alert"),
+      };
+    };
+
+    // Nothing sent yet: the form-layout block carries the screen's own copy
+    // and fields in place of its account settings, and no alert is raised.
+    const initial = await read("tablet");
+    await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText("Send invites");
+    await expect(initial.root.getByRole("heading", { level: 3 })).toHaveText("Friends");
+    await expect(initial.root.locator("ol > li")).toHaveCount(3);
+    await expect(initial.emails).toBeEnabled();
+    await expect(initial.emails).toHaveAccessibleName(/Email addresses/);
+    await expect(initial.message).toHaveAccessibleName("Personal note");
+    await expect(initial.root.locator("[name='fullName'], [name='email']")).toHaveCount(0);
+    await expect(initial.send).toHaveText("Send invites");
+    await expect(initial.cancel).toBeEnabled();
+    await expect(initial.sentAlert).toHaveCount(0);
+    await expect(initial.errorAlerts).toHaveCount(0);
+
+    // Sent: a success status names every address the last send reached.
+    const sent = await read("sent");
+    await expect(sent.sentAlert).toHaveCount(1);
+    await expect(sent.sentAlert).toContainText("ada@example.com, grace@example.com");
+    await expect(sent.send).toBeEnabled();
+
+    // A failed send: the form alert and the invalid addresses; the note stays valid.
+    const error = await read("error");
+    await expect(error.errorAlerts).toHaveCount(1);
+    await expect(error.emails).toHaveAttribute("aria-invalid", "true");
+    await expect(error.message).not.toHaveAttribute("aria-invalid", "true");
+    await expect(error.root).toContainText("is not a full email address");
+
+    // Sending: every control inert, the send button busy and saying so.
+    const loading = await read("loading");
+    await expect(loading.send).toHaveAttribute("aria-busy", "true");
+    await expect(loading.send).toHaveText("Sending");
+    await expect(loading.emails).toBeDisabled();
+    await expect(loading.message).toBeDisabled();
+    await expect(loading.cancel).toBeDisabled();
+
+    // Disabled: shown with the reason, nothing usable.
+    const disabled = await read("disabled");
+    await expect(disabled.errorAlerts).toContainText("10 invites");
+    await expect(disabled.send).toBeDisabled();
+    await expect(disabled.send).not.toHaveAttribute("aria-busy", "true");
+    await expect(disabled.emails).toBeDisabled();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`referral-invite — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          emails: root.locator("textarea[name='emails']"),
-          message: root.locator("textarea[name='message']"),
-          send: root.locator("button[type='submit']"),
-          cancel: root.getByRole("button", { name: "Not now" }),
-          sentAlert: root.getByRole("status").filter({ hasText: "Invites sent" }),
-          errorAlerts: root.getByRole("alert"),
-        };
-      };
-
-      // Nothing sent yet: the form-layout block carries the screen's own copy
-      // and fields in place of its account settings, and no alert is raised.
-      const initial = await read("tablet");
-      await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText("Send invites");
-      await expect(initial.root.getByRole("heading", { level: 3 })).toHaveText("Friends");
-      await expect(initial.root.locator("ol > li")).toHaveCount(3);
-      await expect(initial.emails).toBeEnabled();
-      await expect(initial.emails).toHaveAccessibleName(/Email addresses/);
-      await expect(initial.message).toHaveAccessibleName("Personal note");
-      await expect(initial.root.locator("[name='fullName'], [name='email']")).toHaveCount(0);
-      await expect(initial.send).toHaveText("Send invites");
-      await expect(initial.cancel).toBeEnabled();
-      await expect(initial.sentAlert).toHaveCount(0);
-      await expect(initial.errorAlerts).toHaveCount(0);
-
-      // Sent: a success status names every address the last send reached.
-      const sent = await read("sent");
-      await expect(sent.sentAlert).toHaveCount(1);
-      await expect(sent.sentAlert).toContainText("ada@example.com, grace@example.com");
-      await expect(sent.send).toBeEnabled();
-
-      // A failed send: the form alert and the invalid addresses; the note stays valid.
-      const error = await read("error");
-      await expect(error.errorAlerts).toHaveCount(1);
-      await expect(error.emails).toHaveAttribute("aria-invalid", "true");
-      await expect(error.message).not.toHaveAttribute("aria-invalid", "true");
-      await expect(error.root).toContainText("is not a full email address");
-
-      // Sending: every control inert, the send button busy and saying so.
-      const loading = await read("loading");
-      await expect(loading.send).toHaveAttribute("aria-busy", "true");
-      await expect(loading.send).toHaveText("Sending");
-      await expect(loading.emails).toBeDisabled();
-      await expect(loading.message).toBeDisabled();
-      await expect(loading.cancel).toBeDisabled();
-
-      // Disabled: shown with the reason, nothing usable.
-      const disabled = await read("disabled");
-      await expect(disabled.errorAlerts).toContainText("10 invites");
-      await expect(disabled.send).toBeDisabled();
-      await expect(disabled.send).not.toHaveAttribute("aria-busy", "true");
-      await expect(disabled.emails).toBeDisabled();
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

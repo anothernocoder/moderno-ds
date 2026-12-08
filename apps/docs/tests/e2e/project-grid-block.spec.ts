@@ -578,6 +578,41 @@ test.describe("project-grid — either scheme", () => {
     await expect(block.locator("h3")).toHaveCount(TITLES.length);
     await expect(block.locator("h3 a")).toHaveCount(LINKED.length);
   });
+
+  test("announces the loading cards once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the projects");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    // Each placeholder cover keeps the 16:9 shape of the cover it stands in for.
+    const covers = await region.evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="rect"]')].map(
+        (cover) => Math.abs(cover.offsetWidth / (16 / 9) - cover.offsetHeight) <= 1,
+      ),
+    );
+    expect(covers).toEqual([true, true, true]);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts every project's title in the page outline", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLES);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -640,41 +675,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("announces the loading cards once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the projects");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      // Each placeholder cover keeps the 16:9 shape of the cover it stands in for.
-      const covers = await region.evaluate((el) =>
-        [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="rect"]')].map(
-          (cover) => Math.abs(cover.offsetWidth / (16 / 9) - cover.offsetHeight) <= 1,
-        ),
-      );
-      expect(covers).toEqual([true, true, true]);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts every project's title in the page outline", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(TITLES);
     });
   });
 }

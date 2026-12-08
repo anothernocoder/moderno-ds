@@ -278,6 +278,18 @@ test.describe("welcome — either scheme", () => {
       ).toBe(true);
     });
   }
+
+  test("Try again clears the error and brings the buttons back", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showTab(page, "error");
+    const screen = page.locator(`[data-demo-state="error"] ${SCREEN}`);
+    await expect(screen.locator('[role="alert"]')).toContainText(ERROR);
+
+    await screen.getByRole("button", { name: "Try again" }).click();
+
+    await expect(screen.locator('[data-scope="alert"]')).toHaveCount(0);
+    await expect(screen.locator('[data-scope="button"]')).toHaveText(ACTIONS);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -324,17 +336,5 @@ for (const scheme of ["light", "dark"] as const) {
         }
       });
     }
-
-    test("Try again clears the error and brings the buttons back", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showTab(page, "error");
-      const screen = page.locator(`[data-demo-state="error"] ${SCREEN}`);
-      await expect(screen.locator('[role="alert"]')).toContainText(ERROR);
-
-      await screen.getByRole("button", { name: "Try again" }).click();
-
-      await expect(screen.locator('[data-scope="alert"]')).toHaveCount(0);
-      await expect(screen.locator('[data-scope="button"]')).toHaveText(ACTIONS);
-    });
   });
 }

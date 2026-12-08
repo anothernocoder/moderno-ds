@@ -456,6 +456,68 @@ test.describe("contact — either scheme", () => {
       expect(Math.abs(gaps.before - gaps.after), `${state}: horizontal`).toBeLessThan(2);
     }
   });
+
+  test("keeps disabled fields and button out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+
+    for (const name of FIELDS) {
+      const control = block.locator(`[name="${name}"]`);
+      await expect(control).toBeDisabled();
+      await control.evaluate((el) => (el as HTMLElement).focus());
+      await expect(control).not.toBeFocused();
+    }
+    const button = block.getByRole("button", { name: SEND });
+    await expect(button).toBeDisabled();
+    await button.evaluate((el) => (el as HTMLElement).focus());
+    await expect(button).not.toBeFocused();
+
+    // The channels are another way to reach the team, so they stay live.
+    await expect(block.getByRole("link")).toHaveCount(2);
+  });
+
+  test("announces the busy send and the failed one as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const busy = page.locator(`[data-demo-state="loading"] ${BLOCK} button[type="submit"]`);
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    await expect(busy).toHaveText(SENDING);
+    const spinnerHidden = await busy.evaluate(
+      (el) => el.querySelector('[aria-hidden="true"]') !== null,
+    );
+    expect(spinnerHidden).toBe(true);
+
+    await showState(page, "error");
+    const block = page.locator(`[data-demo-state="error"] ${BLOCK}`);
+    await expect(block.getByRole("alert")).toContainText(ERROR);
+    await expect(block.getByRole("textbox", { name: /Email/ })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+  });
+
+  test("sends from the default copy and clears the error by sending again", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+
+    await showState(page, "error");
+    const failed = page.locator(`[data-demo-state="error"] ${BLOCK}`);
+    await failed.locator('textarea[name="message"]').fill("Hello there");
+    // The demo clears its messages to "" and {}, the way a consumer holding
+    // them as strings does once a send succeeds.
+    await failed.getByRole("button", { name: SEND }).click();
+    await expect(failed.locator('[data-scope="alert"]')).toHaveCount(0);
+    await expect(failed.locator('[aria-invalid="true"]')).toHaveCount(0);
+    // What the visitor typed is still there.
+    await expect(failed.locator('textarea[name="message"]')).toHaveValue("Hello there");
+
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await block.getByRole("button", { name: SEND }).click();
+    await expect(block.getByRole("status")).toContainText(SENT);
+    await expect(block.locator("form")).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -542,68 +604,6 @@ for (const scheme of ["light", "dark"] as const) {
       const button = await ring('button[type="submit"]');
       expect(button.focused, `${scheme}: button keyboard focus`).toBe(true);
       expect(button.style, `${scheme}: button ring`).not.toBe("none");
-    });
-
-    test("keeps disabled fields and button out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-
-      for (const name of FIELDS) {
-        const control = block.locator(`[name="${name}"]`);
-        await expect(control).toBeDisabled();
-        await control.evaluate((el) => (el as HTMLElement).focus());
-        await expect(control).not.toBeFocused();
-      }
-      const button = block.getByRole("button", { name: SEND });
-      await expect(button).toBeDisabled();
-      await button.evaluate((el) => (el as HTMLElement).focus());
-      await expect(button).not.toBeFocused();
-
-      // The channels are another way to reach the team, so they stay live.
-      await expect(block.getByRole("link")).toHaveCount(2);
-    });
-
-    test("announces the busy send and the failed one as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const busy = page.locator(`[data-demo-state="loading"] ${BLOCK} button[type="submit"]`);
-      await expect(busy).toHaveAttribute("aria-busy", "true");
-      await expect(busy).toHaveText(SENDING);
-      const spinnerHidden = await busy.evaluate(
-        (el) => el.querySelector('[aria-hidden="true"]') !== null,
-      );
-      expect(spinnerHidden).toBe(true);
-
-      await showState(page, "error");
-      const block = page.locator(`[data-demo-state="error"] ${BLOCK}`);
-      await expect(block.getByRole("alert")).toContainText(ERROR);
-      await expect(block.getByRole("textbox", { name: /Email/ })).toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-    });
-
-    test("sends from the default copy and clears the error by sending again", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-
-      await showState(page, "error");
-      const failed = page.locator(`[data-demo-state="error"] ${BLOCK}`);
-      await failed.locator('textarea[name="message"]').fill("Hello there");
-      // The demo clears its messages to "" and {}, the way a consumer holding
-      // them as strings does once a send succeeds.
-      await failed.getByRole("button", { name: SEND }).click();
-      await expect(failed.locator('[data-scope="alert"]')).toHaveCount(0);
-      await expect(failed.locator('[aria-invalid="true"]')).toHaveCount(0);
-      // What the visitor typed is still there.
-      await expect(failed.locator('textarea[name="message"]')).toHaveValue("Hello there");
-
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await block.getByRole("button", { name: SEND }).click();
-      await expect(block.getByRole("status")).toContainText(SENT);
-      await expect(block.locator("form")).toHaveCount(0);
-      await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
     });
   });
 }

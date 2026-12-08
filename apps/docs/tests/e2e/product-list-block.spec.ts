@@ -581,27 +581,116 @@ test.describe("product-list — either scheme", () => {
     await expect(block.locator("ul h3 a")).toHaveCount(LINKED.length);
     await expect(block.locator("nav")).toHaveCount(1);
   });
+
+  test("centres the page row under the grid", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const offset = await page.evaluate((selector) => {
+      const block = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
+      const grid = block.querySelector("ul")!.getBoundingClientRect();
+      const nav = block.querySelector("nav")!.getBoundingClientRect();
+      return {
+        centre: Math.abs(nav.left + nav.width / 2 - (grid.left + grid.width / 2)),
+        below: nav.top >= grid.bottom,
+      };
+    }, BLOCK);
+    expect(offset.centre, `page row centred`).toBeLessThan(1);
+    expect(offset.below, `page row under the grid`).toBe(true);
+  });
+
+  test("moves between pages", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const nav = page.locator(`[data-demo-state="default"] ${BLOCK} nav`);
+    const current = nav.locator('[aria-current="page"]');
+    const previous = nav.locator('[data-part="prev-trigger"]');
+    const next = nav.locator('[data-part="next-trigger"]');
+
+    await expect(current).toHaveText("1");
+    await expect(previous).toBeDisabled();
+
+    await nav.locator('[data-part="item"][data-index="3"]').click();
+    await expect(current).toHaveText("3");
+    await expect(previous).toBeEnabled();
+
+    await next.click();
+    await expect(current).toHaveText("4");
+    await expect(next).toBeDisabled();
+  });
+
+  test("keeps disabled links and page buttons out of reach", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    const link = block.getByRole("link", { name: LINKED[0] });
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).not.toHaveAttribute("href");
+
+    // A link with no href takes no focus, so the keyboard skips it.
+    await link.evaluate((el) => (el as HTMLElement).focus());
+    await expect(link).not.toBeFocused();
+
+    // No underline on hover, and the not-allowed cursor of an inert control.
+    await link.hover();
+    const style = await link.evaluate((el) => ({
+      decoration: getComputedStyle(el).textDecorationLine,
+      cursor: getComputedStyle(el).cursor,
+    }));
+    expect(style.decoration, `no hover underline`).toBe("none");
+    expect(style.cursor, `not-allowed cursor`).toBe("not-allowed");
+
+    // Every page button is off, so the page stays where it is.
+    const buttons = block.locator("nav button");
+    await expect(buttons).toHaveCount(6);
+    for (const button of await buttons.all()) {
+      await expect(button).toBeDisabled();
+    }
+    const second = block.locator('nav [data-part="item"][data-index="2"]');
+    await second.evaluate((el) => (el as HTMLElement).focus());
+    await expect(second).not.toBeFocused();
+    await expect(block.locator('nav [aria-current="page"]')).toHaveText("1");
+  });
+
+  test("announces the loading tiles once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the products");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    // Each placeholder image is square, like the image it stands for.
+    const squares = await region.evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="rect"]')].every(
+        (box) => box.offsetWidth > 0 && Math.abs(box.offsetWidth - box.offsetHeight) <= 1,
+      ),
+    );
+    expect(squares).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts every product's name in the page outline", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("heading", { level: 3 })).toHaveText(NAMES);
+    await expect(block.getByRole("navigation")).toHaveCount(1);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`product-list — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("centres the page row under the grid", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const offset = await page.evaluate((selector) => {
-        const block = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
-        const grid = block.querySelector("ul")!.getBoundingClientRect();
-        const nav = block.querySelector("nav")!.getBoundingClientRect();
-        return {
-          centre: Math.abs(nav.left + nav.width / 2 - (grid.left + grid.width / 2)),
-          below: nav.top >= grid.bottom,
-        };
-      }, BLOCK);
-      expect(offset.centre, `${scheme}: page row centred`).toBeLessThan(1);
-      expect(offset.below, `${scheme}: page row under the grid`).toBe(true);
-    });
 
     test("clears AA contrast on every text it paints", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
@@ -678,95 +767,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(ring.focused, `${scheme}: page button keyboard focus`).toBe(true);
       expect(ring.style, `${scheme}: page button focus ring`).not.toBe("none");
-    });
-
-    test("moves between pages", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const nav = page.locator(`[data-demo-state="default"] ${BLOCK} nav`);
-      const current = nav.locator('[aria-current="page"]');
-      const previous = nav.locator('[data-part="prev-trigger"]');
-      const next = nav.locator('[data-part="next-trigger"]');
-
-      await expect(current).toHaveText("1");
-      await expect(previous).toBeDisabled();
-
-      await nav.locator('[data-part="item"][data-index="3"]').click();
-      await expect(current).toHaveText("3");
-      await expect(previous).toBeEnabled();
-
-      await next.click();
-      await expect(current).toHaveText("4");
-      await expect(next).toBeDisabled();
-    });
-
-    test("keeps disabled links and page buttons out of reach", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      const link = block.getByRole("link", { name: LINKED[0] });
-      await expect(link).toHaveAttribute("aria-disabled", "true");
-      await expect(link).not.toHaveAttribute("href");
-
-      // A link with no href takes no focus, so the keyboard skips it.
-      await link.evaluate((el) => (el as HTMLElement).focus());
-      await expect(link).not.toBeFocused();
-
-      // No underline on hover, and the not-allowed cursor of an inert control.
-      await link.hover();
-      const style = await link.evaluate((el) => ({
-        decoration: getComputedStyle(el).textDecorationLine,
-        cursor: getComputedStyle(el).cursor,
-      }));
-      expect(style.decoration, `${scheme}: no hover underline`).toBe("none");
-      expect(style.cursor, `${scheme}: not-allowed cursor`).toBe("not-allowed");
-
-      // Every page button is off, so the page stays where it is.
-      const buttons = block.locator("nav button");
-      await expect(buttons).toHaveCount(6);
-      for (const button of await buttons.all()) {
-        await expect(button).toBeDisabled();
-      }
-      const second = block.locator('nav [data-part="item"][data-index="2"]');
-      await second.evaluate((el) => (el as HTMLElement).focus());
-      await expect(second).not.toBeFocused();
-      await expect(block.locator('nav [aria-current="page"]')).toHaveText("1");
-    });
-
-    test("announces the loading tiles once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the products");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      // Each placeholder image is square, like the image it stands for.
-      const squares = await region.evaluate((el) =>
-        [...el.querySelectorAll<HTMLElement>('[data-scope="skeleton"][data-shape="rect"]')].every(
-          (box) => box.offsetWidth > 0 && Math.abs(box.offsetWidth - box.offsetHeight) <= 1,
-        ),
-      );
-      expect(squares).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts every product's name in the page outline", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("heading", { level: 3 })).toHaveText(NAMES);
-      await expect(block.getByRole("navigation")).toHaveCount(1);
     });
   });
 }

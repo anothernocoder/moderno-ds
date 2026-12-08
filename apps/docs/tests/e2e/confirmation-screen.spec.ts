@@ -281,78 +281,78 @@ test.describe("confirmation — either scheme", () => {
       expect(screens[2]!.summaryUnderThanks, `${width}px: desktop summary`).toBe(false);
     });
   }
+
+  test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        summary: root.locator(SUMMARY),
+        lines: root.locator(`${SUMMARY} ul > li`),
+        thanks: root.getByRole("heading", { level: 1 }),
+      };
+    };
+
+    // Default: the thank-you is the page's h1, with the order's reference,
+    // its delivery and its receipt, then the order with its total.
+    const initial = await read("tablet");
+    await expect(initial.thanks).toHaveText("Thank you for your order");
+    await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText(["Order summary"]);
+    await expect(initial.root.getByText("Order placed")).toBeVisible();
+    for (const [term, detail] of [
+      ["Order number", "#MD-10482"],
+      ["Estimated delivery", "Tue, 6 October"],
+      ["Receipt sent to", "ana@example.com"],
+    ]) {
+      const row = initial.root.locator("dl > div", {
+        has: page.getByText(term, { exact: true }),
+      });
+      await expect(row.locator("dd")).toHaveText(detail!);
+    }
+    await expect(initial.lines).toHaveCount(3);
+    await expect(initial.summary).toContainText("€168");
+    await expect(initial.root.getByRole("link", { name: "Your orders" })).toBeVisible();
+
+    // Continue shopping reaches the page, which keeps the reader where they are.
+    const url = page.url();
+    const next = initial.root.getByRole("button", { name: "Continue shopping" });
+    await expect(next).toBeEnabled();
+    await next.click();
+    expect(page.url()).toBe(url);
+
+    // Loading the order: placeholder lines in one busy region; the thank-you stays.
+    const loading = await read("loading");
+    await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
+    await expect(loading.lines).toHaveCount(0);
+    await expect(loading.thanks).toBeVisible();
+    await expect(loading.root.getByRole("button", { name: "Continue shopping" })).toBeEnabled();
+
+    // Order error: the message and a retry in place of the summary, which brings the order back.
+    const orderError = await read("order-error");
+    await expect(orderError.summary.getByRole("alert")).toContainText(
+      "We could not load your order.",
+    );
+    await expect(orderError.thanks).toBeVisible();
+    await orderError.root.getByRole("button", { name: "Try again" }).click();
+    await expect(orderError.summary.getByRole("alert")).toHaveCount(0);
+    await expect(orderError.lines).toHaveCount(3);
+
+    // Empty: the message in place of the lines and the totals.
+    const empty = await read("empty");
+    await expect(empty.summary).toContainText("Your order is empty.");
+    await expect(empty.lines).toHaveCount(0);
+    await expect(empty.summary.locator('[data-scope="card"][data-part="root"]')).toHaveCount(0);
+    await expect(empty.thanks).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`confirmation — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed and reports what the shopper does", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          summary: root.locator(SUMMARY),
-          lines: root.locator(`${SUMMARY} ul > li`),
-          thanks: root.getByRole("heading", { level: 1 }),
-        };
-      };
-
-      // Default: the thank-you is the page's h1, with the order's reference,
-      // its delivery and its receipt, then the order with its total.
-      const initial = await read("tablet");
-      await expect(initial.thanks).toHaveText("Thank you for your order");
-      await expect(initial.root.getByRole("heading", { level: 2 })).toHaveText(["Order summary"]);
-      await expect(initial.root.getByText("Order placed")).toBeVisible();
-      for (const [term, detail] of [
-        ["Order number", "#MD-10482"],
-        ["Estimated delivery", "Tue, 6 October"],
-        ["Receipt sent to", "ana@example.com"],
-      ]) {
-        const row = initial.root.locator("dl > div", {
-          has: page.getByText(term, { exact: true }),
-        });
-        await expect(row.locator("dd")).toHaveText(detail!);
-      }
-      await expect(initial.lines).toHaveCount(3);
-      await expect(initial.summary).toContainText("€168");
-      await expect(initial.root.getByRole("link", { name: "Your orders" })).toBeVisible();
-
-      // Continue shopping reaches the page, which keeps the reader where they are.
-      const url = page.url();
-      const next = initial.root.getByRole("button", { name: "Continue shopping" });
-      await expect(next).toBeEnabled();
-      await next.click();
-      expect(page.url()).toBe(url);
-
-      // Loading the order: placeholder lines in one busy region; the thank-you stays.
-      const loading = await read("loading");
-      await expect(loading.summary.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
-      await expect(loading.lines).toHaveCount(0);
-      await expect(loading.thanks).toBeVisible();
-      await expect(loading.root.getByRole("button", { name: "Continue shopping" })).toBeEnabled();
-
-      // Order error: the message and a retry in place of the summary, which brings the order back.
-      const orderError = await read("order-error");
-      await expect(orderError.summary.getByRole("alert")).toContainText(
-        "We could not load your order.",
-      );
-      await expect(orderError.thanks).toBeVisible();
-      await orderError.root.getByRole("button", { name: "Try again" }).click();
-      await expect(orderError.summary.getByRole("alert")).toHaveCount(0);
-      await expect(orderError.lines).toHaveCount(3);
-
-      // Empty: the message in place of the lines and the totals.
-      const empty = await read("empty");
-      await expect(empty.summary).toContainText("Your order is empty.");
-      await expect(empty.lines).toHaveCount(0);
-      await expect(empty.summary.locator('[data-scope="card"][data-part="root"]')).toHaveCount(0);
-      await expect(empty.thanks).toBeVisible();
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

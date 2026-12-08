@@ -461,6 +461,41 @@ test.describe("store-nav — either scheme", () => {
     await expect(block.locator('[data-scope="alert"]')).toHaveCount(0);
     await expect(block.getByRole("navigation", { name: "Categories" })).toHaveCount(1);
   });
+
+  test("names the cart with its count", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const cart = page
+      .locator(`[data-demo-state="default"] ${BLOCK}`)
+      .getByRole("button", { name: CART, exact: true });
+    await expect(cart).toHaveText(/Cart\s*2/);
+    const full = await cart.locator('[data-scope="badge"]').getAttribute("data-variant");
+    expect(full).toBe("solid");
+
+    await showState(page, "empty");
+    const empty = page
+      .locator(`[data-demo-state="empty"] ${BLOCK}`)
+      .getByRole("button", { name: EMPTY_CART, exact: true });
+    await expect(empty).toHaveText(/Cart\s*0/);
+    const none = await empty.locator('[data-scope="badge"]').getAttribute("data-variant");
+    expect(none).toBe("neutral");
+  });
+
+  test("announces the loading categories once and the failed load as an alert", async ({
+    page,
+  }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveCount(1);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading categories");
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -611,25 +646,6 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page).toHaveURL(/#store-nav-search-lamp$/);
     });
 
-    test("names the cart with its count", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const cart = page
-        .locator(`[data-demo-state="default"] ${BLOCK}`)
-        .getByRole("button", { name: CART, exact: true });
-      await expect(cart).toHaveText(/Cart\s*2/);
-      const full = await cart.locator('[data-scope="badge"]').getAttribute("data-variant");
-      expect(full).toBe("solid");
-
-      await showState(page, "empty");
-      const empty = page
-        .locator(`[data-demo-state="empty"] ${BLOCK}`)
-        .getByRole("button", { name: EMPTY_CART, exact: true });
-      await expect(empty).toHaveText(/Cart\s*0/);
-      const none = await empty.locator('[data-scope="badge"]').getAttribute("data-variant");
-      expect(none).toBe("neutral");
-    });
-
     test("clears AA contrast on every text it paints", async ({ page }) => {
       await page.goto(PAGE, { waitUntil: "networkidle" });
       const ratios = {
@@ -726,22 +742,6 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(block.getByRole("combobox", { name: SEARCH })).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(block.getByRole("button", { name: CART, exact: true })).toBeFocused();
-    });
-
-    test("announces the loading categories once and the failed load as an alert", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveCount(1);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading categories");
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
     });
   });
 }

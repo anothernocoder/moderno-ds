@@ -265,68 +265,64 @@ test.describe("referral-reward — either scheme", () => {
       }
     });
   }
+
+  test("renders each state it is handed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        cards: root.locator("section > div > .moderno-block-kpi-card"),
+        titles: root.getByRole("heading", { level: 3 }),
+        sparklines: root.getByRole("img", { name: / trend$/ }),
+        busy: root.locator("[role='status'][aria-busy='true']"),
+        alerts: root.getByRole("alert"),
+      };
+    };
+
+    // Default: the reward in the intro, and one card per number with its
+    // change and its trend. The card's own "View report" is not drawn.
+    const initial = await read("tablet");
+    await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Your rewards");
+    await expect(initial.root).toContainText(
+      "You get a free month for every friend who joins with your link.",
+    );
+    await expect(initial.cards).toHaveCount(3);
+    await expect(initial.titles).toHaveText(["Friends invited", "Friends joined", "Months earned"]);
+    await expect(initial.cards.first()).toContainText("12");
+    await expect(initial.cards.first()).toContainText("+4");
+    await expect(initial.sparklines).toHaveCount(3);
+    await expect(initial.root.getByRole("button")).toHaveCount(0);
+    await expect(initial.root.getByRole("link", { name: "Invite more friends" })).toBeVisible();
+
+    // Loading: every card is busy and holds placeholders, not its number.
+    const loading = await read("loading");
+    await expect(loading.titles).toHaveCount(3);
+    await expect(loading.busy).toHaveCount(3);
+    await expect(loading.sparklines).toHaveCount(0);
+
+    // Error: the message and a retry in every card.
+    const error = await read("error");
+    await expect(error.alerts).toHaveCount(3);
+    await expect(error.alerts.first()).toContainText("We could not load your rewards.");
+    const retries = error.root.getByRole("button", { name: "Try again" });
+    await expect(retries).toHaveCount(3);
+    for (const retry of await retries.all()) await expect(retry).toBeEnabled();
+
+    // Empty: no activity yet, each card's empty state in place of its number.
+    const empty = await read("empty");
+    await expect(empty.titles).toHaveCount(3);
+    await expect(empty.root.getByText("No data yet")).toHaveCount(3);
+    await expect(empty.sparklines).toHaveCount(0);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`referral-reward — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          cards: root.locator("section > div > .moderno-block-kpi-card"),
-          titles: root.getByRole("heading", { level: 3 }),
-          sparklines: root.getByRole("img", { name: / trend$/ }),
-          busy: root.locator("[role='status'][aria-busy='true']"),
-          alerts: root.getByRole("alert"),
-        };
-      };
-
-      // Default: the reward in the intro, and one card per number with its
-      // change and its trend. The card's own "View report" is not drawn.
-      const initial = await read("tablet");
-      await expect(initial.root.getByRole("heading", { level: 1 })).toHaveText("Your rewards");
-      await expect(initial.root).toContainText(
-        "You get a free month for every friend who joins with your link.",
-      );
-      await expect(initial.cards).toHaveCount(3);
-      await expect(initial.titles).toHaveText([
-        "Friends invited",
-        "Friends joined",
-        "Months earned",
-      ]);
-      await expect(initial.cards.first()).toContainText("12");
-      await expect(initial.cards.first()).toContainText("+4");
-      await expect(initial.sparklines).toHaveCount(3);
-      await expect(initial.root.getByRole("button")).toHaveCount(0);
-      await expect(initial.root.getByRole("link", { name: "Invite more friends" })).toBeVisible();
-
-      // Loading: every card is busy and holds placeholders, not its number.
-      const loading = await read("loading");
-      await expect(loading.titles).toHaveCount(3);
-      await expect(loading.busy).toHaveCount(3);
-      await expect(loading.sparklines).toHaveCount(0);
-
-      // Error: the message and a retry in every card.
-      const error = await read("error");
-      await expect(error.alerts).toHaveCount(3);
-      await expect(error.alerts.first()).toContainText("We could not load your rewards.");
-      const retries = error.root.getByRole("button", { name: "Try again" });
-      await expect(retries).toHaveCount(3);
-      for (const retry of await retries.all()) await expect(retry).toBeEnabled();
-
-      // Empty: no activity yet, each card's empty state in place of its number.
-      const empty = await read("empty");
-      await expect(empty.titles).toHaveCount(3);
-      await expect(empty.root.getByText("No data yet")).toHaveCount(3);
-      await expect(empty.sparklines).toHaveCount(0);
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

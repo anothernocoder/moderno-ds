@@ -272,82 +272,82 @@ test.describe("invite-team — either scheme", () => {
       }
     });
   }
+
+  test("renders each state it is handed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        emails: root.locator("input[name='emails']"),
+        send: root.locator("button[type='submit']"),
+        rows: root.locator("ul > li"),
+        alerts: root.getByRole("alert"),
+      };
+    };
+
+    // Default: one required field for several addresses, described by its
+    // hint, and one row per pending invite with its status.
+    const initial = await read("tablet");
+    await expect(initial.emails).toHaveAttribute("type", "email");
+    await expect(initial.emails).toHaveAttribute("multiple", "");
+    await expect(initial.emails).toHaveAttribute("required", "");
+    await expect(initial.emails).toHaveAccessibleDescription(
+      "Separate several addresses with commas.",
+    );
+    await expect(initial.send).toHaveText("Send invites");
+    await expect(initial.rows).toHaveCount(3);
+    await expect(initial.rows.first()).toContainText("Invited");
+    await expect(initial.alerts).toHaveCount(0);
+
+    // The list's "Invite member" button leads to the field the screen already shows.
+    await initial.root.getByRole("button", { name: "Invite member" }).click();
+    await expect(initial.emails).toBeFocused();
+
+    // Invalid addresses: the field says what is wrong; nothing else changes.
+    const invalid = await read("invalid");
+    await expect(invalid.emails).toHaveAttribute("aria-invalid", "true");
+    await expect(invalid.root).toContainText("is not an email address");
+    await expect(invalid.send).toBeEnabled();
+
+    // A failed send: one alert over the field, the field still usable.
+    const sendError = await read("send-error");
+    await expect(sendError.alerts).toHaveCount(1);
+    await expect(sendError.alerts).toContainText("could not send the invites");
+    await expect(sendError.emails).toBeEnabled();
+
+    // Sending: the field inert, the send button busy; Continue stays usable.
+    const sending = await read("sending");
+    await expect(sending.send).toHaveAttribute("aria-busy", "true");
+    await expect(sending.send).toBeDisabled();
+    await expect(sending.emails).toBeDisabled();
+    await expect(sending.root.getByRole("button", { name: "Continue" })).toBeEnabled();
+
+    // The list loading: a busy region instead of rows; the form stays usable.
+    const loading = await read("loading");
+    await expect(loading.root.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
+    await expect(loading.rows).toHaveCount(0);
+    await expect(loading.emails).toBeEnabled();
+
+    // The list failing: an alert with a retry instead of rows.
+    const listError = await read("list-error");
+    await expect(listError.alerts).toHaveCount(1);
+    await expect(listError.alerts.getByRole("button", { name: "Try again" })).toBeEnabled();
+    await expect(listError.rows).toHaveCount(0);
+
+    // Empty: no rows, the list's empty message in their place.
+    const empty = await read("empty");
+    await expect(empty.rows).toHaveCount(0);
+    await expect(empty.root).toContainText("No members yet");
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`invite-team — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          emails: root.locator("input[name='emails']"),
-          send: root.locator("button[type='submit']"),
-          rows: root.locator("ul > li"),
-          alerts: root.getByRole("alert"),
-        };
-      };
-
-      // Default: one required field for several addresses, described by its
-      // hint, and one row per pending invite with its status.
-      const initial = await read("tablet");
-      await expect(initial.emails).toHaveAttribute("type", "email");
-      await expect(initial.emails).toHaveAttribute("multiple", "");
-      await expect(initial.emails).toHaveAttribute("required", "");
-      await expect(initial.emails).toHaveAccessibleDescription(
-        "Separate several addresses with commas.",
-      );
-      await expect(initial.send).toHaveText("Send invites");
-      await expect(initial.rows).toHaveCount(3);
-      await expect(initial.rows.first()).toContainText("Invited");
-      await expect(initial.alerts).toHaveCount(0);
-
-      // The list's "Invite member" button leads to the field the screen already shows.
-      await initial.root.getByRole("button", { name: "Invite member" }).click();
-      await expect(initial.emails).toBeFocused();
-
-      // Invalid addresses: the field says what is wrong; nothing else changes.
-      const invalid = await read("invalid");
-      await expect(invalid.emails).toHaveAttribute("aria-invalid", "true");
-      await expect(invalid.root).toContainText("is not an email address");
-      await expect(invalid.send).toBeEnabled();
-
-      // A failed send: one alert over the field, the field still usable.
-      const sendError = await read("send-error");
-      await expect(sendError.alerts).toHaveCount(1);
-      await expect(sendError.alerts).toContainText("could not send the invites");
-      await expect(sendError.emails).toBeEnabled();
-
-      // Sending: the field inert, the send button busy; Continue stays usable.
-      const sending = await read("sending");
-      await expect(sending.send).toHaveAttribute("aria-busy", "true");
-      await expect(sending.send).toBeDisabled();
-      await expect(sending.emails).toBeDisabled();
-      await expect(sending.root.getByRole("button", { name: "Continue" })).toBeEnabled();
-
-      // The list loading: a busy region instead of rows; the form stays usable.
-      const loading = await read("loading");
-      await expect(loading.root.locator("[role='status'][aria-busy='true']")).toHaveCount(1);
-      await expect(loading.rows).toHaveCount(0);
-      await expect(loading.emails).toBeEnabled();
-
-      // The list failing: an alert with a retry instead of rows.
-      const listError = await read("list-error");
-      await expect(listError.alerts).toHaveCount(1);
-      await expect(listError.alerts.getByRole("button", { name: "Try again" })).toBeEnabled();
-      await expect(listError.rows).toHaveCount(0);
-
-      // Empty: no rows, the list's empty message in their place.
-      const empty = await read("empty");
-      await expect(empty.rows).toHaveCount(0);
-      await expect(empty.root).toContainText("No members yet");
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {

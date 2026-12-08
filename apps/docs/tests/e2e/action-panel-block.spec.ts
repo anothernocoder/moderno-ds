@@ -363,6 +363,44 @@ test.describe("action-panel — either scheme", () => {
       }
     });
   }
+
+  test("names each switch by its title and describes it by its description", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const rows = page.locator(
+      `[data-demo-state="default"] ${BLOCK} [data-scope="switch"][data-part="root"]`,
+    );
+    await expect(rows).toHaveCount(3);
+    for (const [index, title] of TITLES.slice(0, 3).entries()) {
+      const input = rows.nth(index).locator("input");
+      await expect(input).toHaveRole("switch");
+      await expect(input).toHaveAccessibleName(title);
+      const description = await rows.nth(index).locator("[id$='-description']").textContent();
+      await expect(input).toHaveAccessibleDescription(description!.trim());
+    }
+
+    const exportButton = page.locator(
+      `[data-demo-state="default"] ${BLOCK} ul > li [data-scope="button"]`,
+    );
+    await expect(exportButton).toHaveAccessibleName("Export");
+    await expect(exportButton).toHaveAccessibleDescription(
+      "Download every document and comment as one archive.",
+    );
+  });
+
+  test("announces the loading panel once, not each skeleton row", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading settings");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(":scope > div")].every(
+        (row) => row.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -436,44 +474,6 @@ for (const scheme of ["light", "dark"] as const) {
       await row.locator("[id$='-description']").click();
       await expect(row).toHaveAttribute("data-state", "checked");
       await expect(input).toBeChecked();
-    });
-
-    test("names each switch by its title and describes it by its description", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const rows = page.locator(
-        `[data-demo-state="default"] ${BLOCK} [data-scope="switch"][data-part="root"]`,
-      );
-      await expect(rows).toHaveCount(3);
-      for (const [index, title] of TITLES.slice(0, 3).entries()) {
-        const input = rows.nth(index).locator("input");
-        await expect(input).toHaveRole("switch");
-        await expect(input).toHaveAccessibleName(title);
-        const description = await rows.nth(index).locator("[id$='-description']").textContent();
-        await expect(input).toHaveAccessibleDescription(description!.trim());
-      }
-
-      const exportButton = page.locator(
-        `[data-demo-state="default"] ${BLOCK} ul > li [data-scope="button"]`,
-      );
-      await expect(exportButton).toHaveAccessibleName("Export");
-      await expect(exportButton).toHaveAccessibleDescription(
-        "Download every document and comment as one archive.",
-      );
-    });
-
-    test("announces the loading panel once, not each skeleton row", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading settings");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(":scope > div")].every(
-          (row) => row.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

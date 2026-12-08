@@ -348,6 +348,43 @@ test.describe("description-list — either scheme", () => {
       }
     });
   }
+
+  test("names the term in every row action's accessible name", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const actions = await page.evaluate((selector) => {
+      const block = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
+      return [...block.querySelectorAll("dl > div")].flatMap((row) => {
+        const button = row.querySelector('[data-scope="button"]');
+        if (!button) return [];
+        return [
+          {
+            name: button.getAttribute("aria-label") ?? "",
+            label: button.textContent?.trim() ?? "",
+            term: row.querySelector("dt")?.textContent?.trim() ?? "",
+          },
+        ];
+      });
+    }, BLOCK);
+    expect(actions).toHaveLength(3);
+    for (const { name, label, term } of actions) {
+      expect(name).toBe(`${label} ${term}`);
+    }
+  });
+
+  test("announces the loading list once, not each skeleton row", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading details");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(":scope > div")].every(
+        (row) => row.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -391,43 +428,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("names the term in every row action's accessible name", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const actions = await page.evaluate((selector) => {
-        const block = document.querySelector(`[data-demo-state="default"] ${selector}`)!;
-        return [...block.querySelectorAll("dl > div")].flatMap((row) => {
-          const button = row.querySelector('[data-scope="button"]');
-          if (!button) return [];
-          return [
-            {
-              name: button.getAttribute("aria-label") ?? "",
-              label: button.textContent?.trim() ?? "",
-              term: row.querySelector("dt")?.textContent?.trim() ?? "",
-            },
-          ];
-        });
-      }, BLOCK);
-      expect(actions).toHaveLength(3);
-      for (const { name, label, term } of actions) {
-        expect(name).toBe(`${label} ${term}`);
-      }
-    });
-
-    test("announces the loading list once, not each skeleton row", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading details");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(":scope > div")].every(
-          (row) => row.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

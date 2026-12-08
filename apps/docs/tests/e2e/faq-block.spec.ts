@@ -450,6 +450,59 @@ test.describe("faq — either scheme", () => {
     await expect(block.locator('[data-scope="alert"]')).toHaveCount(0);
     await expect(block.locator('h3 > [data-part="item-trigger"]')).toHaveText(QUESTIONS);
   });
+
+  test("opens one answer at a time and closes the open one again", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    const first = block.getByRole("button", { name: QUESTIONS[0] });
+    const second = block.getByRole("button", { name: QUESTIONS[1] });
+
+    await first.click();
+    await expect(first).toHaveAttribute("aria-expanded", "true");
+    await expect(block.getByRole("region", { name: QUESTIONS[0] })).toHaveText(ANSWERS[0]!);
+
+    await second.click();
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    await expect(first).toHaveAttribute("aria-expanded", "false");
+    await expect(block.getByRole("region", { name: QUESTIONS[1] })).toHaveText(ANSWERS[1]!);
+
+    await second.click();
+    await expect(second).toHaveAttribute("aria-expanded", "false");
+    await expect(block.getByRole("region")).toHaveCount(0);
+  });
+
+  test("keeps a disabled question closed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    const trigger = block.getByRole("button", { name: QUESTIONS[0] });
+    await expect(trigger).toBeDisabled();
+    await expect(block.getByRole("button", { name: CONTACT_LABEL })).toBeDisabled();
+
+    await trigger.click({ force: true });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(block.getByRole("region")).toHaveCount(0);
+  });
+
+  test("announces the loading questions once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading questions");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -516,61 +569,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("opens one answer at a time and closes the open one again", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      const first = block.getByRole("button", { name: QUESTIONS[0] });
-      const second = block.getByRole("button", { name: QUESTIONS[1] });
-
-      await first.click();
-      await expect(first).toHaveAttribute("aria-expanded", "true");
-      await expect(block.getByRole("region", { name: QUESTIONS[0] })).toHaveText(ANSWERS[0]!);
-
-      await second.click();
-      await expect(second).toHaveAttribute("aria-expanded", "true");
-      await expect(first).toHaveAttribute("aria-expanded", "false");
-      await expect(block.getByRole("region", { name: QUESTIONS[1] })).toHaveText(ANSWERS[1]!);
-
-      await second.click();
-      await expect(second).toHaveAttribute("aria-expanded", "false");
-      await expect(block.getByRole("region")).toHaveCount(0);
-    });
-
-    test("keeps a disabled question closed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      const trigger = block.getByRole("button", { name: QUESTIONS[0] });
-      await expect(trigger).toBeDisabled();
-      await expect(block.getByRole("button", { name: CONTACT_LABEL })).toBeDisabled();
-
-      await trigger.click({ force: true });
-      await expect(trigger).toHaveAttribute("aria-expanded", "false");
-      await expect(block.getByRole("region")).toHaveCount(0);
-    });
-
-    test("announces the loading questions once and the failed load as an alert", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading questions");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
     });
   });
 }

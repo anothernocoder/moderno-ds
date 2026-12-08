@@ -335,6 +335,36 @@ test.describe("app-banner — either scheme", () => {
       }
     });
   }
+
+  test("names each dismiss button after its banner and keeps the Alert roles", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    for (const title of DISMISSIBLE) {
+      await expect(defaultButton(page, `Dismiss — ${title}`)).toBeVisible();
+    }
+    await expect(
+      page.locator(`[data-demo-state="default"] ${BLOCK} [aria-label^="Dismiss"]`),
+    ).toHaveCount(DISMISSIBLE.length);
+
+    const roles = await page
+      .locator(`[data-demo-state="default"] ${BLOCK} ul > li > [data-scope="alert"]`)
+      .evaluateAll((alerts) => alerts.map((alert) => alert.getAttribute("role")));
+    expect(roles).toEqual(["alert", "status", "alert"]);
+  });
+
+  test("announces the loading banner once, not each skeleton", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading announcements");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(":scope > div")].every(
+        (row) => row.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -397,38 +427,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("names each dismiss button after its banner and keeps the Alert roles", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      for (const title of DISMISSIBLE) {
-        await expect(defaultButton(page, `Dismiss — ${title}`)).toBeVisible();
-      }
-      await expect(
-        page.locator(`[data-demo-state="default"] ${BLOCK} [aria-label^="Dismiss"]`),
-      ).toHaveCount(DISMISSIBLE.length);
-
-      const roles = await page
-        .locator(`[data-demo-state="default"] ${BLOCK} ul > li > [data-scope="alert"]`)
-        .evaluateAll((alerts) => alerts.map((alert) => alert.getAttribute("role")));
-      expect(roles).toEqual(["alert", "status", "alert"]);
-    });
-
-    test("announces the loading banner once, not each skeleton", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading announcements");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(":scope > div")].every(
-          (row) => row.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

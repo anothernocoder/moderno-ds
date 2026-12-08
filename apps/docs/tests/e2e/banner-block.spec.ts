@@ -327,6 +327,36 @@ test.describe("banner — either scheme", () => {
       }
     });
   }
+
+  test("names the strip and its dismiss, and hides the strip when dismissed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("region", { name: "Announcement" })).toBeVisible();
+
+    const dismiss = defaultButton(page, DISMISS);
+    await expect(dismiss).toBeVisible();
+    await dismiss.click();
+    await expect(block.getByRole("region", { name: "Announcement" })).toHaveCount(0);
+    expect(
+      await block.evaluate((el) => (el as HTMLElement).offsetHeight),
+      "a dismissed strip takes no space",
+    ).toBe(0);
+  });
+
+  test("announces the loading strip once, not each skeleton", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the announcement");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(":scope > div")].every(
+        (row) => row.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -393,38 +423,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test("names the strip and its dismiss, and hides the strip when dismissed", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("region", { name: "Announcement" })).toBeVisible();
-
-      const dismiss = defaultButton(page, DISMISS);
-      await expect(dismiss).toBeVisible();
-      await dismiss.click();
-      await expect(block.getByRole("region", { name: "Announcement" })).toHaveCount(0);
-      expect(
-        await block.evaluate((el) => (el as HTMLElement).offsetHeight),
-        "a dismissed strip takes no space",
-      ).toBe(0);
-    });
-
-    test("announces the loading strip once, not each skeleton", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the announcement");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(":scope > div")].every(
-          (row) => row.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

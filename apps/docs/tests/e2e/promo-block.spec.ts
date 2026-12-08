@@ -335,6 +335,49 @@ test.describe("promo — either scheme", () => {
       }
     });
   }
+
+  test("copies the code and announces it", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    const announcer = block.locator('section [role="status"]');
+    await expect(announcer).toHaveText("");
+
+    await defaultButton(page, COPY).click();
+    await expect(announcer).toHaveText("Code copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(CODE);
+  });
+
+  test("names the bar and its dismiss, and hides the bar when dismissed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("region", { name: "Promotion" })).toBeVisible();
+
+    const dismiss = defaultButton(page, DISMISS);
+    await expect(dismiss).toBeVisible();
+    await dismiss.click();
+    await expect(block.getByRole("region", { name: "Promotion" })).toHaveCount(0);
+    expect(
+      await block.evaluate((el) => (el as HTMLElement).offsetHeight),
+      "a dismissed bar takes no space",
+    ).toBe(0);
+  });
+
+  test("announces the loading bar once, not each skeleton", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the offer");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll(":scope > div")].every(
+        (row) => row.getAttribute("aria-hidden") === "true",
+      ),
+    );
+    expect(hidden).toBe(true);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -404,49 +447,6 @@ for (const scheme of ["light", "dark"] as const) {
         expect(outline.focused, `${scheme}: ${name} keyboard focus`).toBe(true);
         expect(outline.style, `${scheme}: ${name} focus ring`).not.toBe("none");
       }
-    });
-
-    test("copies the code and announces it", async ({ page, context }) => {
-      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      const announcer = block.locator('section [role="status"]');
-      await expect(announcer).toHaveText("");
-
-      await defaultButton(page, COPY).click();
-      await expect(announcer).toHaveText("Code copied");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(CODE);
-    });
-
-    test("names the bar and its dismiss, and hides the bar when dismissed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("region", { name: "Promotion" })).toBeVisible();
-
-      const dismiss = defaultButton(page, DISMISS);
-      await expect(dismiss).toBeVisible();
-      await dismiss.click();
-      await expect(block.getByRole("region", { name: "Promotion" })).toHaveCount(0);
-      expect(
-        await block.evaluate((el) => (el as HTMLElement).offsetHeight),
-        "a dismissed bar takes no space",
-      ).toBe(0);
-    });
-
-    test("announces the loading bar once, not each skeleton", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the offer");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll(":scope > div")].every(
-          (row) => row.getAttribute("aria-hidden") === "true",
-        ),
-      );
-      expect(hidden).toBe(true);
     });
   });
 }

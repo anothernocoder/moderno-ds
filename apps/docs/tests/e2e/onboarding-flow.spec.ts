@@ -226,12 +226,6 @@ test.describe("onboarding flow", () => {
     }
   });
 
-  for (const scheme of ["light", "dark"] as const) {
-    test.describe(`${scheme}`, () => {
-      test.use({ colorScheme: scheme });
-    });
-  }
-
   test("opens part-way through and greets a known reader", async ({ page }) => {
     await page.goto(PAGE, { waitUntil: "networkidle" });
     const partWay = page.locator(".preview-panel--demo").nth(1);

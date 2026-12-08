@@ -626,6 +626,135 @@ test.describe("product-details — either scheme", () => {
     await expect(block.getByRole("heading", { level: 2 })).toHaveText(NAME);
     await expect(block.getByRole("button", { name: "Add to cart" })).toBeEnabled();
   });
+
+  test("pages through the photos and opens a tab", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    const indicators = block.locator('[data-scope="carousel"][data-part="indicator"]');
+    const prev = block.getByRole("button", { name: "Previous slide" });
+    const next = block.getByRole("button", { name: "Next slide" });
+
+    await expect(indicators.nth(0)).toHaveAttribute("data-current", "");
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect(indicators.nth(1)).toHaveAttribute("data-current", "");
+    await expect(block.getByRole("img", { name: ALTS[1]! })).toBeInViewport();
+    await indicators.nth(3).click();
+    await expect(indicators.nth(3)).toHaveAttribute("data-current", "");
+    await expect(next).toBeDisabled();
+
+    await block.getByRole("tab", { name: "Care" }).click();
+    await expect(block.getByRole("tabpanel")).toHaveText(CARE);
+  });
+
+  test("reports the chosen options and quantity, then shows Adding", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    const added = page.locator('[data-demo-state="default"] [data-demo-added]');
+    const add = block.getByRole("button", { name: "Add to cart" });
+
+    // The defaults: the first value left of each option, and one.
+    await add.click();
+    await expect(block.getByRole("button", { name: "Adding" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await expect(block.getByRole("button", { name: "Adding" })).toBeDisabled();
+    await expect(added).toHaveText("Added: 1 × sage, 250");
+    await expect(add).toBeEnabled();
+
+    // A sold-out value cannot be picked.
+    await expect(block.getByRole("radio", { name: /Charcoal/ })).toBeDisabled();
+
+    // Another colour and size, and three of them.
+    await block.getByText("Oat", { exact: true }).click();
+    await block.getByText("350 ml", { exact: true }).click();
+    await expect(block.getByRole("radio", { name: "Oat" })).toBeChecked();
+    const quantity = block.getByRole("spinbutton", { name: "Quantity" });
+    await block.getByRole("button", { name: /increment/i }).click();
+    // The increment writes "2" into the box a frame later; filling before
+    // then appends to it ("23") instead of replacing it.
+    await expect(quantity).toHaveValue("2");
+    await quantity.fill("3");
+    await add.click();
+    await expect(added).toHaveText("Added: 3 × oat, 350");
+
+    // Nothing outside 1..99, and no fraction: the box moves back into range
+    // on blur, and that is what is reported.
+    await quantity.fill("0");
+    await quantity.blur();
+    await expect(quantity).toHaveValue("1");
+    await add.click();
+    await expect(added).toHaveText("Added: 1 × oat, 350");
+    await quantity.fill("150");
+    await quantity.blur();
+    await expect(quantity).toHaveValue("99");
+    await add.click();
+    await expect(added).toHaveText("Added: 99 × oat, 350");
+    await quantity.selectText();
+    await quantity.pressSequentially("1.5");
+    await expect(quantity).toHaveValue("15");
+    await add.click();
+    await expect(added).toHaveText("Added: 15 × oat, 350");
+  });
+
+  test("keeps the disabled options and button out of reach, and the gallery working", async ({
+    page,
+  }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
+    for (const name of ["Sage", "Oat", "250 ml"]) {
+      await expect(block.getByRole("radio", { name })).toBeDisabled();
+    }
+    await expect(block.getByRole("spinbutton", { name: "Quantity" })).toBeDisabled();
+    const add = block.getByRole("button", { name: "Add to cart" });
+    await expect(add).toBeDisabled();
+    await add.evaluate((el) => (el as HTMLElement).focus());
+    await expect(add).not.toBeFocused();
+
+    // Reading stays open: the gallery pages and the tabs switch.
+    await block.getByRole("button", { name: "Next slide" }).click();
+    await expect(
+      block.locator('[data-scope="carousel"][data-part="indicator"]').nth(1),
+    ).toHaveAttribute("data-current", "");
+    await block.getByRole("tab", { name: "Care" }).click();
+    await expect(block.getByRole("tabpanel")).toHaveText(CARE);
+  });
+
+  test("announces the loading placeholders once and the failed load as an alert", async ({
+    page,
+  }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading the product");
+    const hidden = await region.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("puts the product in the page outline", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(NAME);
+    await expect(block.getByRole("region", { name: `Photos of ${NAME}` })).toBeVisible();
+    await expect(block.getByRole("radiogroup", { name: "Colour" })).toBeVisible();
+    await expect(block.getByRole("radiogroup", { name: "Size" })).toBeVisible();
+    await expect(block.getByRole("tablist", { name: `About ${NAME}` })).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -728,135 +857,6 @@ for (const scheme of ["light", "dark"] as const) {
       const tabRing = await details.evaluate(ring);
       expect(tabRing.focused, `${scheme}: keyboard focus on a tab`).toBe(true);
       expect(tabRing.style, `${scheme}: focus ring on a tab`).not.toBe("none");
-    });
-
-    test("pages through the photos and opens a tab", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      const indicators = block.locator('[data-scope="carousel"][data-part="indicator"]');
-      const prev = block.getByRole("button", { name: "Previous slide" });
-      const next = block.getByRole("button", { name: "Next slide" });
-
-      await expect(indicators.nth(0)).toHaveAttribute("data-current", "");
-      await expect(prev).toBeDisabled();
-      await next.click();
-      await expect(indicators.nth(1)).toHaveAttribute("data-current", "");
-      await expect(block.getByRole("img", { name: ALTS[1]! })).toBeInViewport();
-      await indicators.nth(3).click();
-      await expect(indicators.nth(3)).toHaveAttribute("data-current", "");
-      await expect(next).toBeDisabled();
-
-      await block.getByRole("tab", { name: "Care" }).click();
-      await expect(block.getByRole("tabpanel")).toHaveText(CARE);
-    });
-
-    test("reports the chosen options and quantity, then shows Adding", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      const added = page.locator('[data-demo-state="default"] [data-demo-added]');
-      const add = block.getByRole("button", { name: "Add to cart" });
-
-      // The defaults: the first value left of each option, and one.
-      await add.click();
-      await expect(block.getByRole("button", { name: "Adding" })).toHaveAttribute(
-        "aria-busy",
-        "true",
-      );
-      await expect(block.getByRole("button", { name: "Adding" })).toBeDisabled();
-      await expect(added).toHaveText("Added: 1 × sage, 250");
-      await expect(add).toBeEnabled();
-
-      // A sold-out value cannot be picked.
-      await expect(block.getByRole("radio", { name: /Charcoal/ })).toBeDisabled();
-
-      // Another colour and size, and three of them.
-      await block.getByText("Oat", { exact: true }).click();
-      await block.getByText("350 ml", { exact: true }).click();
-      await expect(block.getByRole("radio", { name: "Oat" })).toBeChecked();
-      const quantity = block.getByRole("spinbutton", { name: "Quantity" });
-      await block.getByRole("button", { name: /increment/i }).click();
-      // The increment writes "2" into the box a frame later; filling before
-      // then appends to it ("23") instead of replacing it.
-      await expect(quantity).toHaveValue("2");
-      await quantity.fill("3");
-      await add.click();
-      await expect(added).toHaveText("Added: 3 × oat, 350");
-
-      // Nothing outside 1..99, and no fraction: the box moves back into range
-      // on blur, and that is what is reported.
-      await quantity.fill("0");
-      await quantity.blur();
-      await expect(quantity).toHaveValue("1");
-      await add.click();
-      await expect(added).toHaveText("Added: 1 × oat, 350");
-      await quantity.fill("150");
-      await quantity.blur();
-      await expect(quantity).toHaveValue("99");
-      await add.click();
-      await expect(added).toHaveText("Added: 99 × oat, 350");
-      await quantity.selectText();
-      await quantity.pressSequentially("1.5");
-      await expect(quantity).toHaveValue("15");
-      await add.click();
-      await expect(added).toHaveText("Added: 15 × oat, 350");
-    });
-
-    test("keeps the disabled options and button out of reach, and the gallery working", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const block = page.locator(`[data-demo-state="disabled"] ${BLOCK}`);
-      for (const name of ["Sage", "Oat", "250 ml"]) {
-        await expect(block.getByRole("radio", { name })).toBeDisabled();
-      }
-      await expect(block.getByRole("spinbutton", { name: "Quantity" })).toBeDisabled();
-      const add = block.getByRole("button", { name: "Add to cart" });
-      await expect(add).toBeDisabled();
-      await add.evaluate((el) => (el as HTMLElement).focus());
-      await expect(add).not.toBeFocused();
-
-      // Reading stays open: the gallery pages and the tabs switch.
-      await block.getByRole("button", { name: "Next slide" }).click();
-      await expect(
-        block.locator('[data-scope="carousel"][data-part="indicator"]').nth(1),
-      ).toHaveAttribute("data-current", "");
-      await block.getByRole("tab", { name: "Care" }).click();
-      await expect(block.getByRole("tabpanel")).toHaveText(CARE);
-    });
-
-    test("announces the loading placeholders once and the failed load as an alert", async ({
-      page,
-    }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const region = page.locator(`[data-demo-state="loading"] ${BLOCK} [role="status"]`);
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading the product");
-      const hidden = await region.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
-    });
-
-    test("puts the product in the page outline", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(NAME);
-      await expect(block.getByRole("region", { name: `Photos of ${NAME}` })).toBeVisible();
-      await expect(block.getByRole("radiogroup", { name: "Colour" })).toBeVisible();
-      await expect(block.getByRole("radiogroup", { name: "Size" })).toBeVisible();
-      await expect(block.getByRole("tablist", { name: `About ${NAME}` })).toBeVisible();
     });
   });
 }

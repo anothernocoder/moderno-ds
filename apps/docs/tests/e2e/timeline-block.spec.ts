@@ -251,12 +251,6 @@ test.describe("timeline — either scheme", () => {
   }
 });
 
-for (const scheme of ["light", "dark"] as const) {
-  test.describe(`timeline — ${scheme}`, () => {
-    test.use({ colorScheme: scheme });
-  });
-}
-
 test.describe("timeline — playback", () => {
   test("Play and Pause report, and the app's clock moves the time", async ({ page }) => {
     await openPage(page);

@@ -529,6 +529,52 @@ test.describe("reviews — either scheme", () => {
     );
     await expect(block.getByRole("progressbar")).toHaveCount(BAR_LABELS.length);
   });
+
+  test('keeps a disabled "Write a review" out of reach', async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "disabled");
+    const button = page
+      .locator(`[data-demo-state="disabled"] ${BLOCK}`)
+      .getByRole("button", { name: WRITE });
+    await expect(button).toBeDisabled();
+
+    // A disabled button takes no focus, so the keyboard skips it.
+    await button.evaluate((el) => (el as HTMLElement).focus());
+    await expect(button).not.toBeFocused();
+  });
+
+  test("puts its heading in the page outline as an h2", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "default");
+    const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
+    await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
+    await expect(block.getByRole("img", { name: RATINGS[1] })).toHaveCount(1);
+    await expect(block.getByRole("progressbar", { name: BAR_LABELS[0] })).toHaveAttribute(
+      "aria-valuenow",
+      "65",
+    );
+  });
+
+  test("announces the loading reviews once and the failed load as an alert", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await showState(page, "loading");
+    const block = page.locator(`[data-demo-state="loading"] ${BLOCK}`);
+    await expect(block.locator('[role="status"]')).toHaveCount(1);
+    const region = block.locator('[role="status"]');
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(region).toContainText("Loading reviews");
+    const hidden = await block.evaluate((el) =>
+      [...el.querySelectorAll('[data-scope="skeleton"]')].every(
+        (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
+      ),
+    );
+    expect(hidden).toBe(true);
+
+    await showState(page, "error");
+    const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
+    await expect(alert).toContainText(ERROR);
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -601,52 +647,6 @@ for (const scheme of ["light", "dark"] as const) {
       }));
       expect(outline.focused, `${scheme}: keyboard focus`).toBe(true);
       expect(outline.style, `${scheme}: focus ring`).not.toBe("none");
-    });
-
-    test('keeps a disabled "Write a review" out of reach', async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "disabled");
-      const button = page
-        .locator(`[data-demo-state="disabled"] ${BLOCK}`)
-        .getByRole("button", { name: WRITE });
-      await expect(button).toBeDisabled();
-
-      // A disabled button takes no focus, so the keyboard skips it.
-      await button.evaluate((el) => (el as HTMLElement).focus());
-      await expect(button).not.toBeFocused();
-    });
-
-    test("puts its heading in the page outline as an h2", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "default");
-      const block = page.locator(`[data-demo-state="default"] ${BLOCK}`);
-      await expect(block.getByRole("heading", { level: 2 })).toHaveText(HEADING);
-      await expect(block.getByRole("img", { name: RATINGS[1] })).toHaveCount(1);
-      await expect(block.getByRole("progressbar", { name: BAR_LABELS[0] })).toHaveAttribute(
-        "aria-valuenow",
-        "65",
-      );
-    });
-
-    test("announces the loading reviews once and the failed load as an alert", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await showState(page, "loading");
-      const block = page.locator(`[data-demo-state="loading"] ${BLOCK}`);
-      await expect(block.locator('[role="status"]')).toHaveCount(1);
-      const region = block.locator('[role="status"]');
-      await expect(region).toHaveAttribute("aria-busy", "true");
-      await expect(region).toContainText("Loading reviews");
-      const hidden = await block.evaluate((el) =>
-        [...el.querySelectorAll('[data-scope="skeleton"]')].every(
-          (placeholder) => placeholder.closest('[aria-hidden="true"]') !== null,
-        ),
-      );
-      expect(hidden).toBe(true);
-
-      await showState(page, "error");
-      const alert = page.locator(`[data-demo-state="error"] ${BLOCK} [role="alert"]`);
-      await expect(alert).toContainText(ERROR);
-      await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
     });
   });
 }

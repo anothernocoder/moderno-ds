@@ -266,74 +266,71 @@ test.describe("profile-setup — either scheme", () => {
       }
     });
   }
+
+  test("renders each state it is handed", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+
+    const read = async (tab: Tab) => {
+      await showTab(page, tab);
+      const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
+      return {
+        root,
+        image: root.locator("[data-part='image']:not([hidden])"),
+        upload: root.getByRole("button", { name: /upload|change photo|uploading/i }),
+        remove: root.getByRole("button", { name: "Remove" }),
+        save: root.locator("button[type='submit']"),
+        alerts: root.getByRole("alert"),
+      };
+    };
+
+    // Default: initials in the avatar, a hint-described upload button, one file input.
+    const initial = await read("tablet");
+    await expect(initial.root.locator("[data-part='fallback']")).toHaveText("AL");
+    await expect(initial.upload).toHaveText("Upload photo");
+    await expect(initial.upload).toHaveAccessibleDescription(
+      "Shown next to your name. A square PNG or JPG works best.",
+    );
+    await expect(initial.remove).toHaveCount(0);
+    await expect(initial.root.locator("input[type='file']")).toHaveCount(1);
+
+    // With a photo: the image shows, and the reader can change or remove it.
+    const photo = await read("photo");
+    await expect(photo.image).toHaveCount(1);
+    await expect(photo.upload).toHaveText("Change photo");
+    await expect(photo.remove).toBeEnabled();
+
+    // Uploading: the upload button is busy and inert.
+    const uploading = await read("uploading");
+    await expect(uploading.upload).toHaveAttribute("aria-busy", "true");
+    await expect(uploading.upload).toBeDisabled();
+    await expect(uploading.save).toBeEnabled();
+
+    // A rejected photo explains itself; the form is untouched.
+    const photoError = await read("photo-error");
+    await expect(photoError.alerts).toHaveCount(1);
+    await expect(photoError.alerts).toContainText("5 MB");
+
+    // A failed save: the form alert and the invalid field.
+    const error = await read("error");
+    await expect(error.root.locator("[name='fullName']")).toHaveAttribute("aria-invalid", "true");
+    await expect(error.root.locator("[name='email']")).not.toHaveAttribute("aria-invalid", "true");
+
+    // Saving: everything inert, the save button busy.
+    const loading = await read("loading");
+    await expect(loading.save).toHaveAttribute("aria-busy", "true");
+    await expect(loading.upload).toBeDisabled();
+    await expect(loading.remove).toBeDisabled();
+
+    // Empty: no initials, a person glyph in their place.
+    const empty = await read("empty");
+    await expect(empty.root.locator("[data-part='fallback'] svg")).toHaveCount(1);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`profile-setup — ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-
-    test("renders each state it is handed", async ({ page }) => {
-      await page.goto(PAGE, { waitUntil: "networkidle" });
-      await hydrated(page);
-
-      const read = async (tab: Tab) => {
-        await showTab(page, tab);
-        const root = page.locator(`[data-demo-state="${tab}"] ${ROOT}`);
-        return {
-          root,
-          image: root.locator("[data-part='image']:not([hidden])"),
-          upload: root.getByRole("button", { name: /upload|change photo|uploading/i }),
-          remove: root.getByRole("button", { name: "Remove" }),
-          save: root.locator("button[type='submit']"),
-          alerts: root.getByRole("alert"),
-        };
-      };
-
-      // Default: initials in the avatar, a hint-described upload button, one file input.
-      const initial = await read("tablet");
-      await expect(initial.root.locator("[data-part='fallback']")).toHaveText("AL");
-      await expect(initial.upload).toHaveText("Upload photo");
-      await expect(initial.upload).toHaveAccessibleDescription(
-        "Shown next to your name. A square PNG or JPG works best.",
-      );
-      await expect(initial.remove).toHaveCount(0);
-      await expect(initial.root.locator("input[type='file']")).toHaveCount(1);
-
-      // With a photo: the image shows, and the reader can change or remove it.
-      const photo = await read("photo");
-      await expect(photo.image).toHaveCount(1);
-      await expect(photo.upload).toHaveText("Change photo");
-      await expect(photo.remove).toBeEnabled();
-
-      // Uploading: the upload button is busy and inert.
-      const uploading = await read("uploading");
-      await expect(uploading.upload).toHaveAttribute("aria-busy", "true");
-      await expect(uploading.upload).toBeDisabled();
-      await expect(uploading.save).toBeEnabled();
-
-      // A rejected photo explains itself; the form is untouched.
-      const photoError = await read("photo-error");
-      await expect(photoError.alerts).toHaveCount(1);
-      await expect(photoError.alerts).toContainText("5 MB");
-
-      // A failed save: the form alert and the invalid field.
-      const error = await read("error");
-      await expect(error.root.locator("[name='fullName']")).toHaveAttribute("aria-invalid", "true");
-      await expect(error.root.locator("[name='email']")).not.toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-
-      // Saving: everything inert, the save button busy.
-      const loading = await read("loading");
-      await expect(loading.save).toHaveAttribute("aria-busy", "true");
-      await expect(loading.upload).toBeDisabled();
-      await expect(loading.remove).toBeDisabled();
-
-      // Empty: no initials, a person glyph in their place.
-      const empty = await read("empty");
-      await expect(empty.root.locator("[data-part='fallback'] svg")).toHaveCount(1);
-    });
 
     for (const theme of THEMES) {
       test(`clears AA contrast on every text it paints in ${theme.name}`, async ({ page }) => {
