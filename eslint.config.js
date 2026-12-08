@@ -121,6 +121,8 @@ export default tseslint.config(
     },
     rules: {
       "moderno-e2e/scheme-loop-color-only": "error",
+      "moderno-e2e/theme-loop-color-only": "error",
+      "moderno-e2e/width-loop-layout-only": "error",
     },
   },
   prettier,
