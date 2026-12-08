@@ -1,5 +1,12 @@
 # @moderno-ui/docs
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [2074df1]
+  - @moderno-ui/cli@0.4.1
+
 ## 0.0.2
 
 ### Patch Changes

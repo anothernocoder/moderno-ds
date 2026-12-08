@@ -1,5 +1,11 @@
 # @moderno-ui/cli
 
+## 0.4.1
+
+### Patch Changes
+
+- 2074df1: `moderno add` no longer resets a dependency the consumer edited: adding a block or screen keeps an installed dependency whose files changed, reports those files as kept, and leaves it to `moderno update`. `moderno update` now records the files it rewrote even when it keeps an edited one, so the next update no longer reports untouched files as locally edited.
+
 ## 0.4.0
 
 ### Minor Changes
