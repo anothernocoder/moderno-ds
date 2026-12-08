@@ -8,13 +8,15 @@ import {
 } from "@ark-ui/react";
 import type { Color, ColorPickerRootProps } from "@ark-ui/react";
 import {
-  COLOR_PICKER_DEFAULT_VALUE,
   COLOR_PICKER_TRANSLATIONS,
   colorPickerRecipe,
   colorPickerSwatches,
+  formatHexColor,
   parseHexColor,
   partAttrs,
+  resolveControlledColor,
   supportsEyeDropper,
+  toColorPickerColor,
   type ColorPickerSize,
   type ColorPickerTranslations,
 } from "@moderno-ui/core";
@@ -61,20 +63,6 @@ export interface ColorPickerProps extends Omit<
   translations?: Partial<ColorPickerTranslations>;
 }
 
-/** The picker's value as it reports it: `#RRGGBB`, or `#RRGGBBAA` with `alpha` while see-through. */
-function hexOf(color: Color, alpha: boolean): string {
-  return parseHexColor(color.toString("hexa"), { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
-}
-
-/**
- * A hex string as Ark's colour. HSB, the model the area and the hue slider
- * draw, so a hue survives a trip through grey. Not a hex colour: black.
- */
-function colorOf(hex: string | undefined, alpha: boolean): Color {
-  const parsed = parseHexColor(hex ?? "", { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
-  return parseColor(parsed).toFormat("hsba");
-}
-
 /** Whether the browser can pick from the screen; false until mounted, as on the server. */
 function useEyeDropperSupport(): boolean {
   const [supported, setSupported] = useState(false);
@@ -98,7 +86,7 @@ function ColorPickerTrigger({
   valueTextId?: string;
   describedBy?: string;
 }) {
-  const hex = hexOf(useColorPickerContext().value, alpha);
+  const hex = formatHexColor(useColorPickerContext().value, { alpha });
   const description = [valueTextId, describedBy].filter(Boolean).join(" ") || undefined;
   return (
     <ArkColorPicker.Trigger aria-label={`${label} ${hex}`} aria-describedby={description}>
@@ -126,11 +114,11 @@ function ColorPickerHexInput({
 }) {
   const colorPicker = useColorPickerContext();
   const [draft, setDraft] = useState<string | null>(null);
-  const hex = hexOf(colorPicker.value, alpha);
+  const hex = formatHexColor(colorPicker.value, { alpha });
 
   function commit() {
     const next = parseHexColor(draft ?? "", { alpha });
-    if (next && next !== hex) colorPicker.setValue(colorOf(next, alpha));
+    if (next && next !== hex) colorPicker.setValue(toColorPickerColor(next, parseColor, { alpha }));
     setDraft(null);
   }
 
@@ -159,7 +147,7 @@ function ColorPickerHexInput({
 /** Submits the colour's hex with a form. */
 function ColorPickerHiddenInput({ alpha, name }: { alpha: boolean; name: string }) {
   const colorPicker = useColorPickerContext();
-  return <input type="hidden" name={name} value={hexOf(colorPicker.value, alpha)} />;
+  return <input type="hidden" name={name} value={formatHexColor(colorPicker.value, { alpha })} />;
 }
 
 /** An eyedropper glyph for the button that picks from the screen. */
@@ -210,17 +198,11 @@ export function ColorPicker({
   const labels = { ...COLOR_PICKER_TRANSLATIONS, ...translations };
   const field = useFieldContext();
   const eyeDropper = useEyeDropperSupport();
-  const [initialColor] = useState(() => colorOf(defaultValue, alpha));
+  const [initialColor] = useState(() => toColorPickerColor(defaultValue, parseColor, { alpha }));
   // The last colour Ark reported. A controlled `value` that is still its
   // hex hands Ark that same colour back, so the hue and the area's position
   // survive the round trip through a hex string.
   const reported = useRef<Color | null>(null);
-
-  function controlledColor(hex: string): Color {
-    const last = reported.current;
-    if (last && hexOf(last, alpha) === parseHexColor(hex, { alpha })) return last;
-    return colorOf(hex, alpha);
-  }
 
   const valueTextId = field ? `${field.ids.control}:value` : undefined;
 
@@ -230,11 +212,15 @@ export function ColorPicker({
       {...colorPickerRecipe({ size })}
       ids={field ? { label: field.ids.label, trigger: field.ids.control } : undefined}
       positioning={{ placement: "bottom-start", ...positioning }}
-      value={value === undefined ? undefined : controlledColor(value)}
+      value={
+        value === undefined
+          ? undefined
+          : resolveControlledColor(value, reported.current, parseColor, { alpha })
+      }
       defaultValue={initialColor}
       onValueChange={(details) => {
         reported.current = details.value;
-        onValueChange?.({ value: hexOf(details.value, alpha) });
+        onValueChange?.({ value: formatHexColor(details.value, { alpha }) });
       }}
     >
       <ArkColorPicker.Control>

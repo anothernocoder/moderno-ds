@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { drawerRecipe } from "../../src/recipes/drawer.js";
+import { DRAWER_SCOPE, drawerRecipe } from "../../src/recipes/drawer.js";
 
 describe("drawerRecipe", () => {
+  it("exports the drawer scope attribute", () => {
+    expect(DRAWER_SCOPE).toEqual({ "data-scope": "drawer" });
+  });
+
   it("defaults to the right edge", () => {
     expect(drawerRecipe()).toEqual({ "data-placement": "right" });
   });

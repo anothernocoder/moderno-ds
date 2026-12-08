@@ -17,7 +17,7 @@ import type {
   DialogRootProps,
   DialogRootProviderProps,
 } from "@ark-ui/vue";
-import { drawerRecipe, type DrawerPlacement } from "@moderno-ui/core";
+import { DRAWER_SCOPE, drawerRecipe, type DrawerPlacement } from "@moderno-ui/core";
 
 export type { DrawerPlacement } from "@moderno-ui/core";
 
@@ -56,9 +56,6 @@ export type {
   DialogCloseTriggerProps as DrawerCloseTriggerProps,
   DialogOpenChangeDetails as DrawerOpenChangeDetails,
 } from "@ark-ui/vue";
-
-/** Every part a Drawer renders is Ark's Dialog part under the "drawer" scope. */
-const DRAWER_SCOPE = { "data-scope": "drawer" } as const;
 
 /** The placement a Root picked, read by its Positioner and Content: Ark's Root renders no element. */
 const DRAWER_PLACEMENT: InjectionKey<() => DrawerPlacement | undefined> =

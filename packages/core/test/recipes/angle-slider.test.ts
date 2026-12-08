@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   angleFromInput,
   angleSliderChangeDetails,
+  angleSliderPageDirection,
   angleSliderPageValue,
   angleSliderRecipe,
   angleSliderValueText,
@@ -61,6 +62,12 @@ describe("angle arithmetic", () => {
     expect(resolveAngle(50, { marks: [0, 90] })).toBe(50);
     expect(resolveAngle(50, { marks: [0, 90], snapToMarks: true })).toBe(90);
     expect(resolveAngle(50, { marks: [], snapToMarks: true })).toBe(50);
+  });
+
+  it("maps PageUp and PageDown to page directions and ignores other keys", () => {
+    expect(angleSliderPageDirection("PageUp")).toBe(1);
+    expect(angleSliderPageDirection("PageDown")).toBe(-1);
+    expect(angleSliderPageDirection("ArrowUp")).toBeUndefined();
   });
 
   it("turns 15° a page, or the whole steps covering it, within 0° and the last step", () => {

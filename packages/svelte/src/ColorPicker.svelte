@@ -21,13 +21,15 @@
   } from "@ark-ui/svelte";
   import type { ColorPickerColor as Color } from "@ark-ui/svelte";
   import {
-    COLOR_PICKER_DEFAULT_VALUE,
     COLOR_PICKER_TRANSLATIONS,
     colorPickerRecipe,
     colorPickerSwatches,
+    formatHexColor,
     parseHexColor,
     partAttrs,
+    resolveControlledColor,
     supportsEyeDropper,
+    toColorPickerColor,
   } from "@moderno-ui/core";
   import type { ColorPickerProps } from "./color-picker-props.js";
 
@@ -44,20 +46,6 @@
     positioning,
     ...rest
   }: ColorPickerProps = $props();
-
-  /** The picker's value as it reports it: `#RRGGBB`, or `#RRGGBBAA` with `alpha` while see-through. */
-  function hexOf(color: Color): string {
-    return parseHexColor(color.toString("hexa"), { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
-  }
-
-  /**
-   * A hex string as Ark's colour. HSB, the model the area and the hue slider
-   * draw, so a hue survives a trip through grey. Not a hex colour: black.
-   */
-  function colorOf(hex: string | undefined): Color {
-    const parsed = parseHexColor(hex ?? "", { alpha }) ?? COLOR_PICKER_DEFAULT_VALUE;
-    return parseColor(parsed).toFormat("hsba");
-  }
 
   const labels = $derived({ ...COLOR_PICKER_TRANSLATIONS, ...translations });
   const field = useFieldContext();
@@ -77,16 +65,12 @@
 
   // Read once: the colour an uncontrolled picker starts on.
   // svelte-ignore state_referenced_locally
-  const initialColor = colorOf(defaultValue);
+  const initialColor = toColorPickerColor(defaultValue, parseColor, { alpha });
   // The last colour Ark reported. A bound value that is still its hex hands
   // Ark that same colour back, so the hue and the area's position survive the
-  // round trip through a hex string.
-  let reported: Color | null = null;
-
-  function boundColor(hex: string): Color {
-    if (reported && hexOf(reported) === parseHexColor(hex, { alpha })) return reported;
-    return colorOf(hex);
-  }
+  // round trip through a hex string. Held on a plain box so reading it in the
+  // template doesn't trigger a Svelte `non_reactive_update` warning.
+  const reported: { current: Color | null } = { current: null };
 
   // The hex box's draft: what is typed stays a draft until Enter or blur.
   let draft = $state<string | null>(null);
@@ -97,7 +81,9 @@
    */
   function commit(setValue: (color: Color) => void, current: Color) {
     const next = parseHexColor(draft ?? "", { alpha });
-    if (next && next !== hexOf(current)) setValue(colorOf(next));
+    if (next && next !== formatHexColor(current, { alpha })) {
+      setValue(toColorPickerColor(next, parseColor, { alpha }));
+    }
     draft = null;
   }
 </script>
@@ -125,11 +111,13 @@
   {...colorPickerRecipe({ size })}
   ids={fieldState ? { label: fieldState.ids.label, trigger: fieldState.ids.control } : undefined}
   positioning={{ placement: "bottom-start", ...positioning }}
-  value={value === undefined ? undefined : boundColor(value)}
+  value={value === undefined
+    ? undefined
+    : resolveControlledColor(value, reported.current, parseColor, { alpha })}
   defaultValue={initialColor}
   onValueChange={(details) => {
-    reported = details.value;
-    const hex = hexOf(details.value);
+    reported.current = details.value;
+    const hex = formatHexColor(details.value, { alpha });
     value = hex;
     onValueChange?.({ value: hex });
   }}
@@ -138,12 +126,12 @@
     <ArkColorPicker.Context>
       {#snippet render(colorPicker)}
         <ArkColorPicker.Trigger
-          aria-label={`${labels.trigger} ${hexOf(colorPicker().value)}`}
+          aria-label={`${labels.trigger} ${formatHexColor(colorPicker().value, { alpha })}`}
           aria-describedby={description}
         >
           <ArkColorPicker.ValueSwatch />
           <ArkColorPicker.ValueText id={valueTextId}>
-            {hexOf(colorPicker().value)}
+            {formatHexColor(colorPicker().value, { alpha })}
           </ArkColorPicker.ValueText>
         </ArkColorPicker.Trigger>
       {/snippet}
@@ -176,7 +164,7 @@
               spellcheck={false}
               disabled={rest.disabled ?? fieldState?.disabled}
               readonly={rest.readOnly ?? fieldState?.readOnly}
-              value={draft ?? hexOf(colorPicker().value)}
+              value={draft ?? formatHexColor(colorPicker().value, { alpha })}
               oninput={(event) => (draft = event.currentTarget.value)}
               onfocus={(event) => event.currentTarget.select()}
               onblur={() => commit(colorPicker().setValue, colorPicker().value)}
@@ -208,7 +196,7 @@
   {#if name}
     <ArkColorPicker.Context>
       {#snippet render(colorPicker)}
-        <input type="hidden" {name} value={hexOf(colorPicker().value)} />
+        <input type="hidden" {name} value={formatHexColor(colorPicker().value, { alpha })} />
       {/snippet}
     </ArkColorPicker.Context>
   {/if}

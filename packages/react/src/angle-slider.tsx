@@ -21,6 +21,7 @@ import {
   angleFromInput,
   angleSliderChangeDetails,
   angleSliderInputFormat,
+  angleSliderPageDirection,
   angleSliderPageValue,
   angleSliderRecipe,
   angleSliderValueText,
@@ -141,9 +142,6 @@ function AngleSliderRoot({
   );
 }
 
-/** Page Up turns the dial forward, Page Down back. */
-const PAGE_KEYS: Record<string, 1 | -1> = { PageUp: 1, PageDown: -1 };
-
 /**
  * AngleSlider.Thumb, Ark's slider handle, with two additions made through
  * the Ark API: `aria-valuetext` says the angle in degrees, and Page Up / Page
@@ -155,7 +153,7 @@ function AngleSliderThumb({ onKeyDown, ...props }: AngleSliderThumbProps) {
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
-    const direction = PAGE_KEYS[event.key];
+    const direction = angleSliderPageDirection(event.key);
     if (event.defaultPrevented || !direction || settings.disabled || settings.readOnly) return;
     event.preventDefault();
     const next = angleSliderPageValue(angleSlider.value, settings.step, direction);
