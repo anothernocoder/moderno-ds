@@ -29,8 +29,44 @@ jobs:
           node-version-file: .tool-versions
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format
+      - name: ESLint (hygiene, size/complexity ratchets, e2e loop guards)
+        run: pnpm lint
+      - name: Prettier format check
+        run: pnpm format
+
+  # Fails a PR that changes behavior files under `packages/*/src` without also
+  # touching a test file, unless the PR carries the `no-test-needed` label.
+  tests-changed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: Require tests for packages/*/src behavior changes
+        if: github.event_name == 'pull_request'
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: >-
+          node --experimental-strip-types tooling/ci-guards/src/bin-tests-changed.ts
+          --base ${{ github.event.pull_request.base.sha }}
+          --head ${{ github.event.pull_request.head.sha }}
+      - name: Skip on non-PR push
+        if: github.event_name != 'pull_request'
+        run: echo "PR-only guard; already enforced on the pull request before merge."
+
+  # Lightweight prose simplicity and compact example check over MDX docs.
+  docs-simplicity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: Check docs prose simplicity and example sizes
+        run: node --experimental-strip-types apps/docs/scripts/check-simplicity.ts
 
   # `checks` and `test` build every package but the docs: nothing they run reads
   # apps/docs/dist, and each e2e shard builds the docs anyway, so a broken docs
@@ -47,19 +83,25 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Every generated file is committed (ADR-0009): fail before the build if
       # one is stale or was edited by hand.
-      - run: pnpm gen --check
-      - run: pnpm -r --filter '!@moderno-ui/docs' build
+      - name: Check generated files
+        run: pnpm gen --check
+      - name: Build workspace packages
+        run: pnpm -r --filter '!@moderno-ui/docs' build
       # The registry is what consumers copy: a block that hardcodes a colour or
       # a dimension never reaches them (ADR-0005, CONTRACT.md "Responsive
       # policy"). Needs the build above — the CLI runs on @moderno-ui/lint-core.
-      - run: pnpm lint:registry
+      - name: Lint registry
+        run: pnpm lint:registry
       # theme:build rewrites the committed theme outputs, so the freshness tests
       # would pass on a stale theme; a diff here is what catches it.
-      - run: pnpm theme:build
-      - run: git diff --exit-code
-      - run: pnpm docs:parity
-      - run: pnpm agent:check-drift
-      - run: pnpm typecheck
+      - name: Verify compiled themes
+        run: pnpm theme:build && git diff --exit-code
+      - name: Check docs parity
+        run: pnpm docs:parity
+      - name: Check agent drift and CLAUDE.md Rule → check table
+        run: pnpm agent:check-drift
+      - name: Typecheck
+        run: pnpm typecheck
 
   test:
     runs-on: ubuntu-latest
