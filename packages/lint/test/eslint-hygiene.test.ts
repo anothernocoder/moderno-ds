@@ -62,4 +62,29 @@ describe("eslint.config.js — hygiene rules for library and registry source", (
     expect(ids).toContain("vue/no-unused-properties");
     expect(ids).toContain("vue/no-unused-emit-declarations");
   });
+
+  it("enforces max-lines, max-lines-per-function, and complexity ratchets in packages/*/src", async () => {
+    const manyBranches = Array.from(
+      { length: 27 },
+      (_, i) => `  if (n === ${i}) return ${i};`,
+    ).join("\n");
+    const complexIds = await ruleIds(
+      "packages/core/src/example.ts",
+      `export function tooComplex(n: number) {\n${manyBranches}\n  return -1;\n}\n`,
+    );
+    expect(complexIds).toContain("complexity");
+
+    const longBody = Array.from({ length: 180 }, (_, i) => `  const v${i} = ${i};`).join("\n");
+    const longFnIds = await ruleIds(
+      "packages/core/src/example.ts",
+      `export function tooLong() {\n${longBody}\n  return 0;\n}\n`,
+    );
+    expect(longFnIds).toContain("max-lines-per-function");
+
+    const manyLines = Array.from({ length: 455 }, (_, i) => `export const c${i} = ${i};`).join(
+      "\n",
+    );
+    const longFileIds = await ruleIds("packages/core/src/example.ts", `${manyLines}\n`);
+    expect(longFileIds).toContain("max-lines");
+  });
 });

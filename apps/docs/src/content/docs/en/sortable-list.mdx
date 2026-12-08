@@ -191,7 +191,7 @@ The list moves the items; your state keeps the order. Render the items in the or
 
 In Vue, bind the order with `v-model:items`, or listen with `@reorder`. In Svelte, use `bind:items`.
 
-With `defaultItems`, the list keeps the order and hands it to its children: a function `(items) => …` in React, the default slot's `{ items }` in Vue, the `children` snippet's argument in Svelte, and a function that receives an accessor in Solid.
+With `defaultItems`, the list keeps the order and passes it to its children. React uses `(items) => …`, Vue uses the default slot's `{ items }`, Svelte uses the `children` snippet argument, and Solid receives an accessor.
 
 ### SortableList.Item
 

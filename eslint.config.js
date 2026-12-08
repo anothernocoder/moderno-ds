@@ -43,6 +43,19 @@ export default tseslint.config(
     },
   },
   {
+    // Focused files and functions ratchet for library source (CLAUDE.md).
+    // Thresholds are set just above current worst cases so they only tighten:
+    // - max-lines: 435 (packages/genui/src/react/simple-forms.tsx)
+    // - max-lines-per-function: 165 (packages/core/src/machines/sortable-list/sortable-list.connect.ts)
+    // - complexity: 25 (packages/lint/src/cli.ts:runCli)
+    files: ["packages/*/src/**"],
+    rules: {
+      "max-lines": ["error", { max: 450, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 175, skipBlankLines: true, skipComments: true }],
+      complexity: ["error", 26],
+    },
+  },
+  {
     // CLI entrypoints write diagnostics and output to stdout/stderr by design.
     files: ["packages/lint/src/bin.ts", "packages/lint/src/cli.ts", "packages/mcp/src/bin.ts"],
     rules: {
@@ -121,6 +134,8 @@ export default tseslint.config(
     },
     rules: {
       "moderno-e2e/scheme-loop-color-only": "error",
+      "moderno-e2e/theme-loop-color-only": "error",
+      "moderno-e2e/width-loop-layout-only": "error",
     },
   },
   prettier,

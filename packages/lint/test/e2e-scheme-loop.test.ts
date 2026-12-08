@@ -5,11 +5,11 @@ import { ESLint } from "eslint";
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const eslint = new ESLint({ cwd: repoRoot });
 
-async function ruleMessages(code: string) {
+async function ruleMessages(code: string, ruleId = "moderno-e2e/scheme-loop-color-only") {
   const [result] = await eslint.lintText(code, {
     filePath: "apps/docs/tests/e2e/example.spec.ts",
   });
-  return (result?.messages ?? []).filter((m) => m.ruleId === "moderno-e2e/scheme-loop-color-only");
+  return (result?.messages ?? []).filter((m) => m.ruleId === ruleId);
 }
 
 describe("eslint.config.js — moderno-e2e/scheme-loop-color-only", () => {
@@ -109,6 +109,103 @@ describe("eslint.config.js — moderno-e2e/scheme-loop-color-only", () => {
         `    await expect(page.getByRole("switch")).toHaveAccessibleName("Email");\n` +
         `  });\n` +
         `});\n`,
+    );
+    expect(messages).toEqual([]);
+  });
+});
+
+describe("eslint.config.js — moderno-e2e/theme-loop-color-only", () => {
+  const RULE = "moderno-e2e/theme-loop-color-only";
+
+  it("rejects non-colour ARIA/state tests inside a theme loop", async () => {
+    const messages = await ruleMessages(
+      `import { expect, test } from "@playwright/test";\n` +
+        `const THEMES = [{ name: "moderno", brand: undefined }, { name: "contrast", brand: "contrast" }];\n` +
+        `for (const theme of THEMES) {\n` +
+        `  test(\`clicks button in \${theme.name}\`, async ({ page }) => {\n` +
+        `    await page.goto("/en/button/");\n` +
+        `    await expect(page.getByRole("button")).toBeVisible();\n` +
+        `  });\n` +
+        `}\n`,
+      RULE,
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain("theme-independent");
+  });
+
+  it("rejects empty theme loops", async () => {
+    const messages = await ruleMessages(
+      `import { test } from "@playwright/test";\n` +
+        `for (const theme of ["moderno", "contrast"] as const) {\n` +
+        `  test.describe(\`example — \${theme}\`, () => {});\n` +
+        `}\n`,
+      RULE,
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain("empty theme loop");
+  });
+
+  it("allows colour/contrast tests inside a theme loop", async () => {
+    const messages = await ruleMessages(
+      `import { expect, test } from "@playwright/test";\n` +
+        `for (const theme of ["moderno", "contrast"] as const) {\n` +
+        `  test(\`clears AA in \${theme}\`, async ({ page }) => {\n` +
+        `    const bg = await page.locator("button").evaluate((el) => getComputedStyle(el).backgroundColor);\n` +
+        `    expect(bg).toBeTruthy();\n` +
+        `  });\n` +
+        `}\n`,
+      RULE,
+    );
+    expect(messages).toEqual([]);
+  });
+});
+
+describe("eslint.config.js — moderno-e2e/width-loop-layout-only", () => {
+  const RULE = "moderno-e2e/width-loop-layout-only";
+
+  it("rejects non-layout ARIA or colour tests inside a width loop", async () => {
+    const messages = await ruleMessages(
+      `import { expect, test } from "@playwright/test";\n` +
+        `const WIDTHS = [375, 768, 1280];\n` +
+        `for (const width of WIDTHS) {\n` +
+        `  test(\`names the button at \${width}px\`, async ({ page }) => {\n` +
+        `    await page.setViewportSize({ width, height: 900 });\n` +
+        `    await expect(page.getByRole("button")).toHaveAccessibleName("Save");\n` +
+        `  });\n` +
+        `}\n`,
+      RULE,
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain("layout-independent");
+  });
+
+  it("rejects empty width loops", async () => {
+    const messages = await ruleMessages(
+      `import { test } from "@playwright/test";\n` +
+        `const WIDTHS = [375, 768, 1280];\n` +
+        `for (const width of WIDTHS) {\n` +
+        `  test.describe(\`at \${width}px\`, () => {});\n` +
+        `}\n`,
+      RULE,
+    );
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain("empty width loop");
+  });
+
+  it("allows layout and geometry assertions inside a width loop (including via helpers)", async () => {
+    const messages = await ruleMessages(
+      `import { expect, test, type Page } from "@playwright/test";\n` +
+        `const WIDTHS = [375, 768, 1280];\n` +
+        `async function measureBox(page: Page) {\n` +
+        `  return page.locator("section").evaluate((el) => el.getBoundingClientRect().width);\n` +
+        `}\n` +
+        `for (const width of WIDTHS) {\n` +
+        `  test(\`lays out at \${width}px\`, async ({ page }) => {\n` +
+        `    await page.setViewportSize({ width, height: 900 });\n` +
+        `    expect(await measureBox(page)).toBeGreaterThan(0);\n` +
+        `  });\n` +
+        `}\n`,
+      RULE,
     );
     expect(messages).toEqual([]);
   });
