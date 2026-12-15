@@ -63,6 +63,9 @@ things changed:
 
 ## Contributing
 
-Start with [CONTEXT.md](CONTEXT.md) for the vocabulary and
-[docs/adr](docs/adr) for the decisions. [CLAUDE.md](CLAUDE.md) has the rules
-for adding or changing a component.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, development conventions,
+validation and pull requests.
+
+## License
+
+[MIT](LICENSE) © 2026 Hector Suarez.
