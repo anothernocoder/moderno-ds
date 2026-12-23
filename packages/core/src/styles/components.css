@@ -277,7 +277,7 @@
      literal, so a theme re-maps it like everything else. */
   [data-scope="alert"][data-part="description"] {
     font-size: var(--text-ui-md);
-    line-height: 1.5;
+    line-height: var(--leading-ui-md);
     color: color-mix(in oklab, var(--muted-foreground) 85%, var(--foreground));
   }
   [data-scope="alert"][data-part="action"] {
@@ -289,6 +289,7 @@
   [data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="title"],
   [data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="description"] {
     font-size: var(--text-ui-sm);
+    line-height: var(--leading-ui-sm);
   }
 
   /* Status tints. Written per variant rather than through one shared custom
@@ -896,17 +897,18 @@
   [data-scope="card"][data-part="title"] {
     font-size: var(--text-body);
     font-weight: var(--font-weight-semibold);
-    line-height: 1.4;
+    line-height: var(--leading-body);
   }
   /* Only `lg` promotes the title: a bigger card is usually a bigger claim on
      the page. `sm` tightens the padding but keeps the same voice. */
   [data-scope="card"][data-size="lg"] > [data-part="header"] > [data-part="title"] {
     font-size: var(--text-body-lg);
+    line-height: var(--leading-body-lg);
   }
 
   [data-scope="card"][data-part="description"] {
     font-size: var(--text-ui-md);
-    line-height: 1.5;
+    line-height: var(--leading-ui-md);
     color: var(--muted-foreground);
   }
 
@@ -918,7 +920,7 @@
     flex-direction: column;
     gap: var(--spacing-3);
     font-size: var(--text-ui-md);
-    line-height: 1.5;
+    line-height: var(--leading-ui-md);
   }
 
   [data-scope="card"][data-part="footer"] {
@@ -1354,7 +1356,7 @@
   }
   [data-scope="checkbox"][data-part="label"] {
     font-size: var(--text-ui-md);
-    line-height: var(--spacing-5);
+    line-height: var(--leading-ui-md);
     color: var(--foreground);
     user-select: none;
   }
@@ -1365,6 +1367,7 @@
   }
   [data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="label"] {
     font-size: var(--text-ui-sm);
+    line-height: var(--leading-ui-sm);
   }
   [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="control"] {
     width: var(--spacing-5);
@@ -1375,6 +1378,7 @@
   }
   [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="label"] {
     font-size: var(--text-ui-lg);
+    line-height: var(--leading-ui-lg);
   }
 
   /* ──────────────────────────── Chip ──────────────────────────── *
@@ -3121,7 +3125,7 @@
   [data-scope="field"][data-part="label"] {
     font-size: var(--text-ui-md);
     font-weight: var(--font-weight-medium);
-    line-height: 1.4;
+    line-height: var(--leading-ui-md);
     color: var(--foreground);
   }
   [data-scope="field"][data-part="input"],
@@ -3149,7 +3153,7 @@
   }
   [data-scope="field"][data-part="textarea"] {
     min-height: calc(var(--spacing-8) * 2.5);
-    line-height: 1.5;
+    line-height: var(--leading-ui-md);
     resize: vertical;
   }
   [data-scope="field"][data-part="input"]::placeholder,
@@ -3204,7 +3208,7 @@
   [data-scope="field"][data-part="helper-text"],
   [data-scope="field"][data-part="error-text"] {
     font-size: var(--text-ui-sm);
-    line-height: 1.4;
+    line-height: var(--leading-ui-sm);
   }
   [data-scope="field"][data-part="helper-text"] {
     color: var(--muted-foreground);
@@ -3224,6 +3228,7 @@
   }
   [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="label"] {
     font-size: var(--text-ui-sm);
+    line-height: var(--leading-ui-sm);
   }
   [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="input"],
   [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="textarea"] {
@@ -3236,14 +3241,17 @@
   [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="textarea"] {
     min-height: calc(var(--spacing-8) * 2);
     padding-block: var(--spacing-1);
+    line-height: var(--leading-ui-sm);
   }
   [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="helper-text"],
   [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="error-text"] {
     font-size: var(--text-ui-xs);
+    line-height: var(--leading-ui-xs);
   }
 
   [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="label"] {
     font-size: var(--text-ui-lg);
+    line-height: var(--leading-ui-lg);
   }
   [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="input"],
   [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="textarea"] {
@@ -3256,10 +3264,12 @@
   [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="textarea"] {
     min-height: calc(var(--spacing-8) * 3);
     padding-block: var(--spacing-3);
+    line-height: var(--leading-ui-lg);
   }
   [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="helper-text"],
   [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="error-text"] {
     font-size: var(--text-ui-md);
+    line-height: var(--leading-ui-md);
   }
 
   /* ───────────────────────── File Upload ───────────────────────── *

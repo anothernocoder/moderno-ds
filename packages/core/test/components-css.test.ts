@@ -207,6 +207,25 @@ describe("@moderno-ui/core components.css — zero baked brand values (F1.2)", (
     ).toEqual([]);
   });
 
+  it("derives line-height from --leading-* typography tokens, never literal ratios or bare spacing tokens", () => {
+    // `1` (single-line chrome/icons), `inherit`, and border-compensated single-line
+    // control heights (`calc(var(--spacing-…) - 2px)` in editable preview) are exempt.
+    const ALLOWED_LINE_HEIGHT =
+      /^(?:1|inherit|var\(--leading-[a-z0-9-]+\)|calc\((?:var\(--spacing-\d+\)(?:\s*\+\s*var\(--spacing-\d+\))*)\s*-\s*2px\))$/;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (d.prop !== "line-height") continue;
+      const val = d.value.trim();
+      if (!ALLOWED_LINE_HEIGHT.test(val)) {
+        offenders.push(`${(d.parent as Rule).selector} { line-height: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use var(--leading-*) typography tokens for line-height (never literal ratios like 1.4/1.5, literal lengths, or bare var(--spacing-*))",
+    ).toEqual([]);
+  });
+
   it("derives font-weight from --font-weight-* slots, never literal weights", () => {
     const offenders: string[] = [];
     for (const d of decls) {

@@ -75,17 +75,18 @@
 [data-scope="card"][data-part="title"] {
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.4;
+  line-height: var(--leading-body);
 }
 /* Only `lg` promotes the title: a bigger card is usually a bigger claim on
    the page. `sm` tightens the padding but keeps the same voice. */
 [data-scope="card"][data-size="lg"] > [data-part="header"] > [data-part="title"] {
   font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
 }
 
 [data-scope="card"][data-part="description"] {
   font-size: var(--text-ui-md);
-  line-height: 1.5;
+  line-height: var(--leading-ui-md);
   color: var(--muted-foreground);
 }
 
@@ -97,7 +98,7 @@
   flex-direction: column;
   gap: var(--spacing-3);
   font-size: var(--text-ui-md);
-  line-height: 1.5;
+  line-height: var(--leading-ui-md);
 }
 
 [data-scope="card"][data-part="footer"] {

@@ -52,7 +52,7 @@
 }
 [data-scope="checkbox"][data-part="label"] {
   font-size: var(--text-ui-md);
-  line-height: var(--spacing-5);
+  line-height: var(--leading-ui-md);
   color: var(--foreground);
   user-select: none;
 }
@@ -63,6 +63,7 @@
 }
 [data-scope="checkbox"][data-size="sm"] [data-scope="checkbox"][data-part="label"] {
   font-size: var(--text-ui-sm);
+  line-height: var(--leading-ui-sm);
 }
 [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="control"] {
   width: var(--spacing-5);
@@ -73,4 +74,5 @@
 }
 [data-scope="checkbox"][data-size="lg"] [data-scope="checkbox"][data-part="label"] {
   font-size: var(--text-ui-lg);
+  line-height: var(--leading-ui-lg);
 }

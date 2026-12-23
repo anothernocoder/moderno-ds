@@ -55,7 +55,7 @@
    literal, so a theme re-maps it like everything else. */
 [data-scope="alert"][data-part="description"] {
   font-size: var(--text-ui-md);
-  line-height: 1.5;
+  line-height: var(--leading-ui-md);
   color: color-mix(in oklab, var(--muted-foreground) 85%, var(--foreground));
 }
 [data-scope="alert"][data-part="action"] {
@@ -67,6 +67,7 @@
 [data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="title"],
 [data-scope="alert"][data-size="sm"] [data-scope="alert"][data-part="description"] {
   font-size: var(--text-ui-sm);
+  line-height: var(--leading-ui-sm);
 }
 
 /* Status tints. Written per variant rather than through one shared custom

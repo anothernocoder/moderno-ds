@@ -13,7 +13,7 @@
 [data-scope="field"][data-part="label"] {
   font-size: var(--text-ui-md);
   font-weight: var(--font-weight-medium);
-  line-height: 1.4;
+  line-height: var(--leading-ui-md);
   color: var(--foreground);
 }
 [data-scope="field"][data-part="input"],
@@ -41,7 +41,7 @@
 }
 [data-scope="field"][data-part="textarea"] {
   min-height: calc(var(--spacing-8) * 2.5);
-  line-height: 1.5;
+  line-height: var(--leading-ui-md);
   resize: vertical;
 }
 [data-scope="field"][data-part="input"]::placeholder,
@@ -96,7 +96,7 @@
 [data-scope="field"][data-part="helper-text"],
 [data-scope="field"][data-part="error-text"] {
   font-size: var(--text-ui-sm);
-  line-height: 1.4;
+  line-height: var(--leading-ui-sm);
 }
 [data-scope="field"][data-part="helper-text"] {
   color: var(--muted-foreground);
@@ -116,6 +116,7 @@
 }
 [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="label"] {
   font-size: var(--text-ui-sm);
+  line-height: var(--leading-ui-sm);
 }
 [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="input"],
 [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="textarea"] {
@@ -128,14 +129,17 @@
 [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="textarea"] {
   min-height: calc(var(--spacing-8) * 2);
   padding-block: var(--spacing-1);
+  line-height: var(--leading-ui-sm);
 }
 [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="helper-text"],
 [data-scope="field"][data-size="sm"] [data-scope="field"][data-part="error-text"] {
   font-size: var(--text-ui-xs);
+  line-height: var(--leading-ui-xs);
 }
 
 [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="label"] {
   font-size: var(--text-ui-lg);
+  line-height: var(--leading-ui-lg);
 }
 [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="input"],
 [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="textarea"] {
@@ -148,8 +152,10 @@
 [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="textarea"] {
   min-height: calc(var(--spacing-8) * 3);
   padding-block: var(--spacing-3);
+  line-height: var(--leading-ui-lg);
 }
 [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="helper-text"],
 [data-scope="field"][data-size="lg"] [data-scope="field"][data-part="error-text"] {
   font-size: var(--text-ui-md);
+  line-height: var(--leading-ui-md);
 }
