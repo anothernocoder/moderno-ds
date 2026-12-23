@@ -27,9 +27,10 @@
     newLayerName: (count: number) => string;
   } = $props();
 
-  // Seeded once from the props: from here on the demo owns them, like an app would.
+  // Seeded once from the prop: from here on the demo owns layer edits, like an app would.
   // svelte-ignore state_referenced_locally
   let layers = $state(initialLayers);
+  // Seeded once from the prop: from here on the demo owns selection changes.
   // svelte-ignore state_referenced_locally
   let selectedId = $state(initialSelectedId);
   // New layers need ids of their own; the block leaves naming them to the app.

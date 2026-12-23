@@ -6,6 +6,7 @@ import vue from "eslint-plugin-vue";
 import svelte from "eslint-plugin-svelte";
 import astro from "eslint-plugin-astro";
 import { e2eSchemeLoopPlugin } from "./tooling/eslint/e2e-scheme-loop.js";
+import { suppressionHygienePlugin } from "./tooling/eslint/suppression-hygiene.js";
 
 export default tseslint.config(
   {
@@ -26,13 +27,20 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    linterOptions: {
+      reportUnusedDisableDirectives: "error",
+    },
     languageOptions: {
       globals: { ...globals.node },
+    },
+    plugins: {
+      "moderno-hygiene": suppressionHygienePlugin,
     },
     rules: {
       // `tseslint.configs.recommended` disables `no-unreachable` assuming
       // `allowUnreachableCode: false` in tsconfig; enforce it directly in ESLint.
       "no-unreachable": "error",
+      "moderno-hygiene/require-suppression-reason": "error",
     },
   },
   {

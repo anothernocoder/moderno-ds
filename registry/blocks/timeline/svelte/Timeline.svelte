@@ -522,6 +522,11 @@
   </div>
 {/snippet}
 
+<!--
+  Delegated keyboard shortcuts (Space, Delete/Backspace, Shift+Arrow) and
+  track-press filtering listen on the landmark; interactive controls inside
+  already own focus and ARIA roles.
+-->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section
   bind:this={section}

@@ -67,6 +67,7 @@ describe("tooling/agent-verify — verify plan", () => {
     ).toEqual([
       "apps/docs/src/i18n",
       "packages/lint/test/e2e-scheme-loop.test.ts",
+      "packages/lint/test/eslint-hygiene.test.ts",
       "tooling/ci-guards/test",
     ]);
   });

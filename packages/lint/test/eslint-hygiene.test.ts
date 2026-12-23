@@ -87,4 +87,50 @@ describe("eslint.config.js — hygiene rules for library and registry source", (
     const longFileIds = await ruleIds("packages/core/src/example.ts", `${manyLines}\n`);
     expect(longFileIds).toContain("max-lines");
   });
+
+  it("reports unused eslint-disable directives as errors", async () => {
+    const [result] = await eslint.lintText(
+      `// eslint-disable-next-line no-console -- no console call here\nexport const ok = 1;\n`,
+      { filePath: "packages/core/src/example.ts" },
+    );
+    const unused = (result?.messages ?? []).filter((m) =>
+      m.message.includes("Unused eslint-disable directive"),
+    );
+    expect(unused).toHaveLength(1);
+    expect(unused[0]?.severity).toBe(2);
+  });
+
+  it("requires -- <reason> on eslint-disable directives", async () => {
+    const bareIds = await ruleIds(
+      "packages/core/src/example.ts",
+      `// eslint-disable-next-line no-console\nconsole.log("hi");\n`,
+    );
+    expect(bareIds).toContain("moderno-hygiene/require-suppression-reason");
+
+    const explainedIds = await ruleIds(
+      "packages/core/src/example.ts",
+      `// eslint-disable-next-line no-console -- deliberate diagnostic output\nconsole.log("hi");\n`,
+    );
+    expect(explainedIds).not.toContain("moderno-hygiene/require-suppression-reason");
+  });
+
+  it("requires an explanatory comment directly above svelte-ignore directives", async () => {
+    const bareTemplateIds = await ruleIds(
+      "registry/blocks/demo/svelte/Demo.svelte",
+      `<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->\n<section onkeydown={() => {}}></section>\n`,
+    );
+    expect(bareTemplateIds).toContain("moderno-hygiene/require-suppression-reason");
+
+    const bareScriptIds = await ruleIds(
+      "registry/blocks/demo/svelte/Demo.svelte",
+      `<script lang="ts">\n  let { initial }: { initial: number } = $props();\n  // svelte-ignore state_referenced_locally\n  let count = $state(initial);\n</script>\n<p>{count}</p>\n`,
+    );
+    expect(bareScriptIds).toContain("moderno-hygiene/require-suppression-reason");
+
+    const explainedIds = await ruleIds(
+      "registry/blocks/demo/svelte/Demo.svelte",
+      `<script lang="ts">\n  let { initial }: { initial: number } = $props();\n  // Seeded once from prop: local edits own count from here on.\n  // svelte-ignore state_referenced_locally\n  let count = $state(initial);\n</script>\n<!-- Delegated handler; interactive controls inside own focus. -->\n<!-- svelte-ignore a11y_click_events_have_key_events -->\n<!-- svelte-ignore a11y_no_static_element_interactions -->\n<div onclick={() => (count += 1)}>{count}</div>\n`,
+    );
+    expect(explainedIds).not.toContain("moderno-hygiene/require-suppression-reason");
+  });
 });

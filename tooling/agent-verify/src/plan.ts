@@ -81,6 +81,7 @@ export function affectedTestTargets(changedFiles: readonly string[]): string[] {
 
     if (file.startsWith("tooling/eslint/")) {
       targets.add("packages/lint/test/e2e-scheme-loop.test.ts");
+      targets.add("packages/lint/test/eslint-hygiene.test.ts");
       continue;
     }
 

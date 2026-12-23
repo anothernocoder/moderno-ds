@@ -23,14 +23,16 @@
     zoom: startZoom = 1,
   }: { tracks: Track[]; duration: number; fps?: number; time?: number; zoom?: number } = $props();
 
-  // Seeded once from the props: from here on the demo owns them, like an app would.
+  // Seeded once from the prop: from here on the demo owns track edits, like an app would.
   // svelte-ignore state_referenced_locally
   let tracks = $state(initialTracks);
+  // Seeded once from the prop: the demo clock advances time locally.
   // svelte-ignore state_referenced_locally
   let time = $state(startTime);
   let playing = $state(false);
   let loop = $state(false);
   let selectedKeyframe = $state<{ trackId: string; keyframeId: string } | null>(null);
+  // Seeded once from the prop: the demo owns zoom changes from here on.
   // svelte-ignore state_referenced_locally
   let zoom = $state(startZoom);
   // New keyframes need ids of their own; the block leaves naming them to the app.
