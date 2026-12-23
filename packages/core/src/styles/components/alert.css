@@ -29,7 +29,7 @@
   flex: none;
   align-items: center;
   /* Optically centre a 1em glyph on the first line of the title. */
-  height: 1.25rem;
+  height: var(--leading-ui-md);
 }
 [data-scope="alert"][data-part="content"] {
   display: flex;

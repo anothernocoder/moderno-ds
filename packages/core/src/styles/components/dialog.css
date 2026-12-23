@@ -11,8 +11,8 @@
   inset: 0;
   z-index: 50;
   background-color: var(--overlay);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(var(--spacing-2));
+  backdrop-filter: blur(var(--spacing-2));
 }
 [data-scope="dialog"][data-part="positioner"] {
   position: fixed;
@@ -28,7 +28,7 @@
   flex-direction: column;
   gap: var(--spacing-4);
   width: 100%;
-  max-width: 32rem;
+  max-width: var(--container-md);
   padding: var(--spacing-6);
   border: 1px solid var(--border);
   border-radius: var(--radius);

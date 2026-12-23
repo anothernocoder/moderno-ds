@@ -242,6 +242,41 @@ describe("@moderno-ui/core components.css — zero baked brand values (F1.2)", (
       "Use var(--shadow-sm | --shadow-md | --shadow-lg) instead of hardcoded drop-shadow values",
     ).toEqual([]);
   });
+
+  it("derives box dimensions from contract tokens (only 0, percentages, keywords, or 1px/2px hairlines may be literal)", () => {
+    const DIMENSION_PROP = /^(?:(?:min|max)-)?(?:width|height|inline-size|block-size)$/;
+    const LITERAL_LENGTH = /\b(?:0?\.\d+|[1-9]\d*(?:\.\d+)?)(?:px|rem|em)\b/i;
+    const HAIRLINE = /^[12]px$/;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (!DIMENSION_PROP.test(d.prop)) continue;
+      const val = d.value.trim();
+      if (HAIRLINE.test(val)) continue;
+      if (LITERAL_LENGTH.test(val)) {
+        offenders.push(`${(d.parent as Rule).selector} { ${d.prop}: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use contract tokens (var(--spacing-*), var(--leading-*), var(--container-*)) instead of literal px/rem/em box dimensions",
+    ).toEqual([]);
+  });
+
+  it("derives backdrop-filter blur radii from --spacing-* tokens, never literal lengths", () => {
+    const BLUR_PROP = /^(?:-webkit-)?backdrop-filter$/;
+    const LITERAL_BLUR = /\bblur\(\s*(?:0?\.\d+|[1-9]\d*(?:\.\d+)?)(?:px|rem|em)\s*\)/i;
+    const offenders: string[] = [];
+    for (const d of decls) {
+      if (!BLUR_PROP.test(d.prop)) continue;
+      if (LITERAL_BLUR.test(d.value)) {
+        offenders.push(`${(d.parent as Rule).selector} { ${d.prop}: ${d.value} }`);
+      }
+    }
+    expect(
+      offenders,
+      "Use blur(var(--spacing-*)) instead of hardcoded literal blur lengths on backdrop-filter",
+    ).toEqual([]);
+  });
 });
 
 /*

@@ -251,7 +251,7 @@
     flex: none;
     align-items: center;
     /* Optically centre a 1em glyph on the first line of the title. */
-    height: 1.25rem;
+    height: var(--leading-ui-md);
   }
   [data-scope="alert"][data-part="content"] {
     display: flex;
@@ -2475,8 +2475,8 @@
     inset: 0;
     z-index: 50;
     background-color: var(--overlay);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(var(--spacing-2));
+    backdrop-filter: blur(var(--spacing-2));
   }
   [data-scope="dialog"][data-part="positioner"] {
     position: fixed;
@@ -2492,7 +2492,7 @@
     flex-direction: column;
     gap: var(--spacing-4);
     width: 100%;
-    max-width: 32rem;
+    max-width: var(--container-md);
     padding: var(--spacing-6);
     border: 1px solid var(--border);
     border-radius: var(--radius);
