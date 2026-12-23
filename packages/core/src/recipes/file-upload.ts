@@ -380,3 +380,16 @@ export function splitFileName(name: string): { start: string; end: string } {
   const tail = Math.min(name.length, extension.length + NAME_TAIL);
   return { start: name.slice(0, name.length - tail), end: name.slice(name.length - tail) };
 }
+
+/**
+ * The glyphs a FileUpload draws — the drop zone's upload arrow, the fallback
+ * page icon for non-image files, and the remove button's cross — drawn the
+ * same by every binding as stroked SVGs of `viewBox` with one `<path>` per
+ * entry.
+ */
+export const fileUploadIcons = {
+  viewBox: "0 0 24 24",
+  upload: ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "m17 8-5-5-5 5", "M12 3v12"],
+  file: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6"],
+  remove: ["M18 6 6 18", "m6 6 12 12"],
+} as const;

@@ -7,6 +7,7 @@ import {
   createFileUploadChangeReporter,
   fileUploadAnnouncement,
   fileUploadHint,
+  fileUploadIcons,
   fileUploadRecipe,
   fileUploadRejectionText,
   fileUploadRemoveLabel,
@@ -56,7 +57,7 @@ export type FileUploadProps = Omit<
 
 const svgAttrs = {
   "aria-hidden": "true" as const,
-  viewBox: "0 0 24 24",
+  viewBox: fileUploadIcons.viewBox,
   fill: "none",
   stroke: "currentColor",
   "stroke-width": "2",
@@ -68,9 +69,7 @@ const svgAttrs = {
 function UploadIcon() {
   return (
     <svg {...partAttrs("file-upload", "dropzone-icon")} {...svgAttrs}>
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <path d="m17 8-5-5-5 5" />
-      <path d="M12 3v12" />
+      <For each={fileUploadIcons.upload}>{(d) => <path d={d} />}</For>
     </svg>
   );
 }
@@ -79,8 +78,7 @@ function UploadIcon() {
 function FileIcon() {
   return (
     <svg {...svgAttrs}>
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <path d="M14 2v6h6" />
+      <For each={fileUploadIcons.file}>{(d) => <path d={d} />}</For>
     </svg>
   );
 }
@@ -89,8 +87,7 @@ function FileIcon() {
 function RemoveIcon() {
   return (
     <svg {...svgAttrs}>
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
+      <For each={fileUploadIcons.remove}>{(d) => <path d={d} />}</For>
     </svg>
   );
 }

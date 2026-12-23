@@ -7,6 +7,7 @@ import {
   createFileUploadChangeReporter,
   fileUploadAnnouncement,
   fileUploadHint,
+  fileUploadIcons,
   fileUploadRecipe,
   fileUploadRejectionText,
   fileUploadRemoveLabel,
@@ -60,16 +61,16 @@ function UploadIcon() {
     <svg
       {...partAttrs("file-upload", "dropzone-icon")}
       aria-hidden="true"
-      viewBox="0 0 24 24"
+      viewBox={fileUploadIcons.viewBox}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <path d="m17 8-5-5-5 5" />
-      <path d="M12 3v12" />
+      {fileUploadIcons.upload.map((d) => (
+        <path key={d} d={d} />
+      ))}
     </svg>
   );
 }
@@ -79,15 +80,16 @@ function FileIcon() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 24 24"
+      viewBox={fileUploadIcons.viewBox}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <path d="M14 2v6h6" />
+      {fileUploadIcons.file.map((d) => (
+        <path key={d} d={d} />
+      ))}
     </svg>
   );
 }
@@ -97,15 +99,16 @@ function RemoveIcon() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 24 24"
+      viewBox={fileUploadIcons.viewBox}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
+      {fileUploadIcons.remove.map((d) => (
+        <path key={d} d={d} />
+      ))}
     </svg>
   );
 }

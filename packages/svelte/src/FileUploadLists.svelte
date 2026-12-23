@@ -9,6 +9,7 @@
   import { FileUpload as ArkFileUpload, useFileUploadContext } from "@ark-ui/svelte";
   import type { FileUploadFileChangeDetails } from "@ark-ui/svelte";
   import {
+    fileUploadIcons,
     fileUploadRejectionText,
     fileUploadRemoveLabel,
     focusFileUploadDropzone,
@@ -52,15 +53,16 @@
       {:else}
         <svg
           aria-hidden="true"
-          viewBox="0 0 24 24"
+          viewBox={fileUploadIcons.viewBox}
           fill="none"
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <path d="M14 2v6h6" />
+          {#each fileUploadIcons.file as d (d)}
+            <path {d} />
+          {/each}
         </svg>
       {/if}
     </ArkFileUpload.ItemPreview>
@@ -79,15 +81,16 @@
     >
       <svg
         aria-hidden="true"
-        viewBox="0 0 24 24"
+        viewBox={fileUploadIcons.viewBox}
         fill="none"
         stroke="currentColor"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
       >
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
+        {#each fileUploadIcons.remove as d (d)}
+          <path {d} />
+        {/each}
       </svg>
     </ArkFileUpload.ItemDeleteTrigger>
   </ArkFileUpload.Item>

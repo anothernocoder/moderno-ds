@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   COLOR_PICKER_DEFAULT_VALUE,
   COLOR_PICKER_TRANSLATIONS,
+  colorPickerEyeDropperIcon,
   colorPickerRecipe,
   colorPickerSwatches,
   formatHexColor,
@@ -177,5 +178,12 @@ describe("supportsEyeDropper", () => {
   it("is true where the browser has it", () => {
     scope.EyeDropper = class {};
     expect(supportsEyeDropper()).toBe(true);
+  });
+});
+
+describe("colorPickerEyeDropperIcon", () => {
+  it("provides the shared 24x24 eyedropper paths", () => {
+    expect(colorPickerEyeDropperIcon.viewBox).toBe("0 0 24 24");
+    expect(colorPickerEyeDropperIcon.paths).toHaveLength(3);
   });
 });

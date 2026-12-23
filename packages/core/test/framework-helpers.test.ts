@@ -16,6 +16,9 @@ import { describe, expect, it } from "vitest";
  * 2. A framework file re-implements core-owned helpers inline (such as Ark
  *    Color hexa/hsba conversion for ColorPicker, AngleSlider's PageUp/PageDown
  *    key map, or Drawer's scope attribute object).
+ * 3. Identical inline SVG `<path d="...">` geometry is copied into 3+
+ *    framework packages instead of living in `packages/core/src/recipes/`
+ *    (like `sortableListGripIcon`).
  */
 
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
@@ -163,6 +166,43 @@ export function findForbiddenFrameworkPatterns(sources: readonly FrameworkSource
   return issues;
 }
 
+const SVG_PATH_ATTR = /<path\b[^>]*\bd=["']([^"']+)["']/g;
+const VUE_SVG_PATH = /\bh\(\s*["']path["']\s*,\s*\{[^}]*\bd\s*:\s*["']([^"']+)["']/g;
+
+/** Inline SVG `<path d="...">` literals copied into 3+ framework packages. */
+export function findDuplicatedFrameworkSvgPaths(sources: readonly FrameworkSource[]): string[] {
+  const byPath = new Map<string, Array<{ framework: Framework; path: string }>>();
+
+  const record = (d: string, framework: Framework, filePath: string) => {
+    const list = byPath.get(d) ?? [];
+    if (!list.some((entry) => entry.path === filePath)) {
+      list.push({ framework, path: filePath });
+      byPath.set(d, list);
+    }
+  };
+
+  for (const source of sources) {
+    for (const pattern of [SVG_PATH_ATTR, VUE_SVG_PATH]) {
+      for (const match of source.content.matchAll(pattern)) {
+        const d = match[1]!.trim();
+        if (d.length > 0) record(d, source.framework, source.path);
+      }
+    }
+  }
+
+  const issues: string[] = [];
+  for (const [d, entries] of [...byPath.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const frameworks = new Set(entries.map((entry) => entry.framework));
+    if (frameworks.size >= 3) {
+      const files = entries.map((entry) => entry.path).join(", ");
+      issues.push(
+        `SVG path \`${d}\` is duplicated across ${frameworks.size} frameworks (${files}) — define icon geometry once in packages/core/src/recipes/<slug>.ts`,
+      );
+    }
+  }
+  return issues;
+}
+
 describe("framework packages — shared helpers live in @moderno-ui/core", () => {
   const sources = readFrameworkSources();
 
@@ -172,6 +212,10 @@ describe("framework packages — shared helpers live in @moderno-ui/core", () =>
 
   it("does not re-implement core-owned ColorPicker, AngleSlider, or Drawer helpers inline", () => {
     expect(findForbiddenFrameworkPatterns(sources)).toEqual([]);
+  });
+
+  it("duplicates no inline SVG path geometry across 3+ frameworks", () => {
+    expect(findDuplicatedFrameworkSvgPaths(sources)).toEqual([]);
   });
 });
 
@@ -244,5 +288,29 @@ describe("framework-helpers guard itself, over synthetic fixtures", () => {
       },
     ];
     expect(findFrameworkHelperDuplicates(fixtures)).toEqual([]);
+  });
+
+  it("catches inline SVG path geometry copied across 3+ framework packages", () => {
+    const fixtures: FrameworkSource[] = [
+      {
+        framework: "react",
+        path: "packages/react/src/demo.tsx",
+        content: `const Icon = () => <svg><path d="M18 6 6 18" /></svg>;`,
+      },
+      {
+        framework: "vue",
+        path: "packages/vue/src/demo.ts",
+        content: `const icon = () => h("svg", [h("path", { d: "M18 6 6 18" })]);`,
+      },
+      {
+        framework: "svelte",
+        path: "packages/svelte/src/Demo.svelte",
+        content: `<svg><path d="M18 6 6 18" /></svg>`,
+      },
+    ];
+    const issues = findDuplicatedFrameworkSvgPaths(fixtures);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toContain("M18 6 6 18");
+    expect(issues[0]).toContain("packages/core/src/recipes/");
   });
 });

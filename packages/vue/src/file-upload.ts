@@ -20,6 +20,7 @@ import {
   createFileUploadChangeReporter,
   fileUploadAnnouncement,
   fileUploadHint,
+  fileUploadIcons,
   fileUploadRecipe,
   fileUploadRejectionText,
   fileUploadRemoveLabel,
@@ -83,7 +84,7 @@ const Ark = ArkFileUpload as unknown as Record<keyof typeof ArkFileUpload, Compo
 
 const svgAttrs = {
   "aria-hidden": "true",
-  viewBox: "0 0 24 24",
+  viewBox: fileUploadIcons.viewBox,
   fill: "none",
   stroke: "currentColor",
   "stroke-width": "2",
@@ -93,22 +94,27 @@ const svgAttrs = {
 
 /** An upload arrow for the drop zone. */
 const uploadIcon = () =>
-  h("svg", { ...partAttrs("file-upload", "dropzone-icon"), ...svgAttrs }, [
-    h("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }),
-    h("path", { d: "m17 8-5-5-5 5" }),
-    h("path", { d: "M12 3v12" }),
-  ]);
+  h(
+    "svg",
+    { ...partAttrs("file-upload", "dropzone-icon"), ...svgAttrs },
+    fileUploadIcons.upload.map((d) => h("path", { d })),
+  );
 
 /** A page glyph for a file that has no thumbnail. */
 const fileIcon = () =>
-  h("svg", svgAttrs, [
-    h("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }),
-    h("path", { d: "M14 2v6h6" }),
-  ]);
+  h(
+    "svg",
+    svgAttrs,
+    fileUploadIcons.file.map((d) => h("path", { d })),
+  );
 
 /** A cross for the remove button. */
 const removeIcon = () =>
-  h("svg", svgAttrs, [h("path", { d: "M18 6 6 18" }), h("path", { d: "m6 6 12 12" })]);
+  h(
+    "svg",
+    svgAttrs,
+    fileUploadIcons.remove.map((d) => h("path", { d })),
+  );
 
 /**
  * One file in a list: a thumbnail (an image) or a file glyph, the name,

@@ -21,6 +21,7 @@
     createFileUploadChangeReporter,
     fileUploadAnnouncement,
     fileUploadHint,
+    fileUploadIcons,
     fileUploadRecipe,
     partAttrs,
     type FileUploadLimits,
@@ -100,16 +101,16 @@
     <svg
       {...partAttrs("file-upload", "dropzone-icon")}
       aria-hidden="true"
-      viewBox="0 0 24 24"
+      viewBox={fileUploadIcons.viewBox}
       fill="none"
       stroke="currentColor"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
     >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <path d="m17 8-5-5-5 5" />
-      <path d="M12 3v12" />
+      {#each fileUploadIcons.upload as d (d)}
+        <path {d} />
+      {/each}
     </svg>
     <span {...partAttrs("file-upload", "dropzone-title")}>{title}</span>
     {#if hint}

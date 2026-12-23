@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import {
   FILE_UPLOAD_TRANSLATIONS,
   createFileUploadChangeReporter,
-  fileUploadRemoveLabel,
-  focusFileUploadDropzone,
   fileUploadAnnouncement,
   fileUploadHint,
+  fileUploadIcons,
   fileUploadRecipe,
   fileUploadRejectionText,
+  fileUploadRemoveLabel,
   fileUploadTypesText,
+  focusFileUploadDropzone,
   formatFileSize,
   isImageFile,
   splitFileName,
@@ -271,5 +272,14 @@ describe("focusFileUploadDropzone", () => {
     ].join("");
     focusFileUploadDropzone(document.querySelector("button")!);
     expect(document.activeElement?.id).toBe("second");
+  });
+});
+
+describe("fileUploadIcons", () => {
+  it("provides the shared 24x24 upload, file, and remove icon paths", () => {
+    expect(fileUploadIcons.viewBox).toBe("0 0 24 24");
+    expect(fileUploadIcons.upload).toHaveLength(3);
+    expect(fileUploadIcons.file).toHaveLength(2);
+    expect(fileUploadIcons.remove).toHaveLength(2);
   });
 });
