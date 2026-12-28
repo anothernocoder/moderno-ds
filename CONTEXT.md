@@ -77,7 +77,7 @@ Placeholder values in `@moderno-ui/css` (OKLCH grays, system font stack) that al
 _Avoid_: Base theme, fallback theme
 
 **Island runtime**:
-The single component framework used in the Astro docs and static `.astro` rendering. Chosen: **Svelte**. React/Vue/Solid remain as npm packages; Svelte is additionally the island target.
+A component framework the Astro docs can hydrate in the browser. There are two: **Svelte**, for the docs chrome and the existing demos, and **React**, for new demos. Each demo hydrates in one of them, never both. Vue and Solid examples are shown as source and never mounted.
 _Avoid_: Preview framework, docs framework
 
 **Dark mode**:

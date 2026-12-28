@@ -11,10 +11,9 @@
  * https://github.com/cloudflare/nimbus), MIT License. Nimbus scopes the
  * choice to one `<CodeGroup>` re-rendered per instance on the page, wired
  * through a React context. Moderno's choice is page-wide (it also drives
- * <Install>, a separate component) and the docs have no cross-framework
- * client runtime to share a context through — Svelte is the only island
- * runtime (CONTEXT.md "Island runtime") — so the port trades the React
- * context for a single `data-framework` attribute on `<html>` that every
+ * <Install>, a separate component) and a context cannot reach across islands:
+ * each one hydrates on its own, in Svelte or in React (CONTEXT.md "Island
+ * runtime"). So the port trades the React context for a single `data-framework` attribute on `<html>` that every
  * panel's CSS reacts to (docs.css) and a plain script
  * (`scripts/framework-select.ts`) that only ever writes that one attribute
  * plus localStorage. The tab-styled control itself is original CSS (shared
