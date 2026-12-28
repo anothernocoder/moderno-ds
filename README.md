@@ -1,7 +1,8 @@
 # Moderno
 
-A design system for React, Vue, Svelte and Solid. The same components, with
-the same look and behaviour, in all four frameworks. Components are published
+A design system for React, also published for Vue, Svelte and Solid. New
+components and blocks ship in React only; the other three packages get critical
+fixes. Components are published
 on npm as `@moderno-ui/*`; blocks, screens, flows and themes are copied into
 your project by the `moderno` CLI.
 

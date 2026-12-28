@@ -21,6 +21,7 @@ const GEN_TRIGGER_RE =
   /^(?:packages\/|registry\/|tooling\/|docs\/parity\/|apps\/docs\/src\/styles\/previews\/)/;
 const DRIFT_TRIGGER_RE =
   /^(?:CLAUDE\.md|package\.json|eslint\.config\.js|tooling\/props-doc\/|apps\/docs\/src\/content\/docs\/en\/|registry\/blocks\/)/;
+const FROZEN_TRIGGER_RE = /(?:vue|svelte|solid)/;
 const VITEST_TEST_FILE_RE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const E2E_PATH_RE = /^apps\/docs\/tests\/e2e\//;
 const DOCS_CODE_RE = /^apps\/docs\/(?:src|scripts)\/.*\.(?:astro|svelte|[cm]?[jt]sx?)$/;
@@ -148,6 +149,12 @@ function addTypecheckSteps(
 
 export function buildVerifyPlan(changedFiles: readonly string[], mode: VerifyMode): VerifyStep[] {
   const steps: VerifyStep[] = [];
+
+  // First, so a port to a frozen framework is rejected before anything slow runs.
+  if (mode !== "staged" || changedFiles.some((f) => FROZEN_TRIGGER_RE.test(f))) {
+    steps.push({ name: "check:react-first", cmd: "pnpm", args: ["check:react-first"] });
+  }
+
   const lintFiles = changedFiles.filter(isLintableFile);
   const touchedLintConfig = changedFiles.some((f) => LINT_CONFIG_RE.test(f));
 

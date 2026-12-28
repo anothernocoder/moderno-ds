@@ -166,7 +166,11 @@ export interface BuildComponentsManifestOptions {
 }
 
 export function buildComponentsManifest(opts: BuildComponentsManifestOptions): ComponentsManifest {
-  const components = opts.components ?? AGENT_COMPONENTS;
+  // A component ships in the frameworks it has examples for: a React-only one
+  // (ADR-0013) stays out of the other manifests.
+  const components = (opts.components ?? AGENT_COMPONENTS).filter(
+    (c) => AGENT_EXAMPLES[c.name]?.[opts.framework],
+  );
   const docsByName =
     opts.resolvedProps ?? resolveComponentProps(components, opts.reactTsConfigFilePath);
 

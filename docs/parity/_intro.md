@@ -7,6 +7,9 @@
 This matrix covers every primitive and every chart the four framework packages
 ship. Each one has a section below, and a row in the SSR table at the end.
 
+Vue, Svelte and Solid are frozen (ADR-0013). A component added after that ships
+in React only and shows — in their columns.
+
 ## How parity is achieved
 
 | Layer            | Source                                         | Shared by             |
