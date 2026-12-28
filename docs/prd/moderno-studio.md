@@ -16,12 +16,12 @@ Por eso, un ajuste de padding, radio, color o tipografía hecho en el CSS compar
 
 ## 1. Qué se puede editar y qué no
 
-| Capa                                          | Ejemplos                                                                                       | Archivo destino                                                                 | ¿Studio?                                                             |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Estilo del componente**                     | padding, gap, alto, radio, borde, sombra, color de una parte, tipografía, opacidad, transición | `packages/core/src/styles/components/<slug>.css`                                | **Sí** (núcleo del plan)                                             |
-| **Tokens del tema**                           | escala de espaciado, radios, colores del tema, tipos                                           | `registry/themes/<tema>/tokens.dtcg.json` o `packages/css/src/tokens.dtcg.json` | **Sí** (extiende el Theme Builder)                                   |
-| **Marcado o comportamiento**                  | mover un ícono a otra parte, agregar una variante, cambiar props                               | código de cada framework                                                        | **No directo**: sale como issue `ready-for-agent`                    |
-| **Blocks** (`registry/blocks/*/<framework>/`) | márgenes de un bloque con utilidades Tailwind                                                  | 4 archivos, uno por framework                                                   | **Fase posterior**: el cambio de clases se replica en los 4 archivos |
+| Capa                                    | Ejemplos                                                                                       | Archivo destino                                                                 | ¿Studio?                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Estilo del componente**               | padding, gap, alto, radio, borde, sombra, color de una parte, tipografía, opacidad, transición | `packages/core/src/styles/components/<slug>.css`                                | **Sí** (núcleo del plan)                          |
+| **Tokens del tema**                     | escala de espaciado, radios, colores del tema, tipos                                           | `registry/themes/<tema>/tokens.dtcg.json` o `packages/css/src/tokens.dtcg.json` | **Sí** (extiende el Theme Builder)                |
+| **Marcado o comportamiento**            | mover un ícono a otra parte, agregar una variante, cambiar props                               | código de React (ADR-0013)                                                      | **No directo**: sale como issue `ready-for-agent` |
+| **Blocks** (`registry/blocks/*/react/`) | márgenes de un bloque con utilidades Tailwind                                                  | los archivos React del bloque                                                   | **Fase posterior**: solo en React (ADR-0013)      |
 
 La regla que guía todo el plan: **Studio edita estilo, no estructura**. Cuando un ajuste necesita estructura, Studio no lo improvisa: lo deja documentado para el agente, con la captura y el selector.
 
@@ -104,7 +104,7 @@ Los valores de layout son palabras clave (`center`, `row`, `grid`), así que no 
 ### 3.2 Reordenar: dos casos distintos
 
 - **Orden visual dentro del mismo contenedor** (poner el ícono después del texto, invertir una fila): se resuelve con `order` o `*-reverse` en el CSS compartido y llega a los 4 frameworks. Studio avisa si el orden visual queda distinto del orden de lectura, porque eso afecta el teclado y los lectores de pantalla.
-- **Mover una parte a otro contenedor o cambiar el orden real del marcado:** eso es estructura y vive en el código de cada framework. Studio deja hacer el arrastre como vista previa y lo envía con "Enviar al agente", con el antes, el después y la estructura objetivo, para que el cambio se haga igual en los 4.
+- **Mover una parte a otro contenedor o cambiar el orden real del marcado:** eso es estructura y vive en el código de cada framework, así que se cambia solo en React: Vue, Svelte y Solid están congelados (ADR-0013). Studio deja hacer el arrastre como vista previa y lo envía con "Enviar al agente", con el antes, el después y la estructura objetivo, para que el cambio se haga en React sin romper el CSS que comparten los otros tres.
 
 ---
 
@@ -186,7 +186,7 @@ Esto encaja con el flujo de tickets que ya usan el repo y `.claude/workflows/dis
 | **2 · Studio hospedado**              | Build con `STUDIO=1`, Worker, login con GitHub, PR con tabla y capturas, borradores                                                                                                                | Desde otro computador o iPad, un ajuste termina en un PR verde                                                    |
 | **3 · Estados, anchos y tokens**      | Estados forzados, anchos (360 / 768 / contenedor), posición, orden visual, alcance "solo a este ancho", editar tokens del tema con "qué usa este token", proponer token nuevo                      | Corregir paddings en mobile y estados `hover`/`focus` de 5 componentes; un token nuevo pasa por `contract-change` |
 | **4 · Regresión visual**              | Capturas en los 4 playgrounds dentro de CI y comparación con la base                                                                                                                               | Un PR que rompe la paridad en un framework falla con la captura del problema                                      |
-| **5 · Opcional**                      | "Enviar al agente"; edición de blocks (cambios de clases replicados en los 4 archivos); "Sugerir pulido" con Claude dentro de Studio (propone un changeset que tú aceptas o descartas)             | —                                                                                                                 |
+| **5 · Opcional**                      | "Enviar al agente"; edición de blocks (cambios de clases, solo en React); "Sugerir pulido" con Claude dentro de Studio (propone un changeset que tú aceptas o descartas)                           | —                                                                                                                 |
 
 **MVP recomendado: fases 0 y 1.** Con eso ya dejas de depender de una conversación para pulir componentes. La fase 2 agrega la comodidad de hacerlo desde cualquier lugar.
 
