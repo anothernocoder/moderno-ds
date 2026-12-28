@@ -39,8 +39,11 @@ pnpm --filter @moderno-ui/docs dev
 ## Making changes
 
 - Keep each pull request focused on one change.
-- Share logic and styles through the existing core packages. Preserve parity
-  across React, Vue, Svelte and Solid when changing shared behavior.
+- Build new components, blocks, props and variants in React only. Vue, Svelte and
+  Solid are frozen and take critical fixes only (ADR-0013).
+  `pnpm check:react-first` rejects new files for them.
+- Share logic and styles through the existing core packages. A change there must
+  not break the frozen frameworks.
 - Use design tokens instead of hardcoded colors or dimensions.
 - Add or update tests for changed behavior, including accessibility and keyboard
   interaction where relevant.
