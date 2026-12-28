@@ -64,10 +64,9 @@ function shippedManifests(framework: Framework): AggregatedManifests {
   return { components: [manifest], contract: null, scopeDir: null };
 }
 
-const primitiveNames = AGENT_COMPONENTS.map((c) => c.name);
-
 describe.each(FRAMEWORKS)("searchComponents over the shipped %s manifest", (framework) => {
   const manifests = shippedManifests(framework);
+  const primitiveNames = manifests.components[0]!.components.map((c) => c.name);
   const blockNames = manifests.components[0]!.blocks!.map((b) => b.name);
   const names = [...primitiveNames, ...blockNames].sort();
 

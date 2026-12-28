@@ -1,6 +1,6 @@
 # Moderno Design System
 
-Framework-agnostic design system monorepo: primitives versioned via npm, blocks/themes via a shadcn-style registry, documentation in Astro. Platform decisions (toolchain, publish, docs, themes): **ADR-0001** (`docs/adr/0001-platform-distribution-docs-theming.md`). Absorption of the predecessor `moderno` and the npm scope: **ADR-0004**. Responsive policy and registry tiers: **ADR-0005**. Docs craft — harvesting Nimbus, Astro 7, examples as files: **ADR-0006**. One file per component, shared lists discovered or generated: **ADR-0009**. Behaviour Ark does not ship, as Zag machines in core, and the shared announcer: **ADR-0010**. Generative UI on OpenUI, routed by System One: **ADR-0011**. Blocks in the agent manifest: **ADR-0012**.
+Design system monorepo, React first: primitives versioned via npm, blocks/themes via a shadcn-style registry, documentation in Astro. Platform decisions (toolchain, publish, docs, themes): **ADR-0001** (`docs/adr/0001-platform-distribution-docs-theming.md`). Absorption of the predecessor `moderno` and the npm scope: **ADR-0004**. Responsive policy and registry tiers: **ADR-0005**. Docs craft — harvesting Nimbus, Astro 7, examples as files: **ADR-0006**. One file per component, shared lists discovered or generated: **ADR-0009**. Behaviour Ark does not ship, as Zag machines in core, and the shared announcer: **ADR-0010**. Generative UI on OpenUI, routed by System One: **ADR-0011**. Blocks in the agent manifest: **ADR-0012**. React first, the other frameworks frozen: **ADR-0013**.
 
 ## Language
 
@@ -11,6 +11,10 @@ _Avoid_: UI kit, component library (when referring to the entire product)
 **Primitive**:
 Headless component + shared styles, distributed as a versioned npm package (`@moderno-ui/react`, etc.). Not copied into the consumer project unless explicitly ejected.
 _Avoid_: Component, widget
+
+**Frozen framework**:
+Vue, Svelte or Solid. Its package stays published and tested but gets critical fixes only; new work ships in React (ADR-0013). `pnpm check:react-first` enforces it.
+_Avoid_: Deprecated, unsupported (neither is true yet)
 
 **Block**:
 A page _section_ composed of primitives (e.g. hero, pricing table, login form) that the consumer copies with the CLI and can modify freely. A block does not own the viewport and carries no navigation state.

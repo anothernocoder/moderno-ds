@@ -183,7 +183,7 @@ Cinco fases, cada una con una puerta medible. No se empieza la siguiente sin pas
 
 **Fase 1 · ADR y contrato**
 
-- Entrega: ADR-0013 con la capa de tokens por componente, los radios por rol, los ejes resueltos al compilar y las semillas de paleta. En `contract.ts` entran como tokens opcionales con fallback al token actual.
+- Entrega: un ADR (el siguiente número libre) con la capa de tokens por componente, los radios por rol, los ejes resueltos al compilar y las semillas de paleta. En `contract.ts` entran como tokens opcionales con fallback al token actual.
 - Terminado: ADR aprobado, y `pnpm theme:build` sigue generando theme-moderno idéntico.
 
 **Fase 2 · Tokens por componente** (depende de la fase 1)

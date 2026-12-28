@@ -7,6 +7,7 @@ describe("tooling/agent-verify — verify plan", () => {
     const names = steps.map((s) => s.name);
 
     expect(names).toEqual([
+      "check:react-first",
       "lint (changed)",
       "gen --check",
       "docs:parity",
@@ -15,7 +16,7 @@ describe("tooling/agent-verify — verify plan", () => {
       "typecheck (@moderno-ui/react)",
       "tests (affected)",
     ]);
-    expect(steps[0]?.args).toEqual(["exec", "eslint", "packages/react/src/button.tsx"]);
+    expect(steps[1]?.args).toEqual(["exec", "eslint", "packages/react/src/button.tsx"]);
     expect(steps.at(-1)?.args).toEqual([
       "vitest",
       "run",
@@ -47,6 +48,13 @@ describe("tooling/agent-verify — verify plan", () => {
     ]);
     expect(names.some((n) => n.startsWith("typecheck"))).toBe(false);
     expect(names.some((n) => n.startsWith("test"))).toBe(false);
+  });
+
+  it("checks frozen frameworks in pre-commit only when a staged file names one", () => {
+    const names = (file: string) => buildVerifyPlan([file], "staged").map((s) => s.name);
+
+    expect(names("packages/vue/src/tour.ts")).toContain("check:react-first");
+    expect(names("packages/react/src/tour.tsx")).not.toContain("check:react-first");
   });
 
   it("excludes Playwright e2e specs from vitest targets while still linting them", () => {

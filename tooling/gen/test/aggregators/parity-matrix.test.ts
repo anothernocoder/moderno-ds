@@ -71,6 +71,14 @@ describe("parity-matrix aggregator", () => {
     ]);
   });
 
+  it("marks only React for a component that ships in React only", async () => {
+    component("tour", "Tour", "Tour steps\nonly: react");
+
+    const body = await parityMatrix.generate({ root, outputs: [] });
+    expect(body).toMatch(/\| Tour steps +\| +✅ +\| +— +\| +— +\| +— +\|/);
+    expect(body).not.toContain("only:");
+  });
+
   it("leaves the front matter out of the sections and ends with the footnotes and notes", async () => {
     component("button", "Button", "Button scope");
 

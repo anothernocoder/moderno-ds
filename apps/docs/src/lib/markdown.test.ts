@@ -116,6 +116,13 @@ describe("pageMarkdown — docs components become Markdown, never raw JSX", () =
     expect(md).not.toContain("ForFramework");
   });
 
+  it("names no other framework's package for a React-only component", () => {
+    const body = '<Install pkg="@moderno-ui/react" reactOnly />';
+    const page = pageMarkdown({ title: "Tour", description: "Steps.", body });
+    expect(page).toContain("npm install @moderno-ui/react");
+    expect(page).not.toContain("@moderno-ui/vue");
+  });
+
   it("renders Install as the npm command, framework-agnostic packages unchanged", () => {
     expect(md).toContain("```sh\nnpm install @moderno-ui/react\n```");
     expect(md).toContain("```sh\nnpx @moderno-ui/cli\n```");

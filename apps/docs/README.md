@@ -93,7 +93,10 @@ example is the registry item itself: import straight from
    raw-imported the same way but only ever shown, never mounted; a Solid file
    needs a leading `/** @jsxImportSource solid-js */` pragma so `astro check`
    (which assumes React JSX project-wide) reads it correctly.
-3. **Wire `<Preview>` with all four**, and put one `<FrameworkSelect>` above
+   **A new example is React only** (ADR-0013): add `react.tsx`, pass just
+   `react` to `<Preview>`, and mount it through `StaticReact.astro`.
+   `pnpm check:react-first` rejects a new `.svelte`, `.vue` or `solid.tsx` here.
+3. **Wire an existing `<Preview>` with all four**, and put one `<FrameworkSelect>` above
    it — once per page, and only on a page that has a Preview or an Install:
 
    ```mdx

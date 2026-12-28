@@ -17,13 +17,22 @@ const NOTES = "_notes.md";
 
 /**
  * A component's fragment opens with front matter naming its row of the SSR
- * table, e.g. `ssr: Tabs selected tab, hidden panels + tab ids`.
+ * table, e.g. `ssr: Tabs selected tab, hidden panels + tab ids`. A component
+ * that ships in React only (ADR-0013) adds `only: react` under it.
  */
-const SSR_FRONT_MATTER = /^---\nssr: (.+)\n---\n/;
+const SSR_FRONT_MATTER = /^---\nssr: (.+)\n(only: react\n)?---\n/;
 
-/** One row of the SSR table: every component's SSR test runs in all four frameworks. */
-function ssrRow(guarantee: string): string {
-  return `| ${guarantee} | ✅ | ✅ | ✅ | ✅ |\n`;
+/** One row of the SSR table: a component's SSR test runs in every framework it ships in. */
+function ssrRow({ ssr, reactOnly }: Fragment): string {
+  const frozen = reactOnly ? "—" : "✅";
+  return `| ${ssr} | ✅ | ${frozen} | ${frozen} | ${frozen} |\n`;
+}
+
+/** A component's fragment, read. */
+interface Fragment {
+  ssr: string;
+  reactOnly: boolean;
+  section: string;
 }
 
 /**
@@ -47,7 +56,7 @@ export default {
     const markdown = [
       read(INTRO),
       ...components.map(({ section }) => section),
-      read(SSR) + components.map(({ ssr }) => ssrRow(ssr)).join(""),
+      read(SSR) + components.map(ssrRow).join(""),
       read(SSR_FOOTNOTES),
       read(NOTES),
     ].join("\n");
@@ -66,7 +75,7 @@ function componentSlugs(dir: string): string[] {
 }
 
 /** Separates a component fragment into its SSR row and its section. */
-function splitSsrRow(slug: string, fragment: string): { ssr: string; section: string } {
+function splitSsrRow(slug: string, fragment: string): Fragment {
   const match = SSR_FRONT_MATTER.exec(fragment);
   const ssr = match?.[1];
   if (!match || !ssr) {
@@ -74,5 +83,9 @@ function splitSsrRow(slug: string, fragment: string): { ssr: string; section: st
       `pnpm gen: ${FRAGMENTS_DIR}/${slug}.md must open with front matter naming its SSR row ("---\\nssr: …\\n---")`,
     );
   }
-  return { ssr, section: fragment.slice(match[0].length).trimStart() };
+  return {
+    ssr,
+    reactOnly: match[2] !== undefined,
+    section: fragment.slice(match[0].length).trimStart(),
+  };
 }
