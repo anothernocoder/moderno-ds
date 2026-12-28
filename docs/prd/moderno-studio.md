@@ -213,7 +213,7 @@ Esto encaja con el flujo de tickets que ya usan el repo y `.claude/workflows/dis
 3. **¿Proponer tokens nuevos desde Studio en la v1, o solo ajustar a los existentes?** Recomiendo solo existentes en la v1; proponer tokens en la fase 3.
 4. **¿Dónde va en el repo?** Sugerencia:
    - este plan como PRD en `docs/prd/moderno-studio.md`;
-   - un ADR-0013 ("Studio edita estilo compartido, no estructura");
+   - un ADR con el siguiente número libre, después del de temas ("Studio edita estilo compartido, no estructura");
    - los issues por fase con la skill `to-issues` del repo.
 
 ---
