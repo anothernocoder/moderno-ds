@@ -72,7 +72,7 @@ export function Review(props: ReviewProps) {
 
   return (
     <div class="@container moderno-screen-review min-h-dvh bg-background text-foreground">
-      <div class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6">
+      <div class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6 [--section-gutter:0px] [--section-space:0px]">
         <header class="grid gap-2 @sm:flex @sm:items-center @sm:justify-between">
           <a
             class="rounded-sm text-body font-semibold tracking-tight underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -90,8 +90,8 @@ export function Review(props: ReviewProps) {
           </a>
         </header>
 
-        <div class="mx-auto grid w-full max-w-5xl content-start gap-8">
-          <div class="mx-auto grid max-w-md gap-3 px-4 pt-12 text-center">
+        <div class="mx-auto grid w-full max-w-256 content-start gap-8">
+          <div class="mx-auto grid max-w-md gap-3 text-center">
             <h1 class="font-serif text-heading-sm text-balance @md:text-heading">
               {props.heading ?? "Review your order"}
             </h1>
@@ -101,7 +101,7 @@ export function Review(props: ReviewProps) {
           </div>
 
           <Show when={props.error}>
-            <div class="mx-auto w-full max-w-lg px-4">
+            <div class="mx-auto w-full max-w-lg">
               <Alert.Root variant="error" size="sm">
                 <Alert.Content>
                   <Alert.Title>{props.error}</Alert.Title>
@@ -114,7 +114,7 @@ export function Review(props: ReviewProps) {
           </Show>
 
           <div class="grid gap-8 @lg:grid-cols-5 @lg:grid-rows-[auto_1fr] @lg:items-start">
-            <div class="px-4 @lg:col-span-3 @lg:pt-12">
+            <div class="@lg:col-span-3">
               <DescriptionList
                 heading="Delivery and payment"
                 description="Change anything before you place the order."
@@ -137,7 +137,7 @@ export function Review(props: ReviewProps) {
               />
             </div>
 
-            <div class="flex flex-col-reverse gap-3 px-4 @sm:flex-row @sm:items-center @sm:justify-between @lg:col-span-3">
+            <div class="flex flex-col-reverse gap-3 @sm:flex-row @sm:items-center @sm:justify-between @lg:col-span-3">
               <Button
                 type="button"
                 variant="outline"

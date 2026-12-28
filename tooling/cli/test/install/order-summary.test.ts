@@ -69,7 +69,7 @@ describe("moderno add order-summary-<framework>", () => {
     for (const { item } of variants) {
       const entry = registry.getItem(item)!;
       expect(entry.type).toBe("registry:block");
-      expect(entry.version).toBe("0.1.0");
+      expect(entry.version).toBe("0.1.1");
       // It draws no icons and every primitive arrives with the framework
       // package, so `add` copies exactly one file and installs nothing else.
       expect(entry.dependencies).toEqual([`@moderno-ui/${item.split("-").pop()}`]);

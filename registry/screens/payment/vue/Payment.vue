@@ -88,7 +88,9 @@ const emit = defineEmits<{
 
 <template>
   <div class="@container moderno-screen-payment min-h-dvh bg-background text-foreground">
-    <div class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6">
+    <div
+      class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6 [--section-gutter:0px] [--section-space:0px]"
+    >
       <header class="grid gap-2 @sm:flex @sm:items-center @sm:justify-between">
         <a
           class="rounded-sm text-body font-semibold tracking-tight underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -107,7 +109,7 @@ const emit = defineEmits<{
       </header>
 
       <div
-        class="mx-auto grid w-full max-w-5xl content-start gap-8 @lg:grid-cols-5 @lg:items-start"
+        class="mx-auto grid w-full max-w-256 content-start gap-8 @lg:grid-cols-5 @lg:items-start"
       >
         <div class="@lg:col-span-3">
           <CheckoutForm

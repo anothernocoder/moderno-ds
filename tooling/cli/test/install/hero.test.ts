@@ -42,7 +42,7 @@ describe("moderno add hero-<framework>", () => {
       expect(written).toContain("@sm:flex");
       expect(written).toContain("@md:text-heading-lg");
       expect(written).toContain("@md:text-body-lg");
-      expect(written).toContain("@lg:py-24");
+      expect(written).toContain("@lg:py-[var(--section-space,--spacing(24))]");
       expect(written).not.toContain("@media");
       // …and carrying its own loading and error renders.
       expect(written).toContain("aria-busy");
@@ -60,7 +60,7 @@ describe("moderno add hero-<framework>", () => {
     for (const { item } of variants) {
       const entry = registry.getItem(item)!;
       expect(entry.type).toBe("registry:block");
-      expect(entry.version).toBe("0.1.0");
+      expect(entry.version).toBe("0.1.1");
       // No icons, so no icon package: every primitive arrives with the
       // framework package, and `add` copies exactly one file.
       expect(entry.dependencies).toEqual([`@moderno-ui/${item.split("-").pop()}`]);

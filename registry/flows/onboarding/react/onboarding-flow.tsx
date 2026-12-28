@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { InviteTeam, type InviteTeamProps } from "@/components/screens/invite-team";
 import { PlanSelect } from "@/components/screens/plan-select";
 import { ProfileSetup } from "@/components/screens/profile-setup";
@@ -145,6 +145,8 @@ export function OnboardingFlow({
   termsHref = "#",
 }: OnboardingFlowProps) {
   const [step, setStep] = useState<OnboardingStep>(initialStep);
+  const root = useRef<HTMLDivElement>(null);
+  const openedStep = useRef(step);
   const [name, setName] = useState(initialName);
   const [avatarSrc, setAvatarSrc] = useState<string | undefined>(undefined);
   const [plan, setPlan] = useState<string | undefined>(undefined);
@@ -157,6 +159,16 @@ export function OnboardingFlow({
     if (avatarSrc === undefined) return undefined;
     return () => URL.revokeObjectURL(avatarSrc);
   }, [avatarSrc]);
+
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  useEffect(() => {
+    if (openedStep.current === step) return;
+    openedStep.current = step;
+    const heading = root.current?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root.current?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }, [step]);
 
   /** A move, and the one place a step's rejected submit is forgotten. */
   function go(next: OnboardingStep) {
@@ -230,7 +242,10 @@ export function OnboardingFlow({
   }
 
   return (
-    <div className="moderno-flow-onboarding">
+    <div
+      ref={root}
+      className="moderno-flow-onboarding [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+    >
       {step === "welcome" ? (
         <Welcome
           name={name.split(/\s+/)[0] || undefined}

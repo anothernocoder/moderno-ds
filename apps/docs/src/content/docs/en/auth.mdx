@@ -22,8 +22,9 @@ agent:
     - '`reset-password` is entered from the emailed link, not from a step transition: pass `initialStep="reset-password"` and `resetToken` off the URL. The `Open the reset link` banner exists only because an example has no mail server; delete it.'
     - "`onAuthenticated` is the exit. The flow returns to its first step afterwards and paints no success page — leaving is your router's job."
     - "Installing the flow installs its five screens and the block they share, each under its own version in `.moderno/manifest.json`; one copy of the card, not five."
+    - "Every move opens the new step at its top and moves focus to its main heading, as a page load would. If your router already does both, delete `openStep` (in React, the effect with the same comment)."
   theming:
-    - "Nothing is painted here at all. The assembly renders one screen at a time and adds a single wrapper element with no styling of its own."
+    - "Nothing is painted here at all. The assembly renders one screen at a time and adds a single wrapper element with no paint of its own."
     - "Everything visible comes from the screens, their blocks and the primitives underneath — which is why a theme swap changes the whole journey at once."
 ---
 
@@ -195,6 +196,7 @@ Pass `initialStep="verify"` and `initialEmail` when returning to an unverified a
 ## Notes
 
 - The assembly is example code, the one file you are expected to rewrite. The screens stay as shipped.
+- Each move opens the new step at its top and moves focus to its heading, like a page load.
 - Navigation intercepts real `href`s: plain left clicks only; modified and middle clicks go to the browser.
 - Forward moves are plain form submissions, read with `new FormData(form, submitter)`.
 - `sent`, `resent` and `errors` reset on every move.

@@ -91,7 +91,7 @@ export function Review({
 
   return (
     <div className="@container moderno-screen-review min-h-dvh bg-background text-foreground">
-      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6">
+      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6 [--section-gutter:0px] [--section-space:0px]">
         <header className="grid gap-2 @sm:flex @sm:items-center @sm:justify-between">
           <a
             className="rounded-sm text-body font-semibold tracking-tight underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -109,14 +109,14 @@ export function Review({
           </a>
         </header>
 
-        <div className="mx-auto grid w-full max-w-5xl content-start gap-8">
-          <div className="mx-auto grid max-w-md gap-3 px-4 pt-12 text-center">
+        <div className="mx-auto grid w-full max-w-256 content-start gap-8">
+          <div className="mx-auto grid max-w-md gap-3 text-center">
             <h1 className="font-serif text-heading-sm text-balance @md:text-heading">{heading}</h1>
             {description ? <p className="text-body text-muted-foreground">{description}</p> : null}
           </div>
 
           {error ? (
-            <div className="mx-auto w-full max-w-lg px-4">
+            <div className="mx-auto w-full max-w-lg">
               <Alert.Root variant="error" size="sm">
                 <Alert.Content>
                   <Alert.Title>{error}</Alert.Title>
@@ -129,7 +129,7 @@ export function Review({
           ) : null}
 
           <div className="grid gap-8 @lg:grid-cols-5 @lg:grid-rows-[auto_1fr] @lg:items-start">
-            <div className="px-4 @lg:col-span-3 @lg:pt-12">
+            <div className="@lg:col-span-3">
               <DescriptionList
                 heading="Delivery and payment"
                 description="Change anything before you place the order."
@@ -152,7 +152,7 @@ export function Review({
               />
             </div>
 
-            <div className="flex flex-col-reverse gap-3 px-4 @sm:flex-row @sm:items-center @sm:justify-between @lg:col-span-3">
+            <div className="flex flex-col-reverse gap-3 @sm:flex-row @sm:items-center @sm:justify-between @lg:col-span-3">
               <Button type="button" variant="outline" disabled={inert} onClick={onBack}>
                 Back to payment
               </Button>

@@ -194,6 +194,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   );
 
   const [step, setStep] = createSignal<CheckoutStep>(merged.initialStep);
+  let root: HTMLDivElement | undefined;
   const [lines, setLines] = createSignal<CheckoutLine[]>(merged.initialLines);
   const [shippingDetails, setShippingDetails] = createSignal<Record<string, string>>({});
   const [deliveryId, setDeliveryId] = createSignal(merged.deliveryOptions[0]?.id ?? "");
@@ -256,11 +257,20 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
     return chosen ? `${chosen.label}, ${chosen.description}` : undefined;
   };
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  const openStep = () => {
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  };
+
   /** A move, and the one place the last submit's errors are dropped. */
   const go = (next: CheckoutStep) => {
     setStep(next);
     setErrors(undefined);
     merged.onStepChange?.(next);
+    queueMicrotask(openStep);
   };
 
   const changeQuantity = (id: string, quantity: number) => {
@@ -341,7 +351,10 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   };
 
   return (
-    <div class="moderno-flow-checkout">
+    <div
+      ref={root}
+      class="moderno-flow-checkout [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+    >
       <Switch>
         <Match when={step() === "cart"}>
           <Cart

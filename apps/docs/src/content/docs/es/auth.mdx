@@ -173,6 +173,7 @@ Pasa `initialStep="verify"` e `initialEmail` al volver a una cuenta sin verifica
 ## Notas
 
 - El ensamblaje es código de ejemplo, el único archivo que se espera que reescribas. Las pantallas quedan como se publicaron.
+- Cada movimiento abre el nuevo paso desde arriba y lleva el foco a su título, como al cargar una página.
 - La navegación intercepta `href` reales: solo clics izquierdos simples; los modificados y los de rueda van al navegador.
 - Los avances son envíos de formulario normales, leídos con `new FormData(form, submitter)`.
 - `sent`, `resent` y `errors` se reinician en cada movimiento.

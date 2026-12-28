@@ -14,7 +14,7 @@
    * Back buttons, a Change on the review and the "Edit cart" link, which the
    * flow takes over on a plain click and leaves to the browser otherwise.
    */
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import Cart from "@/components/screens/Cart.svelte";
   import Confirmation from "@/components/screens/Confirmation.svelte";
   import Payment from "@/components/screens/Payment.svelte";
@@ -187,6 +187,7 @@
   }
 
   let step = $state<CheckoutStep>(untrack(() => initialStep));
+  let root = $state<HTMLDivElement>();
   let lines = $state<CheckoutLine[]>(untrack(() => initialLines));
   let shippingDetails = $state<Record<string, string>>({});
   let deliveryId = $state(untrack(() => deliveryOptions[0]?.id ?? ""));
@@ -233,11 +234,21 @@
     },
   ]);
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  async function openStep() {
+    await tick();
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }
+
   /** A move, and the one place the last submit's errors are dropped. */
   function go(next: CheckoutStep) {
     step = next;
     errors = undefined;
     onstepchange?.(next);
+    void openStep();
   }
 
   function changeQuantity(id: string, quantity: number) {
@@ -316,7 +327,10 @@
   }
 </script>
 
-<div class="moderno-flow-checkout">
+<div
+  bind:this={root}
+  class="moderno-flow-checkout [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+>
   {#if step === "cart"}
     <Cart
       items={cart.items}

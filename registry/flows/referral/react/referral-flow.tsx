@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { ReferralInvite } from "@/components/screens/referral-invite";
 import { ReferralReward, type ReferralRewardStat } from "@/components/screens/referral-reward";
 import { ReferralShare, type ReferralFriend } from "@/components/screens/referral-share";
@@ -109,6 +109,8 @@ export function ReferralFlow({
   termsHref = "#",
 }: ReferralFlowProps) {
   const [step, setStep] = useState<ReferralStep>(initialStep);
+  const root = useRef<HTMLDivElement>(null);
+  const openedStep = useRef(step);
   const [friends, setFriends] = useState<ReferralFriend[]>(initialFriends);
   const [errors, setErrors] = useState<Record<string, string> | undefined>(undefined);
 
@@ -120,6 +122,16 @@ export function ReferralFlow({
     { id: "joined", label: "Friends joined", period: "All time", metric: metric(joined) },
     { id: "earned", label: "Months earned", period: "All time", metric: metric(joined) },
   ];
+
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  useEffect(() => {
+    if (openedStep.current === step) return;
+    openedStep.current = step;
+    const heading = root.current?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root.current?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }, [step]);
 
   /** A move, and the one place the invite form's errors are dropped. */
   function go(next: ReferralStep) {
@@ -206,7 +218,11 @@ export function ReferralFlow({
   }
 
   return (
-    <div className="moderno-flow-referral" onClick={intercept}>
+    <div
+      ref={root}
+      className="moderno-flow-referral [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+      onClick={intercept}
+    >
       {step === "referral-invite" ? (
         <ReferralInvite
           errors={errors}

@@ -43,7 +43,7 @@
   />
 -->
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 import ReferralInvite from "@/components/screens/ReferralInvite.vue";
 import ReferralReward from "@/components/screens/ReferralReward.vue";
 import ReferralShare from "@/components/screens/ReferralShare.vue";
@@ -117,6 +117,7 @@ function urlFor(step: ReferralStep): string {
 }
 
 const step = ref<ReferralStep>(props.initialStep);
+const root = useTemplateRef<HTMLDivElement>("root");
 const friends = ref<ReferralFriend[]>([...props.initialFriends]);
 const errors = ref<Record<string, string> | undefined>(undefined);
 
@@ -139,11 +140,21 @@ const stats = computed(() => {
   ];
 });
 
+/** Opens a step the way a page load would: at its top, with its heading focused. */
+async function openStep() {
+  await nextTick();
+  const heading = root.value?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus({ preventScroll: true });
+  root.value?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+}
+
 /** A move, and the one place the invite form's errors are dropped. */
 function go(next: ReferralStep) {
   step.value = next;
   errors.value = undefined;
   emit("stepChange", next);
+  void openStep();
 }
 
 /**
@@ -231,7 +242,11 @@ function submitInvites(event: Event) {
     this very click. The wrapper is a router's delegated listener, not a
     control, so it wants no role and no key handler of its own.
   -->
-  <div class="moderno-flow-referral" @click="intercept">
+  <div
+    ref="root"
+    class="moderno-flow-referral [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+    @click="intercept"
+  >
     <ReferralInvite
       v-if="step === 'referral-invite'"
       :errors="errors"

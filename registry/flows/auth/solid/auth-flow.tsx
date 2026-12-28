@@ -100,6 +100,7 @@ export function AuthFlow(props: AuthFlowProps) {
   );
 
   const [step, setStep] = createSignal<AuthStep>(merged.initialStep);
+  let root: HTMLDivElement | undefined;
   const [email, setEmail] = createSignal(merged.initialEmail);
   const [token, setToken] = createSignal(merged.resetToken);
   const [sent, setSent] = createSignal(false);
@@ -122,6 +123,14 @@ export function AuthFlow(props: AuthFlowProps) {
   const hrefFor = (target: AuthStep): string =>
     merged.hrefFor ? merged.hrefFor(target) : `#${target}`;
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  const openStep = () => {
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  };
+
   /**
    * A move, and the one place the flow's per-step transients are dropped.
    * `errors` belongs to the submit that was rejected and `sent` / `resent` to
@@ -134,6 +143,7 @@ export function AuthFlow(props: AuthFlowProps) {
     setSent(false);
     setResent(false);
     merged.onStepChange?.(next);
+    queueMicrotask(openStep);
   };
 
   /** The flow's exit: the address goes up, and the reader goes wherever you send them. */
@@ -243,7 +253,11 @@ export function AuthFlow(props: AuthFlowProps) {
      * this very click. The wrapper is a router's delegated listener, not a
      * control, so it wants no role and no key handler of its own.
      */
-    <div class="moderno-flow-auth" onClick={intercept}>
+    <div
+      ref={root}
+      class="moderno-flow-auth [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+      onClick={intercept}
+    >
       <Switch>
         <Match when={step() === "sign-in"}>
           <SignIn

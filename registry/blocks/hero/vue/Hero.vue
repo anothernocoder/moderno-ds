@@ -41,7 +41,7 @@ const hasActions = computed(() => Boolean(props.primaryAction || props.secondary
       v-if="loading"
       role="status"
       aria-busy="true"
-      class="grid justify-items-center gap-6 px-4 py-12 @lg:py-24"
+      class="grid justify-items-center gap-6 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] @lg:py-[var(--section-space,--spacing(24))]"
     >
       <Skeleton aria-hidden="true" shape="rect" class="h-6 w-36" />
       <div aria-hidden="true" class="grid w-full max-w-lg justify-items-center gap-3">
@@ -56,7 +56,10 @@ const hasActions = computed(() => Boolean(props.primaryAction || props.secondary
       <span class="sr-only">Loading…</span>
     </div>
 
-    <div v-else class="grid justify-items-center gap-6 px-4 py-12 text-center @lg:py-24">
+    <div
+      v-else
+      class="grid justify-items-center gap-6 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] text-center @lg:py-[var(--section-space,--spacing(24))]"
+    >
       <Badge v-if="kicker" variant="neutral">{{ kicker }}</Badge>
 
       <div class="grid max-w-lg gap-4">

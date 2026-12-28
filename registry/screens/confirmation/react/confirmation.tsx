@@ -69,7 +69,7 @@ export function Confirmation({
 }: ConfirmationProps) {
   return (
     <div className="@container moderno-screen-confirmation min-h-dvh bg-background text-foreground">
-      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6">
+      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6 [--section-gutter:0px] [--section-space:0px]">
         <header className="grid gap-2 @sm:flex @sm:items-center @sm:justify-between">
           <a
             className="rounded-sm text-body font-semibold tracking-tight underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -87,8 +87,8 @@ export function Confirmation({
           </a>
         </header>
 
-        <div className="mx-auto grid w-full max-w-5xl content-start gap-8 @lg:grid-cols-5 @lg:items-start">
-          <div className="@lg:col-span-2 @lg:pt-16">
+        <div className="mx-auto grid w-full max-w-256 content-start gap-8 @lg:grid-cols-5 @lg:items-start">
+          <div className="@lg:col-span-2">
             <Card.Root>
               <Card.Content className="grid gap-6">
                 <div className="grid justify-items-start gap-3">

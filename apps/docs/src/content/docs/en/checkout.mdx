@@ -22,8 +22,9 @@ agent:
     - '"Edit cart" on payment and review is a real `href` (`hrefFor("cart")`). The assembly takes a plain left click and leaves modified clicks to the browser.'
     - "`onOrderPlaced` is where the order goes to your server. The assembly then empties the cart and shows the confirmation; `#MD-10482` stands in for your server's reference."
     - "Installing the flow installs its five screens and the four blocks they compose, each under its own version in `.moderno/manifest.json`; one copy of the order summary, not four."
+    - "Every move opens the new step at its top and moves focus to its main heading, as a page load would. If your router already does both, delete `openStep` (in React, the effect with the same comment)."
   theming:
-    - "Nothing is painted here at all. The assembly renders one screen at a time inside a single wrapper element with no styling of its own."
+    - "Nothing is painted here at all. The assembly renders one screen at a time inside a single wrapper element with no paint of its own."
     - "Everything visible comes from the screens, their blocks and the primitives underneath — which is why a theme swap changes the whole checkout at once."
 ---
 
@@ -207,6 +208,7 @@ An empty `initialLines` opens on the cart's empty state.
 ## Notes
 
 - The assembly is example code, the one file you are expected to rewrite. The screens stay as shipped.
+- Each move opens the new step at its top and moves focus to its heading, like a page load.
 - Prices are numbers in the assembly and text on screen; `formatPrice` joins them.
 - The shipping and payment forms are only checked for empty fields. Put your requests in `saveAddress` and `saveCard`.
 - The checkout-form block takes no values, so a form you step back to starts empty.

@@ -76,7 +76,7 @@ export function ShoppingCart(props: ShoppingCartProps) {
 
   return (
     <section class="@container moderno-block-shopping-cart text-foreground">
-      <div class="grid gap-8 px-4 py-12 @lg:py-16">
+      <div class="grid gap-8 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] @lg:py-[var(--section-space,--spacing(16))]">
         <h2
           class="font-serif text-heading-sm text-balance @md:text-heading"
           aria-level={headingRank()}

@@ -860,7 +860,7 @@
     {
       "name": "checkout-form-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout Form (React)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/react Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -878,7 +878,7 @@
     {
       "name": "checkout-form-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout Form (Vue)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/vue Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -896,7 +896,7 @@
     {
       "name": "checkout-form-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout Form (Svelte)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/svelte Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -914,7 +914,7 @@
     {
       "name": "checkout-form-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout Form (Solid)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/solid Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -1868,7 +1868,7 @@
     {
       "name": "hero-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Hero (React)",
       "description": "The opening section of a landing page, composing the @moderno-ui/react Alert, Badge, Button and Skeleton primitives: a kicker, a serif title, a subtitle and a primary and a secondary call to action, with its own loading and error renders; responds to its container (@container) — the actions move side by side at @sm, the title and subtitle step up at @md and the block takes more room above and below at @lg.",
       "dependencies": [
@@ -1886,7 +1886,7 @@
     {
       "name": "hero-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Hero (Vue)",
       "description": "The opening section of a landing page, composing the @moderno-ui/vue Alert, Badge, Button and Skeleton primitives: a kicker, a serif title, a subtitle and a primary and a secondary call to action, with its own loading and error renders; responds to its container (@container) — the actions move side by side at @sm, the title and subtitle step up at @md and the block takes more room above and below at @lg.",
       "dependencies": [
@@ -1904,7 +1904,7 @@
     {
       "name": "hero-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Hero (Svelte)",
       "description": "The opening section of a landing page, composing the @moderno-ui/svelte Alert, Badge, Button and Skeleton primitives: a kicker, a serif title, a subtitle and a primary and a secondary call to action, with its own loading and error renders; responds to its container (@container) — the actions move side by side at @sm, the title and subtitle step up at @md and the block takes more room above and below at @lg.",
       "dependencies": [
@@ -1922,7 +1922,7 @@
     {
       "name": "hero-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Hero (Solid)",
       "description": "The opening section of a landing page, composing the @moderno-ui/solid Alert, Badge, Button and Skeleton primitives: a kicker, a serif title, a subtitle and a primary and a secondary call to action, with its own loading and error renders; responds to its container (@container) — the actions move side by side at @sm, the title and subtitle step up at @md and the block takes more room above and below at @lg.",
       "dependencies": [
@@ -2948,7 +2948,7 @@
     {
       "name": "order-summary-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Order Summary (React)",
       "description": "A read-only order summary, composing the @moderno-ui/react Alert, Button, Card, Divider and Skeleton primitives: a serif heading, one line per item (its image, linked name, options, quantity and price) and a muted Card with the totals rows, a Divider and the total, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves into its own column at @sm, the image grows again and the heading steps up at @md, and the totals move beside the lines at @lg.",
       "dependencies": [
@@ -2966,7 +2966,7 @@
     {
       "name": "order-summary-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Order Summary (Vue)",
       "description": "A read-only order summary, composing the @moderno-ui/vue Alert, Button, Card, Divider and Skeleton primitives: a serif heading, one line per item (its image, linked name, options, quantity and price) and a muted Card with the totals rows, a Divider and the total, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves into its own column at @sm, the image grows again and the heading steps up at @md, and the totals move beside the lines at @lg.",
       "dependencies": [
@@ -2984,7 +2984,7 @@
     {
       "name": "order-summary-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Order Summary (Svelte)",
       "description": "A read-only order summary, composing the @moderno-ui/svelte Alert, Button, Card, Divider and Skeleton primitives: a serif heading, one line per item (its image, linked name, options, quantity and price) and a muted Card with the totals rows, a Divider and the total, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves into its own column at @sm, the image grows again and the heading steps up at @md, and the totals move beside the lines at @lg.",
       "dependencies": [
@@ -3002,7 +3002,7 @@
     {
       "name": "order-summary-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Order Summary (Solid)",
       "description": "A read-only order summary, composing the @moderno-ui/solid Alert, Button, Card, Divider and Skeleton primitives: a serif heading, one line per item (its image, linked name, options, quantity and price) and a muted Card with the totals rows, a Divider and the total, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves into its own column at @sm, the image grows again and the heading steps up at @md, and the totals move beside the lines at @lg.",
       "dependencies": [
@@ -3236,7 +3236,7 @@
     {
       "name": "pricing-react",
       "type": "registry:block",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "title": "Pricing (React)",
       "description": "Plan comparison composing the @moderno-ui/react Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3254,7 +3254,7 @@
     {
       "name": "pricing-vue",
       "type": "registry:block",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "title": "Pricing (Vue)",
       "description": "Plan comparison composing the @moderno-ui/vue Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3272,7 +3272,7 @@
     {
       "name": "pricing-svelte",
       "type": "registry:block",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "title": "Pricing (Svelte)",
       "description": "Plan comparison composing the @moderno-ui/svelte Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3290,7 +3290,7 @@
     {
       "name": "pricing-solid",
       "type": "registry:block",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "title": "Pricing (Solid)",
       "description": "Plan comparison composing the @moderno-ui/solid Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3956,7 +3956,7 @@
     {
       "name": "shopping-cart-react",
       "type": "registry:block",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Shopping Cart (React)",
       "description": "A shopping cart, composing the @moderno-ui/react Alert, Button, Card, NumberInput and Skeleton primitives: a serif heading, one line per item (its image, linked name, options and price, a NumberInput for the quantity and a Remove button) and an order summary Card with the subtotal and a Checkout button, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves beside it at @sm, the image grows again and the heading steps up at @md, and the summary moves beside the lines at @lg.",
       "dependencies": [
@@ -3974,7 +3974,7 @@
     {
       "name": "shopping-cart-vue",
       "type": "registry:block",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Shopping Cart (Vue)",
       "description": "A shopping cart, composing the @moderno-ui/vue Alert, Button, Card, NumberInput and Skeleton primitives: a serif heading, one line per item (its image, linked name, options and price, a NumberInput for the quantity and a Remove button) and an order summary Card with the subtotal and a Checkout button, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves beside it at @sm, the image grows again and the heading steps up at @md, and the summary moves beside the lines at @lg.",
       "dependencies": [
@@ -3992,7 +3992,7 @@
     {
       "name": "shopping-cart-svelte",
       "type": "registry:block",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Shopping Cart (Svelte)",
       "description": "A shopping cart, composing the @moderno-ui/svelte Alert, Button, Card, NumberInput and Skeleton primitives: a serif heading, one line per item (its image, linked name, options and price, a NumberInput for the quantity and a Remove button) and an order summary Card with the subtotal and a Checkout button, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves beside it at @sm, the image grows again and the heading steps up at @md, and the summary moves beside the lines at @lg.",
       "dependencies": [
@@ -4010,7 +4010,7 @@
     {
       "name": "shopping-cart-solid",
       "type": "registry:block",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Shopping Cart (Solid)",
       "description": "A shopping cart, composing the @moderno-ui/solid Alert, Button, Card, NumberInput and Skeleton primitives: a serif heading, one line per item (its image, linked name, options and price, a NumberInput for the quantity and a Remove button) and an order summary Card with the subtotal and a Checkout button, with its own loading, empty and error renders; responds to its container (@container) — the image grows and each line's quantity moves beside it at @sm, the image grows again and the heading steps up at @md, and the summary moves beside the lines at @lg.",
       "dependencies": [
@@ -4824,7 +4824,7 @@
     {
       "name": "cart-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Cart (React)",
       "description": "Full-viewport cart screen composing the shopping-cart block: the lines a shopper picked — image, linked name, options, price, a quantity box and Remove — and the order summary with the subtotal, a note and Checkout, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md; inside, the block stacks the summary under the lines on narrow containers and sets it beside them from its own @lg.",
       "dependencies": [
@@ -4844,7 +4844,7 @@
     {
       "name": "cart-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Cart (Vue)",
       "description": "Full-viewport cart screen composing the shopping-cart block: the lines a shopper picked — image, linked name, options, price, a quantity box and Remove — and the order summary with the subtotal, a note and Checkout, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md; inside, the block stacks the summary under the lines on narrow containers and sets it beside them from its own @lg.",
       "dependencies": [
@@ -4864,7 +4864,7 @@
     {
       "name": "cart-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Cart (Svelte)",
       "description": "Full-viewport cart screen composing the shopping-cart block: the lines a shopper picked — image, linked name, options, price, a quantity box and Remove — and the order summary with the subtotal, a note and Checkout, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md; inside, the block stacks the summary under the lines on narrow containers and sets it beside them from its own @lg.",
       "dependencies": [
@@ -4884,7 +4884,7 @@
     {
       "name": "cart-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Cart (Solid)",
       "description": "Full-viewport cart screen composing the shopping-cart block: the lines a shopper picked — image, linked name, options, price, a quantity box and Remove — and the order summary with the subtotal, a note and Checkout, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md; inside, the block stacks the summary under the lines on narrow containers and sets it beside them from its own @lg.",
       "dependencies": [
@@ -4904,7 +4904,7 @@
     {
       "name": "confirmation-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Confirmation (React)",
       "description": "Full-viewport order confirmation screen composing the order-summary block: the thank-you a shopper sees once the order is placed — an \"Order placed\" badge, the heading, the order number, the estimated delivery, where the receipt went and a Continue shopping button — beside a read-only recap of the lines and the totals that were paid, with the loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the heading grows and the footer lines up at @md, and the order summary moves beside the thank-you at @lg; the block keeps reading its own container.",
       "dependencies": [
@@ -4924,7 +4924,7 @@
     {
       "name": "confirmation-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Confirmation (Vue)",
       "description": "Full-viewport order confirmation screen composing the order-summary block: the thank-you a shopper sees once the order is placed — an \"Order placed\" badge, the heading, the order number, the estimated delivery, where the receipt went and a Continue shopping button — beside a read-only recap of the lines and the totals that were paid, with the loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the heading grows and the footer lines up at @md, and the order summary moves beside the thank-you at @lg; the block keeps reading its own container.",
       "dependencies": [
@@ -4944,7 +4944,7 @@
     {
       "name": "confirmation-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Confirmation (Svelte)",
       "description": "Full-viewport order confirmation screen composing the order-summary block: the thank-you a shopper sees once the order is placed — an \"Order placed\" badge, the heading, the order number, the estimated delivery, where the receipt went and a Continue shopping button — beside a read-only recap of the lines and the totals that were paid, with the loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the heading grows and the footer lines up at @md, and the order summary moves beside the thank-you at @lg; the block keeps reading its own container.",
       "dependencies": [
@@ -4964,7 +4964,7 @@
     {
       "name": "confirmation-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Confirmation (Solid)",
       "description": "Full-viewport order confirmation screen composing the order-summary block: the thank-you a shopper sees once the order is placed — an \"Order placed\" badge, the heading, the order number, the estimated delivery, where the receipt went and a Continue shopping button — beside a read-only recap of the lines and the totals that were paid, with the loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the heading grows and the footer lines up at @md, and the order summary moves beside the thank-you at @lg; the block keeps reading its own container.",
       "dependencies": [
@@ -5064,7 +5064,7 @@
     {
       "name": "invite-team-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Invite team (React)",
       "description": "Full-viewport invite team screen composing the list block: an email field to invite teammates, then the invites nobody has accepted yet, with the send's error, invalid-address and busy states and the list's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead, the send button and the continue row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5084,7 +5084,7 @@
     {
       "name": "invite-team-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Invite team (Vue)",
       "description": "Full-viewport invite team screen composing the list block: an email field to invite teammates, then the invites nobody has accepted yet, with the send's error, invalid-address and busy states and the list's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead, the send button and the continue row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5104,7 +5104,7 @@
     {
       "name": "invite-team-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Invite team (Svelte)",
       "description": "Full-viewport invite team screen composing the list block: an email field to invite teammates, then the invites nobody has accepted yet, with the send's error, invalid-address and busy states and the list's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead, the send button and the continue row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5124,7 +5124,7 @@
     {
       "name": "invite-team-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Invite team (Solid)",
       "description": "Full-viewport invite team screen composing the list block: an email field to invite teammates, then the invites nobody has accepted yet, with the send's error, invalid-address and busy states and the list's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead, the send button and the continue row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5144,7 +5144,7 @@
     {
       "name": "payment-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Payment (React)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5165,7 +5165,7 @@
     {
       "name": "payment-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Payment (Vue)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5186,7 +5186,7 @@
     {
       "name": "payment-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Payment (Svelte)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5207,7 +5207,7 @@
     {
       "name": "payment-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Payment (Solid)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5228,7 +5228,7 @@
     {
       "name": "plan-select-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Plan select (React)",
       "description": "Full-viewport plan choice composing the pricing block: one card per plan, the recommended one highlighted, with the block's loading, error and empty renders. Presentational — plans and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm and the footer at @md, while the plans inside go side by side at the block's own @md.",
       "dependencies": [
@@ -5248,7 +5248,7 @@
     {
       "name": "plan-select-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Plan select (Vue)",
       "description": "Full-viewport plan choice composing the pricing block: one card per plan, the recommended one highlighted, with the block's loading, error and empty renders. Presentational — plans and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm and the footer at @md, while the plans inside go side by side at the block's own @md.",
       "dependencies": [
@@ -5268,7 +5268,7 @@
     {
       "name": "plan-select-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Plan select (Svelte)",
       "description": "Full-viewport plan choice composing the pricing block: one card per plan, the recommended one highlighted, with the block's loading, error and empty renders. Presentational — plans and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm and the footer at @md, while the plans inside go side by side at the block's own @md.",
       "dependencies": [
@@ -5288,7 +5288,7 @@
     {
       "name": "plan-select-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Plan select (Solid)",
       "description": "Full-viewport plan choice composing the pricing block: one card per plan, the recommended one highlighted, with the block's loading, error and empty renders. Presentational — plans and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm and the footer at @md, while the plans inside go side by side at the block's own @md.",
       "dependencies": [
@@ -5308,7 +5308,7 @@
     {
       "name": "profile-setup-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Profile setup (React)",
       "description": "Full-viewport profile setup screen composing the form-layout block and the Avatar primitive: a photo to upload or remove, then the profile fields, with the photo's uploading, error and empty states and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead and photo row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5328,7 +5328,7 @@
     {
       "name": "profile-setup-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Profile setup (Vue)",
       "description": "Full-viewport profile setup screen composing the form-layout block and the Avatar primitive: a photo to upload or remove, then the profile fields, with the photo's uploading, error and empty states and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead and photo row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5348,7 +5348,7 @@
     {
       "name": "profile-setup-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Profile setup (Svelte)",
       "description": "Full-viewport profile setup screen composing the form-layout block and the Avatar primitive: a photo to upload or remove, then the profile fields, with the photo's uploading, error and empty states and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead and photo row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5368,7 +5368,7 @@
     {
       "name": "profile-setup-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Profile setup (Solid)",
       "description": "Full-viewport profile setup screen composing the form-layout block and the Avatar primitive: a photo to upload or remove, then the profile fields, with the photo's uploading, error and empty states and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead and photo row line up at @sm, the title grows and the footer lines up at @md.",
       "dependencies": [
@@ -5388,7 +5388,7 @@
     {
       "name": "referral-invite-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral invite (React)",
       "description": "Full-viewport referral screen composing the form-layout block: what the referral gives in three steps, then a form for friends' email addresses and an optional note, with a success alert naming the addresses the last send reached and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm, the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5408,7 +5408,7 @@
     {
       "name": "referral-invite-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral invite (Vue)",
       "description": "Full-viewport referral screen composing the form-layout block: what the referral gives in three steps, then a form for friends' email addresses and an optional note, with a success alert naming the addresses the last send reached and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm, the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5428,7 +5428,7 @@
     {
       "name": "referral-invite-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral invite (Svelte)",
       "description": "Full-viewport referral screen composing the form-layout block: what the referral gives in three steps, then a form for friends' email addresses and an optional note, with a success alert naming the addresses the last send reached and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm, the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5448,7 +5448,7 @@
     {
       "name": "referral-invite-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral invite (Solid)",
       "description": "Full-viewport referral screen composing the form-layout block: what the referral gives in three steps, then a form for friends' email addresses and an optional note, with a success alert naming the addresses the last send reached and the form's error, loading and disabled states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm, the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5468,7 +5468,7 @@
     {
       "name": "referral-reward-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral reward (React)",
       "description": "Full-viewport referral screen composing the kpi-card block: what a member's referrals have earned them — friends invited, friends joined, rewards earned — one KPI card each with its change and its trend, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the title grows and the footer lines up at @md; the cards sit side by side at @lg.",
       "dependencies": [
@@ -5488,7 +5488,7 @@
     {
       "name": "referral-reward-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral reward (Vue)",
       "description": "Full-viewport referral screen composing the kpi-card block: what a member's referrals have earned them — friends invited, friends joined, rewards earned — one KPI card each with its change and its trend, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the title grows and the footer lines up at @md; the cards sit side by side at @lg.",
       "dependencies": [
@@ -5508,7 +5508,7 @@
     {
       "name": "referral-reward-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral reward (Svelte)",
       "description": "Full-viewport referral screen composing the kpi-card block: what a member's referrals have earned them — friends invited, friends joined, rewards earned — one KPI card each with its change and its trend, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the title grows and the footer lines up at @md; the cards sit side by side at @lg.",
       "dependencies": [
@@ -5528,7 +5528,7 @@
     {
       "name": "referral-reward-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral reward (Solid)",
       "description": "Full-viewport referral screen composing the kpi-card block: what a member's referrals have earned them — friends invited, friends joined, rewards earned — one KPI card each with its change and its trend, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the title grows and the footer lines up at @md; the cards sit side by side at @lg.",
       "dependencies": [
@@ -5548,7 +5548,7 @@
     {
       "name": "referral-share-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral share (React)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5568,7 +5568,7 @@
     {
       "name": "referral-share-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral share (Vue)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5588,7 +5588,7 @@
     {
       "name": "referral-share-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral share (Svelte)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5608,7 +5608,7 @@
     {
       "name": "referral-share-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral share (Solid)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5708,7 +5708,7 @@
     {
       "name": "review-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Review (React)",
       "description": "Full-viewport order review screen composing the description-list and order-summary blocks: the last step of checkout before the order is placed — the contact, address, delivery and payment the shopper chose, each with Change, beside a read-only recap of the lines and the totals — with Back to payment and Place order, and the place-order-failed, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead and the buttons line up at @sm, the footer at @md, and the order summary moves beside the details at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5729,7 +5729,7 @@
     {
       "name": "review-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Review (Vue)",
       "description": "Full-viewport order review screen composing the description-list and order-summary blocks: the last step of checkout before the order is placed — the contact, address, delivery and payment the shopper chose, each with Change, beside a read-only recap of the lines and the totals — with Back to payment and Place order, and the place-order-failed, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead and the buttons line up at @sm, the footer at @md, and the order summary moves beside the details at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5750,7 +5750,7 @@
     {
       "name": "review-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Review (Svelte)",
       "description": "Full-viewport order review screen composing the description-list and order-summary blocks: the last step of checkout before the order is placed — the contact, address, delivery and payment the shopper chose, each with Change, beside a read-only recap of the lines and the totals — with Back to payment and Place order, and the place-order-failed, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead and the buttons line up at @sm, the footer at @md, and the order summary moves beside the details at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5771,7 +5771,7 @@
     {
       "name": "review-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Review (Solid)",
       "description": "Full-viewport order review screen composing the description-list and order-summary blocks: the last step of checkout before the order is placed — the contact, address, delivery and payment the shopper chose, each with Change, beside a read-only recap of the lines and the totals — with Back to payment and Place order, and the place-order-failed, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead and the buttons line up at @sm, the footer at @md, and the order summary moves beside the details at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5792,7 +5792,7 @@
     {
       "name": "shipping-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Shipping (React)",
       "description": "Full-viewport checkout screen composing the checkout-form and order-summary blocks: the shipping step, where a shopper gives an email for the receipt, the shipping address and a delivery method beside the order they are paying for, with the form's saving and error states and the summary's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the footer lines up at @md; the order summary moves beside the form at @lg.",
       "dependencies": [
@@ -5813,7 +5813,7 @@
     {
       "name": "shipping-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Shipping (Vue)",
       "description": "Full-viewport checkout screen composing the checkout-form and order-summary blocks: the shipping step, where a shopper gives an email for the receipt, the shipping address and a delivery method beside the order they are paying for, with the form's saving and error states and the summary's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the footer lines up at @md; the order summary moves beside the form at @lg.",
       "dependencies": [
@@ -5834,7 +5834,7 @@
     {
       "name": "shipping-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Shipping (Svelte)",
       "description": "Full-viewport checkout screen composing the checkout-form and order-summary blocks: the shipping step, where a shopper gives an email for the receipt, the shipping address and a delivery method beside the order they are paying for, with the form's saving and error states and the summary's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the footer lines up at @md; the order summary moves beside the form at @lg.",
       "dependencies": [
@@ -5855,7 +5855,7 @@
     {
       "name": "shipping-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Shipping (Solid)",
       "description": "Full-viewport checkout screen composing the checkout-form and order-summary blocks: the shipping step, where a shopper gives an email for the receipt, the shipping address and a delivery method beside the order they are paying for, with the form's saving and error states and the summary's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm, @md and @lg contract steps: the masthead lines up at @sm; the footer lines up at @md; the order summary moves beside the form at @lg.",
       "dependencies": [
@@ -6116,7 +6116,7 @@
     {
       "name": "welcome-react",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Welcome (React)",
       "description": "Full-viewport onboarding welcome screen composing the hero block: a greeting, what comes next, and Continue and Skip actions, with its loading and error states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md.",
       "dependencies": [
@@ -6136,7 +6136,7 @@
     {
       "name": "welcome-vue",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Welcome (Vue)",
       "description": "Full-viewport onboarding welcome screen composing the hero block: a greeting, what comes next, and Continue and Skip actions, with its loading and error states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md.",
       "dependencies": [
@@ -6156,7 +6156,7 @@
     {
       "name": "welcome-svelte",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Welcome (Svelte)",
       "description": "Full-viewport onboarding welcome screen composing the hero block: a greeting, what comes next, and Continue and Skip actions, with its loading and error states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md.",
       "dependencies": [
@@ -6176,7 +6176,7 @@
     {
       "name": "welcome-solid",
       "type": "registry:screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Welcome (Solid)",
       "description": "Full-viewport onboarding welcome screen composing the hero block: a greeting, what comes next, and Continue and Skip actions, with its loading and error states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md.",
       "dependencies": [
@@ -6196,7 +6196,7 @@
     {
       "name": "auth-react",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Auth flow (React)",
       "description": "Example assembly for the auth flow: sign-in → sign-up → forgot-password → reset-password → verify. It owns the navigation state the five screens refuse to hold — which step is on the route, the address carried between them, the reset token, the seconds left on the verify resend and the two confirmations a card paints once a recovery link or a fresh code has gone out — and it moves between them the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and each forward step is a form submission read with its submitter. Rewrite it against your own router; the screens under it stay presentational.",
       "dependencies": [],
@@ -6218,7 +6218,7 @@
     {
       "name": "auth-vue",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Auth flow (Vue)",
       "description": "Example assembly for the auth flow: sign-in → sign-up → forgot-password → reset-password → verify. It owns the navigation state the five screens refuse to hold — which step is on the route, the address carried between them, the reset token, the seconds left on the verify resend and the two confirmations a card paints once a recovery link or a fresh code has gone out — and it moves between them the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and each forward step is a form submission read with its submitter. Rewrite it against your own router; the screens under it stay presentational.",
       "dependencies": [],
@@ -6240,7 +6240,7 @@
     {
       "name": "auth-svelte",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Auth flow (Svelte)",
       "description": "Example assembly for the auth flow: sign-in → sign-up → forgot-password → reset-password → verify. It owns the navigation state the five screens refuse to hold — which step is on the route, the address carried between them, the reset token, the seconds left on the verify resend and the two confirmations a card paints once a recovery link or a fresh code has gone out — and it moves between them the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and each forward step is a form submission read with its submitter. Rewrite it against your own router; the screens under it stay presentational.",
       "dependencies": [],
@@ -6262,7 +6262,7 @@
     {
       "name": "auth-solid",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Auth flow (Solid)",
       "description": "Example assembly for the auth flow: sign-in → sign-up → forgot-password → reset-password → verify. It owns the navigation state the five screens refuse to hold — which step is on the route, the address carried between them, the reset token, the seconds left on the verify resend and the two confirmations a card paints once a recovery link or a fresh code has gone out — and it moves between them the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and each forward step is a form submission read with its submitter. Rewrite it against your own router; the screens under it stay presentational.",
       "dependencies": [],
@@ -6284,7 +6284,7 @@
     {
       "name": "checkout-react",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout flow (React)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],
@@ -6306,7 +6306,7 @@
     {
       "name": "checkout-vue",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout flow (Vue)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],
@@ -6328,7 +6328,7 @@
     {
       "name": "checkout-svelte",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout flow (Svelte)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],
@@ -6350,7 +6350,7 @@
     {
       "name": "checkout-solid",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Checkout flow (Solid)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],
@@ -6372,7 +6372,7 @@
     {
       "name": "onboarding-react",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Onboarding flow (React)",
       "description": "Example assembly for the onboarding flow: welcome → profile-setup → plan-select → invite-team. It owns the navigation state the four screens refuse to hold — which step is on the route, the name carried from the profile back to the greeting, the photo picked for the avatar, the plan chosen and the invites sent — and it moves between them through the screens' own callbacks: Continue, a saved profile, a chosen plan and each Skip for now move one step forward, and a plain left click on a skip link is routed while a modified click is left to the browser. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],
@@ -6393,7 +6393,7 @@
     {
       "name": "onboarding-vue",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Onboarding flow (Vue)",
       "description": "Example assembly for the onboarding flow: welcome → profile-setup → plan-select → invite-team. It owns the navigation state the four screens refuse to hold — which step is on the route, the name carried from the profile back to the greeting, the photo picked for the avatar, the plan chosen and the invites sent — and it moves between them through the screens' own callbacks: Continue, a saved profile, a chosen plan and each Skip for now move one step forward, and a plain left click on a skip link is routed while a modified click is left to the browser. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],
@@ -6414,7 +6414,7 @@
     {
       "name": "onboarding-svelte",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Onboarding flow (Svelte)",
       "description": "Example assembly for the onboarding flow: welcome → profile-setup → plan-select → invite-team. It owns the navigation state the four screens refuse to hold — which step is on the route, the name carried from the profile back to the greeting, the photo picked for the avatar, the plan chosen and the invites sent — and it moves between them through the screens' own callbacks: Continue, a saved profile, a chosen plan and each Skip for now move one step forward, and a plain left click on a skip link is routed while a modified click is left to the browser. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],
@@ -6435,7 +6435,7 @@
     {
       "name": "onboarding-solid",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Onboarding flow (Solid)",
       "description": "Example assembly for the onboarding flow: welcome → profile-setup → plan-select → invite-team. It owns the navigation state the four screens refuse to hold — which step is on the route, the name carried from the profile back to the greeting, the photo picked for the avatar, the plan chosen and the invites sent — and it moves between them through the screens' own callbacks: Continue, a saved profile, a chosen plan and each Skip for now move one step forward, and a plain left click on a skip link is routed while a modified click is left to the browser. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],
@@ -6456,7 +6456,7 @@
     {
       "name": "referral-react",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral flow (React)",
       "description": "Example assembly for the referral flow: referral-invite → referral-share → referral-reward. It owns the navigation state the three screens refuse to hold — which step is on the route, the friends invited so far (from the invite form or the share screen) and the errors the last invite form rejected — and counts the reward numbers from that one list. It moves between the screens the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and the invite form is a submission read off its emails field. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],
@@ -6476,7 +6476,7 @@
     {
       "name": "referral-vue",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral flow (Vue)",
       "description": "Example assembly for the referral flow: referral-invite → referral-share → referral-reward. It owns the navigation state the three screens refuse to hold — which step is on the route, the friends invited so far (from the invite form or the share screen) and the errors the last invite form rejected — and counts the reward numbers from that one list. It moves between the screens the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and the invite form is a submission read off its emails field. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],
@@ -6496,7 +6496,7 @@
     {
       "name": "referral-svelte",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral flow (Svelte)",
       "description": "Example assembly for the referral flow: referral-invite → referral-share → referral-reward. It owns the navigation state the three screens refuse to hold — which step is on the route, the friends invited so far (from the invite form or the share screen) and the errors the last invite form rejected — and counts the reward numbers from that one list. It moves between the screens the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and the invite form is a submission read off its emails field. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],
@@ -6516,7 +6516,7 @@
     {
       "name": "referral-solid",
       "type": "registry:flow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Referral flow (Solid)",
       "description": "Example assembly for the referral flow: referral-invite → referral-share → referral-reward. It owns the navigation state the three screens refuse to hold — which step is on the route, the friends invited so far (from the invite form or the share screen) and the errors the last invite form rejected — and counts the reward numbers from that one list. It moves between the screens the way a client router does: the screens draw plain hrefs (hrefFor), the assembly intercepts the clicks it owns and leaves modified clicks and every other link to the browser, and the invite form is a submission read off its emails field. Rewrite it against your own router and API; the screens under it stay presentational.",
       "dependencies": [],

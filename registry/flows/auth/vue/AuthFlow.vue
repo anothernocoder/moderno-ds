@@ -37,7 +37,7 @@
   screen nobody can install.
 -->
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { nextTick, ref, useTemplateRef, watch } from "vue";
 import ForgotPassword from "@/components/screens/ForgotPassword.vue";
 import ResetPassword from "@/components/screens/ResetPassword.vue";
 import SignIn from "@/components/screens/SignIn.vue";
@@ -112,6 +112,7 @@ function urlFor(step: AuthStep): string {
 }
 
 const step = ref<AuthStep>(props.initialStep);
+const root = useTemplateRef<HTMLDivElement>("root");
 const email = ref(props.initialEmail);
 const token = ref(props.resetToken);
 const sent = ref(false);
@@ -133,6 +134,15 @@ watch(resendIn, (left, _previous, onCleanup) => {
   onCleanup(() => clearTimeout(timer));
 });
 
+/** Opens a step the way a page load would: at its top, with its heading focused. */
+async function openStep() {
+  await nextTick();
+  const heading = root.value?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus({ preventScroll: true });
+  root.value?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+}
+
 /**
  * A move, and the one place the flow's per-step transients are dropped.
  * `errors` belongs to the submit that was rejected and `sent` / `resent` to the
@@ -145,6 +155,7 @@ function go(next: AuthStep) {
   sent.value = false;
   resent.value = false;
   emit("stepChange", next);
+  void openStep();
 }
 
 /** The flow's exit: the address goes up, and the reader goes wherever you send them. */
@@ -256,7 +267,11 @@ function openResetLink() {
     this very click. The wrapper is a router's delegated listener, not a
     control, so it wants no role and no key handler of its own.
   -->
-  <div class="moderno-flow-auth" @click="intercept">
+  <div
+    ref="root"
+    class="moderno-flow-auth [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+    @click="intercept"
+  >
     <SignIn
       v-if="step === 'sign-in'"
       :forgot-href="urlFor('forgot-password')"

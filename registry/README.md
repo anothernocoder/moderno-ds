@@ -40,6 +40,26 @@ cart` installs a screen without the flow it belongs to.
 Blocks may declare an icon set (Lucide) in `dependencies`; primitives never do —
 they take icons as children.
 
+### One gutter per screen
+
+A section block brings its own padding, so it looks right alone on a page. A
+screen already pads its content, so the two would add up. Blocks that screens
+compose read their padding from two CSS variables, and the screen sets both to
+`0px`:
+
+| Variable           | What it sets                          |
+| ------------------ | ------------------------------------- |
+| `--section-gutter` | The block's space on its left / right |
+| `--section-space`  | The block's space above / below       |
+
+```html
+<div class="grid gap-8 p-6 [--section-gutter:0px] [--section-space:0px]">…</div>
+```
+
+Left unset, a block keeps its default padding. When a screen starts composing a
+section block that still has a fixed `px-4 py-12`, move that block to the
+variables in the same change.
+
 ## Item shape
 
 ```jsonc

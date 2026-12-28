@@ -41,7 +41,7 @@
   what it opens depends on what an invite holds in your product.
 -->
 <script lang="ts">
-  import { untrack, type ComponentProps } from "svelte";
+  import { tick, untrack, type ComponentProps } from "svelte";
   import InviteTeam from "@/components/screens/InviteTeam.svelte";
   import PlanSelect from "@/components/screens/PlanSelect.svelte";
   import ProfileSetup from "@/components/screens/ProfileSetup.svelte";
@@ -112,6 +112,7 @@
   }: Props = $props();
 
   let step = $state<OnboardingStep>(untrack(() => initialStep));
+  let root = $state<HTMLDivElement>();
   let name = $state(untrack(() => initialName));
   let avatarSrc = $state<string | undefined>(undefined);
   let plan = $state<string | undefined>(undefined);
@@ -155,12 +156,22 @@
     return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
   }
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  async function openStep() {
+    await tick();
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }
+
   /** A move, and the one place a step's rejected submit is forgotten. */
   function go(next: OnboardingStep) {
     step = next;
     errors = undefined;
     emailsError = undefined;
     onstepchange?.(next);
+    void openStep();
   }
 
   /** The flow's exit: what was set up goes up, and the reader goes wherever you send them. */
@@ -237,7 +248,10 @@
   }
 </script>
 
-<div class="moderno-flow-onboarding">
+<div
+  bind:this={root}
+  class="moderno-flow-onboarding [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+>
   {#if step === "welcome"}
     <Welcome
       name={name.split(/\s+/)[0] || undefined}

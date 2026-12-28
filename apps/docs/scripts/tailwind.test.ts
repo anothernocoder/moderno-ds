@@ -73,9 +73,11 @@ describe("the docs Tailwind build compiles what blocks are written with", () => 
   });
 
   it("emits the layout utilities the pricing block uses", () => {
-    for (const utility of ["grid", "flex", "gap-4", "py-12", "max-w-md", "w-full"]) {
+    for (const utility of ["grid", "flex", "gap-4", "max-w-md", "w-full"]) {
       expect(css, utility).toMatch(new RegExp(`\\.${utility}\\s*\\{`));
     }
+    // The section padding: a screen's variable, else the block's own `py-12`.
+    expect(css).toMatch(/padding-block: var\(--section-space,\s*calc\(var\(--spacing\) \* 12\)\)/);
     // `@container` reaches the stylesheet CSS-escaped: `.\@container`.
     expect(css).toMatch(/\.\\@container\s*\{[^}]*container-type: inline-size/s);
   });

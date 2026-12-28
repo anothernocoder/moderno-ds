@@ -147,6 +147,7 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
   );
 
   const [step, setStep] = createSignal<OnboardingStep>(merged.initialStep);
+  let root: HTMLDivElement | undefined;
   const [name, setName] = createSignal(merged.initialName);
   const [avatarSrc, setAvatarSrc] = createSignal<string | undefined>(undefined);
   const [plan, setPlan] = createSignal<string | undefined>(undefined);
@@ -164,12 +165,21 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
   const hrefFor = (target: OnboardingStep): string =>
     merged.hrefFor ? merged.hrefFor(target) : `#${target}`;
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  const openStep = () => {
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  };
+
   /** A move, and the one place a step's rejected submit is forgotten. */
   const go = (next: OnboardingStep) => {
     setStep(next);
     setErrors(undefined);
     setEmailsError(undefined);
     merged.onStepChange?.(next);
+    queueMicrotask(openStep);
   };
 
   /** The flow's exit: what was set up goes up, and the reader goes wherever you send them. */
@@ -241,7 +251,10 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
   };
 
   return (
-    <div class="moderno-flow-onboarding">
+    <div
+      ref={root}
+      class="moderno-flow-onboarding [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+    >
       <Switch>
         <Match when={step() === "welcome"}>
           <Welcome

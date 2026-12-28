@@ -22,8 +22,9 @@ agent:
     - "`onInvite` hands up only addresses nobody has invited yet, each once whatever its case. Send the invitations there."
     - "The flow has no end step: the reward screen is where a member comes back to. Leaving is the wordmark, a plain link to `homeHref`."
     - "Installing the flow installs its three screens and the block each one composes, each under its own version in `.moderno/manifest.json`."
+    - "Every move opens the new step at its top and moves focus to its main heading, as a page load would. If your router already does both, delete `openStep` (in React, the effect with the same comment)."
   theming:
-    - "Nothing is painted here at all. The assembly renders one screen at a time and adds a single wrapper element with no styling of its own."
+    - "Nothing is painted here at all. The assembly renders one screen at a time and adds a single wrapper element with no paint of its own."
     - "Everything visible comes from the screens, their blocks and the primitives underneath — which is why a theme swap changes the whole journey at once."
 ---
 
@@ -189,6 +190,7 @@ A member who already invited friends comes back to their rewards. Open the flow 
 ## Notes
 
 - The assembly is example code, the one file you are expected to rewrite. The screens stay as shipped.
+- Each move opens the new step at its top and moves focus to its heading, like a page load.
 - Navigation intercepts real `href`s: plain left clicks only; modified and middle clicks go to the browser.
 - The invite form is a plain form submission, read off its `emails` field and split on commas and new lines.
 - `errors` resets on every move.

@@ -175,7 +175,9 @@ const inert = computed(() => props.loading || props.disabled);
 
 <template>
   <section class="@container moderno-block-checkout-form text-foreground">
-    <div class="grid gap-10 px-4 py-12 @lg:py-16">
+    <div
+      class="grid gap-10 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] @lg:py-[var(--section-space,--spacing(16))]"
+    >
       <div class="mx-auto grid max-w-md gap-3 text-center">
         <component
           :is="headingLevel === 1 ? 'h1' : 'h2'"
