@@ -14,7 +14,6 @@ export default tseslint.config(
       "**/.svelte-kit/**",
       "**/coverage/**",
       "node_modules/**",
-      ".agents/**",
       "**/.astro/**",
       "**/.vercel/**",
       "apps/docs/public/r/**",
