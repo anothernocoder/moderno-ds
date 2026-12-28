@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +35,15 @@ jobs:
         run: pnpm lint
       - name: Prettier format check
         run: pnpm format
+      # In this job because it is the required one: Vue, Svelte and Solid are
+      # frozen, so no PR may add files to them (ADR-0013). Edits need a label,
+      # which react-first.yml checks.
+      - name: No new files in frozen frameworks
+        if: github.event_name == 'pull_request' && !cancelled()
+        run: >-
+          pnpm check:react-first
+          --base ${{ github.event.pull_request.base.sha }}
+          --head ${{ github.event.pull_request.head.sha }}
 
   # Fails a PR that changes behavior files under `packages/*/src` without also
   # touching a test file, unless the PR carries the `no-test-needed` label.

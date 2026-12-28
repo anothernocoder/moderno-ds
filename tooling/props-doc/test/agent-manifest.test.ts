@@ -40,7 +40,7 @@ function buildManifest(
 
 /**
  * Each component's own assertions, one file per component in `components/`
- * (named by slug), run against its entry in the Vue manifest below. A new
+ * (named by slug), run against its entry in the React manifest, the one that lists them all. A new
  * component adds a file there instead of an `it` here.
  */
 const expectations = Object.fromEntries(
@@ -77,12 +77,14 @@ describe("AGENT_COMPONENTS", () => {
     expect(Object.keys(expectations).sort()).toEqual(AGENT_COMPONENTS.map((c) => c.slug).sort());
   });
 
-  it("lists every component each of the four framework packages exports", () => {
+  it("puts in each framework's manifest exactly the components its package exports", () => {
     // Each package exports one fragment per component, `src/exports/<slug>.ts`,
     // plus the package header and two helpers that are not components.
     const notComponents = ["_header", "portal", "list-collection"];
-    const slugs = AGENT_COMPONENTS.map((c) => c.slug);
-    for (const framework of ["react", "vue", "svelte", "solid"]) {
+    const slugOf = new Map(AGENT_COMPONENTS.map((c) => [c.name, c.slug]));
+    expect(AGENT_COMPONENTS.length).toBe(buildManifest("react", "1.2.3").components.length);
+    for (const framework of ["react", "vue", "svelte", "solid"] as const) {
+      const slugs = buildManifest(framework, "1.2.3").components.map((c) => slugOf.get(c.name));
       const exported = slugsIn(`../../../packages/${framework}/src/exports/`).filter(
         (slug) => !notComponents.includes(slug),
       );
@@ -107,9 +109,10 @@ describe("buildComponentsManifest", () => {
   });
 
   describe("each component matches its expectation file", () => {
+    const reactManifest = buildManifest("react", "1.2.3");
     for (const spec of AGENT_COMPONENTS) {
       it(spec.name, () => {
-        const component = manifest.components.find((c) => c.name === spec.name)!;
+        const component = reactManifest.components.find((c) => c.name === spec.name)!;
         expectations[spec.slug]!(component);
       });
     }

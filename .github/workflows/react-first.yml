@@ -1,0 +1,32 @@
+name: React first
+
+# Vue, Svelte and Solid are frozen (ADR-0013): a PR may edit them only for a
+# critical fix, with the `frozen-fix` label. A workflow of its own because it
+# must run again when a label changes; CI's other jobs must not. The harder
+# half, no new files, also runs in CI's required `lint` job.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: react-first-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  react-first:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: Require the frozen-fix label for edits to Vue, Svelte or Solid
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: >-
+          node --experimental-strip-types tooling/ci-guards/src/bin-react-first.ts
+          --base ${{ github.event.pull_request.base.sha }}
+          --head ${{ github.event.pull_request.head.sha }}
+          --require-label

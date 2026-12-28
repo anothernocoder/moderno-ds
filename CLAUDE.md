@@ -1,6 +1,6 @@
 # Moderno Design System
 
-Framework-agnostic design system monorepo (`@moderno-ui/*`). See `CONTEXT.md` and `docs/brief.md` for architecture and the phased plan.
+Design system monorepo (`@moderno-ui/*`), React first. See `CONTEXT.md` and `docs/brief.md` for architecture and the phased plan.
 
 ## Agent skills
 
@@ -24,25 +24,33 @@ Implementing a `ready-for-agent` issue, reviewing its landing, or dispatching an
 
 Follow these every time you create or change a component.
 
+### Build in React only
+
+Vue, Svelte and Solid are frozen (ADR-0013). Ship every new component, block, example, prop and variant in React only. This holds even if an issue asks for all four frameworks.
+
+- Never add a file to a frozen framework. `pnpm check:react-first` fails, and no label allows it.
+- Edit an existing one only for a critical fix. Its PR needs the `frozen-fix` label. Ask the maintainer for it; never add it yourself.
+- Keep shared logic in `packages/core`, free of React.
+
 ### Register a component by adding its own files
 
 A new component adds files. It never edits a shared list (ADR-0009). `<slug>` is the kebab-case name, like `radio-group`.
 
 A **Primitive** adds:
 
-| What                | Where                                                                                                                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stylesheet partial  | `packages/core/src/styles/components/<slug>.css`                                                                                                                                |
-| Recipe              | `packages/core/src/recipes/<slug>.ts`                                                                                                                                           |
-| Export fragments    | `packages/{react,vue,solid,svelte}/src/exports/<slug>.ts`                                                                                                                       |
-| props-doc file      | `tooling/props-doc/src/components/<slug>.ts`, and its expectations in `tooling/props-doc/test/components/<slug>.ts`                                                             |
-| Playground sections | `packages/{react,solid}/playground/sections/<slug>.tsx`, `packages/vue/playground/sections/<slug>.ts`, `packages/svelte/playground/sections/<Name>.svelte`                      |
-| SSR tests           | `packages/react/test/ssr/<slug>.test.tsx`, `packages/vue/test/ssr/<slug>.test.ts`, `packages/solid/test/ssr/<slug>.ssr.test.tsx`, `packages/svelte/test/ssr/<slug>.ssr.test.ts` |
-| Parity fragment     | `docs/parity/<slug>.md`                                                                                                                                                         |
-| Preview CSS         | `apps/docs/src/styles/previews/<scope>.css`, only when its demos need sizing                                                                                                    |
-| Machine             | `packages/core/src/machines/<slug>/`, only when Ark has no machine for it, and its tests in `packages/core/test/machines/<slug>.test.ts` (ADR-0010)                             |
+| What                | Where                                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stylesheet partial  | `packages/core/src/styles/components/<slug>.css`                                                                                                    |
+| Recipe              | `packages/core/src/recipes/<slug>.ts`                                                                                                               |
+| Export fragments    | `packages/react/src/exports/<slug>.ts`                                                                                                              |
+| props-doc file      | `tooling/props-doc/src/components/<slug>.ts` with `react` examples only, and its expectations in `tooling/props-doc/test/components/<slug>.ts`      |
+| Playground sections | `packages/react/playground/sections/<slug>.tsx`                                                                                                     |
+| SSR tests           | `packages/react/test/ssr/<slug>.test.tsx`                                                                                                           |
+| Parity fragment     | `docs/parity/<slug>.md`, with `only: react` in its front matter                                                                                     |
+| Preview CSS         | `apps/docs/src/styles/previews/<scope>.css`, only when its demos need sizing                                                                        |
+| Machine             | `packages/core/src/machines/<slug>/`, only when Ark has no machine for it, and its tests in `packages/core/test/machines/<slug>.test.ts` (ADR-0010) |
 
-A **Block**, **Screen** or **Flow** adds `registry/<blocks|screens|flows>/<name>/item.json` with its source per framework beside it, and its install test, `tooling/cli/test/install/<name>.test.ts`.
+A **Block**, **Screen** or **Flow** adds `registry/<blocks|screens|flows>/<name>/item.json` with its React source beside it, and its install test, `tooling/cli/test/install/<name>.test.ts`.
 
 Every component also brings its own source, tests, docs pages and examples.
 
@@ -50,7 +58,7 @@ Then run `pnpm gen`. It writes the shared lists from these files. **Never edit a
 
 ### Every component needs a docs page
 
-Add `apps/docs/src/content/docs/<locale>/<name>.mdx` in every locale (`button.mdx` is the model). `pnpm docs:parity` enforces locale parity and required section order (`Preview` → `Installation` → `Usage` → `API Reference` → `Examples`).
+Add `apps/docs/src/content/docs/<locale>/<name>.mdx` in every locale (`button.mdx` is the model). `pnpm docs:parity` enforces locale parity and required section order (`Preview` → `Installation` → `Usage` → `API Reference` → `Examples`). A React-only page passes `reactOnly` to `<Install>`, gives `<Preview>` only a `react` example, and has no `<FrameworkSelect>` or `<ForFramework>`.
 
 ### Center the component in the Preview
 
@@ -90,7 +98,7 @@ Dark mode changes colours and nothing else. `packages/css/test/dark-geometry.tes
 
 ## Verification
 
-Run `pnpm agent:verify` before finishing any task. It is the single verification command for agents and runs scoped lint, `pnpm gen --check`, `pnpm docs:parity`, `pnpm docs:simplicity`, `pnpm agent:check-drift`, affected typechecks, and affected unit tests. It is wired automatically to `.claude/settings.json` (`Stop`, plus fast single-file `PostToolUse` lint on `Edit`/`Write`), `.cursor/hooks.json` (`stop`), and `.githooks/pre-commit` (`--staged`).
+Run `pnpm agent:verify` before finishing any task. It is the single verification command for agents and runs `pnpm check:react-first`, scoped lint, `pnpm gen --check`, `pnpm docs:parity`, `pnpm docs:simplicity`, `pnpm agent:check-drift`, affected typechecks, and affected unit tests. It is wired automatically to `.claude/settings.json` (`Stop`, plus fast single-file `PostToolUse` lint on `Edit`/`Write`), `.cursor/hooks.json` (`stop`), and `.githooks/pre-commit` (`--staged`).
 
 ## Rule → check
 
@@ -100,6 +108,7 @@ Every rule in this file and in `CONTRACT.md` maps either to a mechanical check o
 | ----------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Agent skills workflow (issue triage, branch/worktree/review protocol)               | `CLAUDE.md`                | Judgment call — no mechanical check                                                                                                                                                                                                             |
 | Run deterministic checks before stopping or committing                              | `CLAUDE.md`                | `pnpm agent:verify`, `.claude/settings.json`, `.cursor/hooks.json`                                                                                                                                                                              |
+| New work ships in React only; Vue, Svelte and Solid take critical fixes only        | `CLAUDE.md`                | `pnpm check:react-first`, `tooling/ci-guards/src/react-first.ts`, `.github/workflows/react-first.yml`                                                                                                                                           |
 | Register components via per-component files; never hand-edit generated files        | `CLAUDE.md`                | `pnpm gen --check`                                                                                                                                                                                                                              |
 | Keep agent front-matter, block prop hashes, and this Rule → check table current     | `CLAUDE.md`                | `pnpm agent:check-drift`                                                                                                                                                                                                                        |
 | Every component has a docs page in every locale with the required section order     | `CLAUDE.md`                | `pnpm docs:parity`                                                                                                                                                                                                                              |

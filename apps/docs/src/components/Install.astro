@@ -35,9 +35,11 @@ interface Props {
   item?: string;
   /** `dependency` (default) or `cli` (dlx/bunx/npx execution). Ignored with `item`. */
   mode?: "dependency" | "cli";
+  /** The component or block ships in React only (ADR-0013): one command, whatever the selector says. */
+  reactOnly?: boolean;
 }
 
-const { pkg, item, mode = "dependency" } = Astro.props;
+const { pkg, item, mode = "dependency", reactOnly = false } = Astro.props;
 
 if ((pkg === undefined) === (item === undefined)) {
   throw new Error(
@@ -53,7 +55,7 @@ if ((pkg === undefined) === (item === undefined)) {
  */
 const bindingPkg =
   pkg !== undefined && (FRAMEWORKS as string[]).includes(pkg.slice(pkg.lastIndexOf("/") + 1));
-const perFramework = item !== undefined || bindingPkg;
+const perFramework = !reactOnly && (item !== undefined || bindingPkg);
 
 /** `@moderno-ui/react` → `@moderno-ui/vue` and friends; other packages unchanged. */
 function pkgFor(framework: Framework): string {

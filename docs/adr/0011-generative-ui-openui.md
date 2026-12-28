@@ -83,8 +83,8 @@ from the components and checked for drift (`pnpm agent:check-drift`).
   need a renderer on `@openuidev/lang-core`. React ships first; the other
   frameworks are later epics.
 - **Zod 4 schemas through `zod/v4`.** OpenUI rejects classic Zod 3 schemas.
-  The repo stays on `zod` `^3.25`, which ships Zod 4 at `zod/v4`, so the
-  lockfile keeps one copy of `zod` for the MCP server and OpenUI alike.
+  The repo is on `zod` `^4.6.7`, so the lockfile keeps one copy of `zod` for
+  the MCP server and OpenUI alike.
 - **OpenUI's telemetry is off.** It sends telemetry from a postinstall script
   and at runtime. CI sets `OPENUI_TELEMETRY_DISABLED=1`, and
   `pnpm-workspace.yaml` denies `@openuidev/lang-core` its build script, so the

@@ -122,9 +122,10 @@ function installMarkdown(tag: string): string | undefined {
   if (!pkg) return undefined;
   const binding = BINDINGS.includes(pkg.slice(pkg.lastIndexOf("/") + 1));
   const command = attr(tag, "mode") === "cli" ? `npx ${pkg}` : `npm install ${pkg}`;
-  const note = binding
-    ? "\n\n(Vue, Svelte and Solid: `@moderno-ui/vue`, `@moderno-ui/svelte`, `@moderno-ui/solid`.)"
-    : "";
+  const note =
+    binding && !/\sreactOnly\b/.test(tag)
+      ? "\n\n(Vue, Svelte and Solid: `@moderno-ui/vue`, `@moderno-ui/svelte`, `@moderno-ui/solid`.)"
+      : "";
   return `\`\`\`sh\n${command}\n\`\`\`${note}`;
 }
 
