@@ -41,7 +41,7 @@ describe("moderno add pricing-<framework>", () => {
       expect(written).toContain("@sm:grid-cols-2");
       expect(written).toContain("@md:grid-flow-col");
       expect(written).toContain("@md:text-heading-lg");
-      expect(written).toContain("@lg:py-16");
+      expect(written).toContain("@lg:py-[var(--section-space,--spacing(16))]");
       expect(written).not.toContain("@media");
       // …and carrying its own loading, empty and error renders.
       expect(written).toContain("aria-busy");
@@ -63,7 +63,7 @@ describe("moderno add pricing-<framework>", () => {
     for (const { item } of variants) {
       const entry = registry.getItem(item)!;
       expect(entry.type).toBe("registry:block");
-      expect(entry.version).toBe("0.4.0");
+      expect(entry.version).toBe("0.4.1");
       // The check glyph is inline SVG on currentColor, so no icon package:
       // every primitive arrives with the framework package, and `add` copies
       // exactly one file.

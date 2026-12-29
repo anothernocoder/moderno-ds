@@ -82,7 +82,9 @@ const planRank = computed(() => (props.titleLevel === 1 ? 2 : undefined));
 
 <template>
   <section class="@container moderno-block-pricing text-foreground">
-    <div class="grid gap-8 py-12 @lg:gap-10 @lg:py-16">
+    <div
+      class="grid gap-8 py-[var(--section-space,--spacing(12))] @lg:gap-10 @lg:py-[var(--section-space,--spacing(16))]"
+    >
       <div class="mx-auto grid max-w-md gap-3 text-center">
         <h2
           class="font-serif text-heading text-balance @md:text-heading-lg"

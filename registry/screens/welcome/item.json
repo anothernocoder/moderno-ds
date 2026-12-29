@@ -1,7 +1,7 @@
 {
   "title": "Welcome",
   "description": "Full-viewport onboarding welcome screen composing the hero block: a greeting, what comes next, and Continue and Skip actions, with its loading and error states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm and the footer at @md.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "dependencies": ["@moderno-ui/{framework}"],
   "registryDependencies": ["hero-{framework}"],
   "files": {

@@ -111,6 +111,7 @@ export function ReferralFlow(props: ReferralFlowProps) {
   );
 
   const [step, setStep] = createSignal<ReferralStep>(merged.initialStep);
+  let root: HTMLDivElement | undefined;
   const [friends, setFriends] = createSignal<ReferralFriend[]>([...merged.initialFriends]);
   const [errors, setErrors] = createSignal<Record<string, string> | undefined>(undefined);
 
@@ -133,11 +134,20 @@ export function ReferralFlow(props: ReferralFlowProps) {
   const hrefFor = (target: ReferralStep): string =>
     merged.hrefFor ? merged.hrefFor(target) : `#${target}`;
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  const openStep = () => {
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  };
+
   /** A move, and the one place the invite form's errors are dropped. */
   const go = (next: ReferralStep) => {
     setStep(next);
     setErrors(undefined);
     merged.onStepChange?.(next);
+    queueMicrotask(openStep);
   };
 
   /**
@@ -224,7 +234,11 @@ export function ReferralFlow(props: ReferralFlowProps) {
       this very click. The wrapper is a router's delegated listener, not a
       control, so it wants no role and no key handler of its own.
     */
-    <div class="moderno-flow-referral" onClick={intercept}>
+    <div
+      ref={root}
+      class="moderno-flow-referral [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+      onClick={intercept}
+    >
       <Switch>
         <Match when={step() === "referral-invite"}>
           <ReferralInvite

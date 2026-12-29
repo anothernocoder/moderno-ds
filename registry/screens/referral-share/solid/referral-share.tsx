@@ -115,7 +115,7 @@ export function ReferralShare(props: ReferralShareProps) {
           </a>
         </header>
 
-        <div class="mx-auto grid w-full max-w-4xl content-start gap-8">
+        <div class="mx-auto grid w-full max-w-lg content-start gap-8">
           <div class="grid gap-1">
             <h1 class="text-heading-sm font-semibold tracking-tight @md:text-heading">
               Invite your friends

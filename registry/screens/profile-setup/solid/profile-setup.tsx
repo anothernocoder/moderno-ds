@@ -123,7 +123,7 @@ export function ProfileSetup(props: ProfileSetupProps) {
           </a>
         </header>
 
-        <div class="mx-auto grid w-full max-w-3xl content-start gap-8">
+        <div class="mx-auto grid w-full max-w-lg content-start gap-8">
           <div class="grid gap-1">
             <h1 class="text-heading-sm font-semibold tracking-tight @md:text-heading">
               Set up your profile

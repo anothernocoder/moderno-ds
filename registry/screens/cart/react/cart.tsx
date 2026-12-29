@@ -62,7 +62,7 @@ export function Cart({
 }: CartProps) {
   return (
     <div className="@container moderno-screen-cart min-h-dvh bg-background text-foreground">
-      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6">
+      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6 [--section-gutter:0px] [--section-space:0px]">
         <header className="grid gap-2 @sm:flex @sm:items-center @sm:justify-between">
           <a
             className="rounded-sm text-body font-semibold tracking-tight underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -80,7 +80,7 @@ export function Cart({
           </a>
         </header>
 
-        <div className="mx-auto w-full max-w-5xl">
+        <div className="mx-auto w-full max-w-256">
           <ShoppingCart
             headingLevel={1}
             heading={heading}

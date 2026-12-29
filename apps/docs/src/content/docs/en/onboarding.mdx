@@ -20,8 +20,9 @@ agent:
     - "Editing a pending invite is left to you: the list draws an Edit button the assembly does not wire."
     - "`onComplete` is the exit, with the name, the plan and the invites. The flow returns to welcome afterwards and paints no success page."
     - "Installing the flow installs its four screens and the block each one composes, each under its own version in `.moderno/manifest.json`."
+    - "Every move opens the new step at its top and moves focus to its main heading, as a page load would. If your router already does both, delete `openStep` (in React, the effect with the same comment)."
   theming:
-    - "Nothing is painted here. The assembly renders one screen at a time inside a single wrapper element with no styling of its own."
+    - "Nothing is painted here. The assembly renders one screen at a time inside a single wrapper element with no paint of its own."
     - "Everything visible comes from the screens, their blocks and the primitives underneath, so a theme swap changes the whole journey at once."
 ---
 
@@ -188,6 +189,7 @@ Pass the name sign-up already asked for as `initialName`. Welcome greets them by
 ## Notes
 
 - The assembly is example code, the one file you are expected to rewrite. The screens stay as shipped.
+- Each move opens the new step at its top and moves focus to its heading, like a page load.
 - Skip links route plain left clicks only; modified and middle clicks go to the browser.
 - The profile and invite forms are checked in the assembly, the way a form can on its own. Replace the checks with your requests.
 - The photo stays in the browser as an object URL. Upload it instead, and pass back your URL.

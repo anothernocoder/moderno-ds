@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Cart } from "@/components/screens/cart";
 import { Confirmation } from "@/components/screens/confirmation";
 import { Payment } from "@/components/screens/payment";
@@ -192,6 +192,8 @@ export function CheckoutFlow({
   termsHref = "#",
 }: CheckoutFlowProps) {
   const [step, setStep] = useState<CheckoutStep>(initialStep);
+  const root = useRef<HTMLDivElement>(null);
+  const openedStep = useRef(step);
   const [lines, setLines] = useState(initialLines);
   const [shippingDetails, setShippingDetails] = useState<Record<string, string>>({});
   const [deliveryId, setDeliveryId] = useState(deliveryOptions[0]?.id ?? "");
@@ -234,6 +236,16 @@ export function CheckoutFlow({
       action: "Change",
     },
   ];
+
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  useEffect(() => {
+    if (openedStep.current === step) return;
+    openedStep.current = step;
+    const heading = root.current?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root.current?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }, [step]);
 
   /** A move, and the one place the last submit's errors are dropped. */
   function go(next: CheckoutStep) {
@@ -320,7 +332,10 @@ export function CheckoutFlow({
   }
 
   return (
-    <div className="moderno-flow-checkout">
+    <div
+      ref={root}
+      className="moderno-flow-checkout [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+    >
       {step === "cart" ? (
         <Cart
           items={cart.items}

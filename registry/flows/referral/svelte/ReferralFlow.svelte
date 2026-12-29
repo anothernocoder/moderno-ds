@@ -45,7 +45,7 @@
   ```
 -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import ReferralInvite from "@/components/screens/ReferralInvite.svelte";
   import ReferralReward from "@/components/screens/ReferralReward.svelte";
   import ReferralShare from "@/components/screens/ReferralShare.svelte";
@@ -118,6 +118,7 @@
     dependency.
   */
   let step = $state<ReferralStep>(untrack(() => initialStep));
+  let root = $state<HTMLDivElement>();
   let friends = $state<ReferralFriend[]>(untrack(() => [...initialFriends]));
   let errors = $state<Record<string, string> | undefined>(undefined);
 
@@ -133,11 +134,21 @@
     { id: "earned", label: "Months earned", period: "All time", metric: metric(joined) },
   ]);
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  async function openStep() {
+    await tick();
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }
+
   /** A move, and the one place the invite form's errors are dropped. */
   function go(next: ReferralStep) {
     step = next;
     errors = undefined;
     onstepchange?.(next);
+    void openStep();
   }
 
   /**
@@ -227,7 +238,11 @@
 -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="moderno-flow-referral" onclick={intercept}>
+<div
+  bind:this={root}
+  class="moderno-flow-referral [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+  onclick={intercept}
+>
   {#if step === "referral-invite"}
     <ReferralInvite
       {errors}

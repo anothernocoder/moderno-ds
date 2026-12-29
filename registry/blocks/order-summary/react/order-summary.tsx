@@ -75,7 +75,7 @@ export function OrderSummary({
 
   return (
     <section className="@container moderno-block-order-summary text-foreground">
-      <div className="grid gap-8 px-4 py-12 @lg:py-16">
+      <div className="grid gap-8 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] @lg:py-[var(--section-space,--spacing(16))]">
         <h2 className="font-serif text-heading-sm text-balance @md:text-heading">{heading}</h2>
 
         {error ? (

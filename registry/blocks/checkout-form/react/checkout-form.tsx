@@ -169,7 +169,7 @@ export function CheckoutForm({
 
   return (
     <section className="@container moderno-block-checkout-form text-foreground">
-      <div className="grid gap-10 px-4 py-12 @lg:py-16">
+      <div className="grid gap-10 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] @lg:py-[var(--section-space,--spacing(16))]">
         <div className="mx-auto grid max-w-md gap-3 text-center">
           <Heading className="font-serif text-heading-sm text-balance @md:text-heading">
             {heading ?? text.heading}

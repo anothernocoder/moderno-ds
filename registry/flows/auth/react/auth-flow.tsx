@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { ForgotPassword } from "@/components/screens/forgot-password";
 import { ResetPassword } from "@/components/screens/reset-password";
 import { SignIn } from "@/components/screens/sign-in";
@@ -130,6 +130,8 @@ export function AuthFlow({
   termsHref = "#",
 }: AuthFlowProps) {
   const [step, setStep] = useState<AuthStep>(initialStep);
+  const root = useRef<HTMLDivElement>(null);
+  const openedStep = useRef(step);
   const [email, setEmail] = useState(initialEmail);
   const [token, setToken] = useState(resetToken);
   const [sent, setSent] = useState(false);
@@ -147,6 +149,16 @@ export function AuthFlow({
     const timer = setTimeout(() => setResendIn((left) => Math.max(0, left - 1)), 1000);
     return () => clearTimeout(timer);
   }, [resendIn]);
+
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  useEffect(() => {
+    if (openedStep.current === step) return;
+    openedStep.current = step;
+    const heading = root.current?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root.current?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }, [step]);
 
   /**
    * A move, and the one place the flow's per-step transients are dropped.
@@ -265,7 +277,11 @@ export function AuthFlow({
   }
 
   return (
-    <div className="moderno-flow-auth" onClick={intercept}>
+    <div
+      ref={root}
+      className="moderno-flow-auth [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+      onClick={intercept}
+    >
       {step === "sign-in" ? (
         <SignIn
           onSubmit={submit}

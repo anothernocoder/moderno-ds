@@ -44,7 +44,7 @@ export interface CartProps {
 export function Cart(props: CartProps) {
   return (
     <div class="@container moderno-screen-cart min-h-dvh bg-background text-foreground">
-      <div class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6">
+      <div class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6 [--section-gutter:0px] [--section-space:0px]">
         <header class="grid gap-2 @sm:flex @sm:items-center @sm:justify-between">
           <a
             class="rounded-sm text-body font-semibold tracking-tight underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -62,7 +62,7 @@ export function Cart(props: CartProps) {
           </a>
         </header>
 
-        <div class="mx-auto w-full max-w-5xl">
+        <div class="mx-auto w-full max-w-256">
           <ShoppingCart
             headingLevel={1}
             heading={props.heading ?? "Your cart"}

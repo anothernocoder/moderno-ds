@@ -31,7 +31,7 @@
   what it opens depends on what an invite holds in your product.
 -->
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from "vue";
+import { nextTick, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import InviteTeam from "@/components/screens/InviteTeam.vue";
 import PlanSelect from "@/components/screens/PlanSelect.vue";
 import ProfileSetup from "@/components/screens/ProfileSetup.vue";
@@ -113,6 +113,7 @@ const emit = defineEmits<{
 }>();
 
 const step = ref<OnboardingStep>(props.initialStep);
+const root = useTemplateRef<HTMLDivElement>("root");
 const name = ref(props.initialName);
 const avatarSrc = ref<string | undefined>(undefined);
 const plan = ref<string | undefined>(undefined);
@@ -161,12 +162,22 @@ function isPlainClick(event: MouseEvent): boolean {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
 }
 
+/** Opens a step the way a page load would: at its top, with its heading focused. */
+async function openStep() {
+  await nextTick();
+  const heading = root.value?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus({ preventScroll: true });
+  root.value?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+}
+
 /** A move, and the one place a step's rejected submit is forgotten. */
 function go(next: OnboardingStep) {
   step.value = next;
   errors.value = undefined;
   emailsError.value = undefined;
   emit("stepChange", next);
+  void openStep();
 }
 
 /** The flow's exit: what was set up goes up, and the reader goes wherever you send them. */
@@ -250,7 +261,10 @@ function pickPhoto(file: File) {
 </script>
 
 <template>
-  <div class="moderno-flow-onboarding">
+  <div
+    ref="root"
+    class="moderno-flow-onboarding [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+  >
     <Welcome
       v-if="step === 'welcome'"
       :name="name.split(/\s+/)[0] || undefined"

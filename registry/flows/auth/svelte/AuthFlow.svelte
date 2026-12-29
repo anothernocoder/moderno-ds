@@ -63,7 +63,7 @@
   holding a sixth screen nobody can install.
 -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import ForgotPassword from "@/components/screens/ForgotPassword.svelte";
   import ResetPassword from "@/components/screens/ResetPassword.svelte";
   import SignIn from "@/components/screens/SignIn.svelte";
@@ -130,6 +130,7 @@
    * `untrack` says so to the compiler as well as to the reader.
    */
   let step = $state<AuthStep>(untrack(() => initialStep));
+  let root = $state<HTMLDivElement>();
   let email = $state(untrack(() => initialEmail));
   let token = $state(untrack(() => resetToken));
   let sent = $state(false);
@@ -150,6 +151,15 @@
     return () => clearTimeout(timer);
   });
 
+  /** Opens a step the way a page load would: at its top, with its heading focused. */
+  async function openStep() {
+    await tick();
+    const heading = root?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    root?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+  }
+
   /**
    * A move, and the one place the flow's per-step transients are dropped.
    * `errors` belongs to the submit that was rejected and `sent` / `resent` to
@@ -162,6 +172,7 @@
     sent = false;
     resent = false;
     onstepchange?.(next);
+    void openStep();
   }
 
   /** The flow's exit: the address goes up, and the reader goes wherever you send them. */
@@ -273,7 +284,11 @@
 -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="moderno-flow-auth" onclick={intercept}>
+<div
+  bind:this={root}
+  class="moderno-flow-auth [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+  onclick={intercept}
+>
   {#if step === "sign-in"}
     <SignIn
       onsubmit={submit}

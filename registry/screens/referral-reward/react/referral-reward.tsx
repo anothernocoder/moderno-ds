@@ -157,7 +157,7 @@ export function ReferralReward({
           </a>
         </header>
 
-        <div className="mx-auto grid w-full max-w-4xl content-start gap-8">
+        <div className="mx-auto grid w-full max-w-lg content-start gap-8">
           <div className="grid gap-1">
             <h1 className="text-heading-sm font-semibold tracking-tight @md:text-heading">
               Your rewards

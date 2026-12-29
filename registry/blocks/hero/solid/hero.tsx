@@ -33,7 +33,7 @@ export function Hero(props: HeroProps) {
           <div
             role="status"
             aria-busy="true"
-            class="grid justify-items-center gap-6 px-4 py-12 @lg:py-24"
+            class="grid justify-items-center gap-6 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] @lg:py-[var(--section-space,--spacing(24))]"
           >
             <Skeleton aria-hidden="true" shape="rect" class="h-6 w-36" />
             <div aria-hidden="true" class="grid w-full max-w-lg justify-items-center gap-3">
@@ -49,7 +49,7 @@ export function Hero(props: HeroProps) {
           </div>
         }
       >
-        <div class="grid justify-items-center gap-6 px-4 py-12 text-center @lg:py-24">
+        <div class="grid justify-items-center gap-6 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] text-center @lg:py-[var(--section-space,--spacing(24))]">
           <Show when={kicker()}>
             <Badge variant="neutral">{kicker()}</Badge>
           </Show>

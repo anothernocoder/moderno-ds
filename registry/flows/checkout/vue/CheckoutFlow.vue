@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Cart from "@/components/screens/Cart.vue";
 import Confirmation from "@/components/screens/Confirmation.vue";
 import Payment from "@/components/screens/Payment.vue";
@@ -193,6 +193,7 @@ function priceOrder(lines: CheckoutLine[], delivery?: CheckoutDeliveryOption) {
 
 const deliveryOptions = computed(() => props.deliveryOptions ?? sampleDeliveryOptions);
 const step = ref<CheckoutStep>(props.initialStep);
+const root = useTemplateRef<HTMLDivElement>("root");
 const lines = ref<CheckoutLine[]>(props.initialLines ?? sampleLines);
 const shippingDetails = ref<Record<string, string>>({});
 const deliveryId = ref(deliveryOptions.value[0]?.id ?? "");
@@ -252,11 +253,21 @@ const placedDelivery = computed(() =>
     : undefined,
 );
 
+/** Opens a step the way a page load would: at its top, with its heading focused. */
+async function openStep() {
+  await nextTick();
+  const heading = root.value?.querySelector<HTMLElement>('h1, [aria-level="1"]');
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus({ preventScroll: true });
+  root.value?.querySelector("header")?.scrollIntoView({ block: "nearest" });
+}
+
 /** A move, and the one place the last submit's errors are dropped. */
 function go(next: CheckoutStep) {
   step.value = next;
   errors.value = undefined;
   emit("stepChange", next);
+  void openStep();
 }
 
 function changeQuantity(id: string, quantity: number) {
@@ -336,7 +347,10 @@ function navigate(destination: string, event: MouseEvent) {
 </script>
 
 <template>
-  <div class="moderno-flow-checkout">
+  <div
+    ref="root"
+    class="moderno-flow-checkout [&_:is(h1,[aria-level='1'])]:outline-none [&_header]:scroll-mt-6"
+  >
     <Cart
       v-if="step === 'cart'"
       :items="cart.items"

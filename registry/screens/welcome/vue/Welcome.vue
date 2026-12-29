@@ -44,7 +44,9 @@ const emit = defineEmits<{
 
 <template>
   <div class="@container moderno-screen-welcome min-h-dvh bg-background text-foreground">
-    <div class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6">
+    <div
+      class="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-8 p-6 [--section-gutter:0px] [--section-space:0px]"
+    >
       <header class="grid gap-2 @sm:flex @sm:items-center @sm:justify-between">
         <a
           class="rounded-sm text-body font-semibold tracking-tight underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
