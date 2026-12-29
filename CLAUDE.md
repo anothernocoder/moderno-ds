@@ -98,7 +98,9 @@ Dark mode changes colours and nothing else. `packages/css/test/dark-geometry.tes
 
 ## Verification
 
-Run `pnpm agent:verify` before finishing any task. It is the single verification command for agents and runs `pnpm check:react-first`, scoped lint, `pnpm gen --check`, `pnpm docs:parity`, `pnpm docs:simplicity`, `pnpm agent:check-drift`, affected typechecks, and affected unit tests. It is wired automatically to `.claude/settings.json` (`Stop`, plus fast single-file `PostToolUse` lint on `Edit`/`Write`), `.cursor/hooks.json` (`stop`), and `.githooks/pre-commit` (`--staged`).
+Run `pnpm agent:verify` before finishing any task. It is the single verification command for agents and runs `pnpm check:react-first`, scoped lint, `pnpm gen --check`, `pnpm docs:parity`, `pnpm docs:simplicity`, `pnpm agent:check-drift`, affected typechecks, and affected unit tests.
+
+Hooks run only its quick checks, **without typecheck or tests**, so a silent hook does not mean the task is verified. They are wired in `.claude/settings.json` (`Stop` with `--hook`, plus single-file `PostToolUse` lint on `Edit`/`Write`), `.cursor/hooks.json` (`stop` with `--hook`), and `.githooks/pre-commit` (`--staged`). The `Stop` hook skips a tree that already passed.
 
 ## Rule → check
 

@@ -16,7 +16,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pnpm agent:verify --hook"
+            "command": "pnpm agent:verify --hook",
+            "timeout": 150
           }
         ]
       }

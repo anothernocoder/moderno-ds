@@ -2,10 +2,11 @@
  * Pure verification planner for `pnpm agent:verify`.
  *
  * Scopes lint, typecheck, and Vitest runs to changed files where safe so
- * Stop hooks and pre-commit stay fast while enforcing every deterministic rule.
+ * agents get an answer quickly. Stop hooks and pre-commit leave typecheck and
+ * tests to `pnpm agent:verify` and CI, because they run far more often.
  */
 
-export type VerifyMode = "full" | "changed" | "staged";
+export type VerifyMode = "full" | "changed" | "hook" | "staged";
 
 export interface VerifyStep {
   name: string;
@@ -111,7 +112,7 @@ function addTypecheckSteps(
   changedFiles: readonly string[],
   mode: VerifyMode,
 ): void {
-  if (mode === "staged") return;
+  if (mode === "staged" || mode === "hook") return;
   if (mode === "full") {
     steps.push({ name: "typecheck", cmd: "pnpm", args: ["typecheck"] });
     return;
@@ -158,7 +159,7 @@ export function buildVerifyPlan(changedFiles: readonly string[], mode: VerifyMod
   const lintFiles = changedFiles.filter(isLintableFile);
   const touchedLintConfig = changedFiles.some((f) => LINT_CONFIG_RE.test(f));
 
-  if (mode === "full" || touchedLintConfig) {
+  if (mode === "full" || (touchedLintConfig && mode !== "hook")) {
     steps.push({ name: "lint", cmd: "pnpm", args: ["lint"] });
   } else if (lintFiles.length > 0) {
     steps.push({ name: "lint (changed)", cmd: "pnpm", args: ["exec", "eslint", ...lintFiles] });
