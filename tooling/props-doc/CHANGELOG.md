@@ -1,5 +1,13 @@
 # @moderno-ui/props-doc
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [e581be2]
+  - @moderno-ui/core@0.5.1
+  - @moderno-ui/css@0.5.1
+
 ## 0.0.2
 
 ### Patch Changes

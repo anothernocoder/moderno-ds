@@ -1,5 +1,17 @@
 # @moderno-ui/docs
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [2074df1]
+- Updated dependencies [e581be2]
+  - @moderno-ui/cli@0.4.1
+  - @moderno-ui/core@0.5.1
+  - @moderno-ui/css@0.5.1
+  - @moderno-ui/svelte@0.5.1
+  - @moderno-ui/theme-compile@0.0.3
+
 ## 0.0.2
 
 ### Patch Changes
