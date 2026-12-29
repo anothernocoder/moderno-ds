@@ -6,18 +6,22 @@
 
 Configured on `anothernocoder/moderno-ds` → `main`:
 
-| Rule                                  | Value                                         |
-| ------------------------------------- | --------------------------------------------- |
-| Require a pull request before merging | on                                            |
-| Required approving reviews            | 0 (open a PR, you may self-merge)             |
-| Required status checks                | `lint` (the branch need not be up to date)    |
-| Force pushes                          | blocked                                       |
-| Branch deletion                       | blocked                                       |
-| Include administrators                | off (admins may push directly in emergencies) |
+| Rule                                  | Value                                                          |
+| ------------------------------------- | -------------------------------------------------------------- |
+| Require a pull request before merging | on                                                             |
+| Required approving reviews            | 0 (open a PR, you may self-merge)                              |
+| Required status checks                | every CI job, listed below (the branch need not be up to date) |
+| Force pushes                          | blocked                                                        |
+| Branch deletion                       | blocked                                                        |
+| Include administrators                | off (admins may push directly in emergencies)                  |
+
+The required checks are `lint`, `checks`, `docs-simplicity`, `tests-changed`, `test (1)`, `test (2)`, `e2e (1)` to `e2e (4)` and `react-first`. If you rename a job or change its number of shards, update this list on GitHub too: a required check that never reports blocks every PR.
+
+`react-first` fails on an edit to Vue, Svelte or Solid unless the PR has the `frozen-fix` label (ADR-0013). Only the maintainer adds that label.
 
 GitHub rejects any non-PR push to `main` for non-admins regardless of local setup. This is the real gate.
 
-The "version packages" PR is opened with `GITHUB_TOKEN`, which does not trigger CI, so `lint` never reports on it. An admin merges it with a bypass.
+The "version packages" PR is opened with `GITHUB_TOKEN`, which does not trigger CI, so the required checks never report on it. An admin merges it with a bypass.
 
 Inspect or change it with the GitHub CLI:
 
