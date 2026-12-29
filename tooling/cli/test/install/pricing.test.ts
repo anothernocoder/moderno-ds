@@ -63,7 +63,7 @@ describe("moderno add pricing-<framework>", () => {
     for (const { item } of variants) {
       const entry = registry.getItem(item)!;
       expect(entry.type).toBe("registry:block");
-      expect(entry.version).toBe("0.4.1");
+      expect(entry.version).toBe("0.4.2");
       // The check glyph is inline SVG on currentColor, so no icon package:
       // every primitive arrives with the framework package, and `add` copies
       // exactly one file.

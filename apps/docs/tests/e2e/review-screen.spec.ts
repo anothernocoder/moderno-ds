@@ -78,7 +78,7 @@ const THEMES = [
 
 interface ScreenMetrics {
   containerWidth: number;
-  rootHeight: number;
+  gridHeight: number;
   frameHeight: number;
   mastheadDisplay: string;
   footerDisplay: string;
@@ -109,7 +109,7 @@ async function screenMetrics(page: Page, tab: Tab): Promise<ScreenMetrics[]> {
           // Layout size, not the painted box: the docs scale the device to fit
           // the column, and that transform never changes what the container reads.
           containerWidth: (root as HTMLElement).offsetWidth,
-          rootHeight: (root as HTMLElement).offsetHeight,
+          gridHeight: (root.firstElementChild as HTMLElement).offsetHeight,
           frameHeight: (root.parentElement as HTMLElement).clientHeight,
           mastheadDisplay: getComputedStyle(masthead).display,
           footerDisplay: getComputedStyle(footer).display,
@@ -282,7 +282,7 @@ test.describe("review — either scheme", () => {
         );
         expect(screen.bodyColumns, `${where}: body columns`).toBe(beside ? 5 : 1);
         expect(screen.summaryUnderDetails, `${where}: summary under the details`).toBe(!beside);
-        expect(screen.rootHeight, `${where}: root height`).toBeGreaterThanOrEqual(
+        expect(screen.gridHeight, `${where}: grid height`).toBeGreaterThanOrEqual(
           screen.frameHeight,
         );
 

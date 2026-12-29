@@ -37,6 +37,9 @@ const CONTAINER_SM = 384;
 const CONTAINER_MD = 576;
 const CONTAINER_LG = 768;
 
+/** The strip of the page a side Drawer leaves showing — `--spacing-8` in px. */
+const DRAWER_STRIP = 32;
+
 /** The sidebar's two widths, `w-48` and `w-60` on the spacing scale, in px. */
 const SIDEBAR_MD = 192;
 const SIDEBAR_LG = 240;
@@ -461,7 +464,10 @@ test.describe("category-filter — either scheme", () => {
         };
       });
       const where = `${width}px, drawer`;
-      expect(layout.width, `${where}: width`).toBeCloseTo(Math.min(width, CONTAINER_SM), 0);
+      expect(layout.width, `${where}: width`).toBeCloseTo(
+        Math.min(width - DRAWER_STRIP, CONTAINER_SM),
+        0,
+      );
       expect(layout.top, `${where}: top`).toBeCloseTo(0, 0);
       expect(layout.height, `${where}: full height`).toBeCloseTo(layout.viewport, 0);
       expect(layout.facets, `${where}: the same facets`).toEqual(FACETS);

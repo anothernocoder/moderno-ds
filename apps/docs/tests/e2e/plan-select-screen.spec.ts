@@ -45,7 +45,7 @@ const WIDTH_TABS: readonly Tab[] = ["phone", "tablet", "desktop"];
 
 interface ScreenMetrics {
   containerWidth: number;
-  rootHeight: number;
+  gridHeight: number;
   frameHeight: number;
   mastheadDisplay: string;
   footerDisplay: string;
@@ -89,7 +89,7 @@ async function screenMetrics(page: Page, tab: Tab): Promise<ScreenMetrics[]> {
         return {
           // Layout size, not the painted box: the docs scale the device to fit.
           containerWidth: (root as HTMLElement).offsetWidth,
-          rootHeight: (root as HTMLElement).offsetHeight,
+          gridHeight: (root.firstElementChild as HTMLElement).offsetHeight,
           frameHeight: (root.parentElement as HTMLElement).clientHeight,
           mastheadDisplay: getComputedStyle(masthead).display,
           footerDisplay: getComputedStyle(footer).display,
@@ -239,7 +239,7 @@ test.describe("plan-select — either scheme", () => {
         expect(screen.footerDisplay, `${where}: footer`).toBe(
           screen.containerWidth >= CONTAINER_MD ? "flex" : "grid",
         );
-        expect(screen.rootHeight, `${where}: root height`).toBeGreaterThanOrEqual(
+        expect(screen.gridHeight, `${where}: grid height`).toBeGreaterThanOrEqual(
           screen.frameHeight,
         );
 

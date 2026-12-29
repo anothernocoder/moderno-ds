@@ -101,6 +101,7 @@ Los callbacks son props `on…` en React y Solid, en minúsculas (`onsubmit`) en
 | ------------- | ------------------------ | ----------------------- | ---------------------------------------------------------------------------------- |
 | `heading`     | `string`                 | `"Payment"`             | El `h1` de la página, el título del bloque de checkout.                            |
 | `description` | `string`                 | la línea del bloque     | La línea bajo el título; `""` la oculta.                                           |
+| `submitLabel` | `string`                 | `"Place order"`         | El texto del botón de enviar. Solo React.                                          |
 | `items`       | `OrderItem[]`            | los ejemplos del bloque | Los artículos que se pagan. `[]` muestra el mensaje de vacío.                      |
 | `totals`      | `OrderTotal[]`           | los ejemplos del bloque | Las filas sobre el total: `{ label, amount }`.                                     |
 | `total`       | `string`                 | el ejemplo del bloque   | El importe a pagar tal como se lee, como `"€168"`.                                 |

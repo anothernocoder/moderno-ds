@@ -70,8 +70,8 @@ describe("moderno add category-filter-<framework>", () => {
     for (const { item } of variants) {
       const entry = registry.getItem(item)!;
       expect(entry.type).toBe("registry:block");
-      // No icon package: the chevron is an inline SVG and the close button a
-      // "×" glyph, so every primitive arrives with the framework package and
+      // No icon package: the chevron is an inline SVG and the close button an
+      // inline SVG or a "×" glyph, so every primitive arrives with the framework package and
       // `add` copies exactly one file.
       expect(entry.dependencies).toEqual([`@moderno-ui/${item.split("-").pop()}`]);
       expect(entry.registryDependencies ?? []).toEqual([]);

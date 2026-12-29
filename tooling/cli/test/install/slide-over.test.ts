@@ -59,7 +59,7 @@ describe("moderno add slide-over-<framework>", () => {
     for (const { item } of variants) {
       const entry = registry.getItem(item)!;
       expect(entry.type).toBe("registry:block");
-      // No icons, so no icon package: every primitive arrives with the
+      // Any icon is inline, so no icon package: every primitive arrives with the
       // framework package, and `add` copies exactly one file.
       expect(entry.dependencies).toEqual([`@moderno-ui/${item.split("-").pop()}`]);
       expect(entry.registryDependencies ?? []).toEqual([]);

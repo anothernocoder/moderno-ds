@@ -82,11 +82,13 @@
 {/if}
 
 <style>
-  /* Inside a device frame, "the window" is the frame: the screen's `min-h-dvh`
-     fills the frame instead of the browser window, so the preview does not bury
-     the page. The shipped file is unchanged. */
+  /* A screen is `min-h-dvh`: as tall as the window it owns. Inside this frame
+     "the window" is the frame, so the screen fills the frame instead of burying
+     the page. Nothing in `registry/` changes.
+     `cqb` is to the frame what `dvh` is to a window: a percentage would find
+     no definite height on the inner grid, and the footer would float. */
   :global(.screen-window .moderno-screen-welcome),
   :global(.screen-window .moderno-screen-welcome > div) {
-    min-block-size: 100%;
+    min-block-size: 100cqb;
   }
 </style>

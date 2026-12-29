@@ -15,6 +15,7 @@ agent:
       use: LoginForm — it has a mode for each of those
   gotchas:
     - '`step` is `"shipping"` or `"payment"` and picks the fields, the heading, the introduction and the button labels. Moving between the steps is yours: set `step` from `onSubmit` and `onBack`.'
+    - '`submitLabel` replaces the continue button''s label (React only). Pass `"Review order"` on the payment step when a review follows, so nobody thinks they have paid.'
     - "The shipping fields are named `email`, `fullName`, `address`, `city`, `region`, `postalCode` and `country`, the delivery radios `delivery`. The payment fields are `cardName`, `cardNumber`, `expiry` and `cvc`, and the switch `saveCard`. `errors` takes a message per field under those names."
     - "`deliveryOptions` is an array of `{ id, label, description, price }`; the first is picked by default. `deliveryOptions={[]}` hides the delivery method."
     - "Presentational: `onSubmit` receives the form's submit event. Checking the fields, charging the card, and setting `loading`, `error` or `errors` from the result stay yours. Never send card details to your own server; hand them to your payment provider."
@@ -116,6 +117,7 @@ import { CheckoutForm } from "@/components/blocks/checkout-form";
 | `heading`         | `string`                  | per step          | The heading. Set in the serif face.                          |
 | `description`     | `string`                  | per step          | One sentence under the heading; `""` hides it.               |
 | `headingLevel`    | `1 \| 2`                  | `2`               | `1` makes the heading an h1 and each group's title an h2.    |
+| `submitLabel`     | `string`                  | per step          | The continue button's label. React only.                     |
 | `deliveryOptions` | `DeliveryOption[]`        | standard, express | The delivery methods on the shipping step. `[]` hides them.  |
 | `error`           | `string`                  | —                 | The step failed; an error Alert sits at the top of the form. |
 | `errors`          | `Record<string, string>`  | —                 | A message per field, under the field's name.                 |

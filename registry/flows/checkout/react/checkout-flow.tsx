@@ -372,6 +372,7 @@ export function CheckoutFlow({
       {step === "payment" ? (
         <Payment
           description="Nothing is charged until you place the order on the next step."
+          submitLabel="Review order"
           items={priced.items}
           totals={priced.totals}
           total={priced.totalText}

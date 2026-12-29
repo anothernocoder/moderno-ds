@@ -110,7 +110,7 @@ export function Promo({
         <div role="status" aria-busy="true">
           <div
             aria-hidden="true"
-            className="flex items-center gap-3 border-b border-border bg-muted px-4 py-3"
+            className="flex items-center gap-3 border-b border-border bg-background px-4 py-3"
           >
             <Skeleton shape="text" className="w-1/2" />
             <Skeleton shape="rect" className="ms-auto h-8 w-24 shrink-0" />

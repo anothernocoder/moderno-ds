@@ -67,10 +67,12 @@ describe("@moderno-ui/core components.css — Drawer", () => {
     },
   );
 
-  it("sizes side drawers to the small container and caps top and bottom ones", () => {
+  it("caps every drawer short of the viewport, side ones at the small container too", () => {
     for (const side of ["left", "right"]) {
       const content = ruleDecls(root, `${CONTENT}[data-placement="${side}"]`);
-      expect(prop(content, "max-width")).toBe("var(--container-sm)");
+      expect(prop(content, "max-width")).toBe(
+        "min(var(--container-sm), calc(100% - var(--spacing-8)))",
+      );
     }
     for (const side of ["top", "bottom"]) {
       const content = ruleDecls(root, `${CONTENT}[data-placement="${side}"]`);

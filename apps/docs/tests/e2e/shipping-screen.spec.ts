@@ -78,7 +78,7 @@ const FIELDS = ["email", "fullName", "address", "city", "region", "postalCode", 
 
 interface ScreenMetrics {
   containerWidth: number;
-  rootHeight: number;
+  gridHeight: number;
   frameHeight: number;
   mastheadDisplay: string;
   footerDisplay: string;
@@ -105,7 +105,7 @@ async function screenMetrics(page: Page, tab: Tab): Promise<ScreenMetrics[]> {
         const summaryBox = summary.getBoundingClientRect();
         return {
           containerWidth: (root as HTMLElement).offsetWidth,
-          rootHeight: (root as HTMLElement).offsetHeight,
+          gridHeight: (root.firstElementChild as HTMLElement).offsetHeight,
           frameHeight: (root.parentElement as HTMLElement).clientHeight,
           mastheadDisplay: getComputedStyle(masthead).display,
           footerDisplay: getComputedStyle(footer).display,
@@ -272,7 +272,7 @@ test.describe("shipping — either scheme", () => {
         expect(screen.summaryBesideForm, `${where}: summary beside the form`).toBe(
           screen.containerWidth >= CONTAINER_LG,
         );
-        expect(screen.rootHeight, `${where}: root height`).toBeGreaterThanOrEqual(
+        expect(screen.gridHeight, `${where}: grid height`).toBeGreaterThanOrEqual(
           screen.frameHeight,
         );
         // One h1 for the route, then headings that descend one rank at a time.
@@ -328,6 +328,7 @@ test.describe("shipping — either scheme", () => {
     await expect(initial.back).toBeEnabled();
     await expect(initial.summary.getByRole("heading", { level: 2 })).toHaveText("Order summary");
     await expect(initial.lines).toHaveCount(3);
+    await expect(initial.lines.getByRole("img")).toHaveCount(3);
     await expect(initial.summary).toContainText("€168");
     await expect(initial.alerts).toHaveCount(0);
     await expect(initial.root.getByRole("link", { name: "Need help?" })).toBeVisible();

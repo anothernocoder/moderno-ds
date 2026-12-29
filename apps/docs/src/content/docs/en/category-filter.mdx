@@ -19,8 +19,8 @@ agent:
     - "The block keeps the picked options and the price range itself. `onFiltersChange(filters)` (Svelte `onfilterschange`, Vue `@filters-change`) reports `{ options, price }` after every change: `options` maps each facet `id` to its checked values, and `price` is `[min, max]`. The price is reported when a thumb is let go, not while it moves. Filtering the products stays yours."
     - 'A checkbox fires the report at once. "Clear all" unchecks every option, resets the price to the full range and reports that.'
     - 'Below `--container-md` the filters move into a Drawer from the left. The "Filters" button that opens it shows how many filters are active, like "Filters (2)". The drawer''s "Show results" closes it.'
-    - '`loading` shows placeholders in place of the filters, in one busy `status` region. `error` shows an error Alert with your message and a "Try again" button in their place. An empty string counts as no error. Your products still show in both.'
-    - 'With no facets and no price, the filters read "No filters for this category." in a dashed box.'
+    - '`loading` shows placeholders in place of the filters, in one busy `status` region. `error` shows an error Alert with your message and a "Try again" button in their place. An empty string counts as no error. Below `--container-md`, `loading` turns the Filters button off, and `error` shows the Alert under the heading, with no Filters button. Your products still show in both.'
+    - 'With no facets and no price, the sidebar reads "No filters for this category." in a dashed box. Below `--container-md` there is no Filters button.'
     - "`disabled` turns off every checkbox, the price range, Clear all, the retry and the Filters button."
     - "The layout follows the block's own width, not the viewport: the Filters button fills its row at first; it sits beside the heading from `--container-sm`; the sidebar replaces it and the heading steps up from `--container-md`; the sidebar widens from `--container-lg`."
   theming:
@@ -160,13 +160,13 @@ import { CategoryFilter } from "@/components/blocks/category-filter";
 
 ### States
 
-| State    | Prop                       | What renders                                                             |
-| -------- | -------------------------- | ------------------------------------------------------------------------ |
-| Default  | —                          | The filters, every facet open, nothing checked and the full price range. |
-| Empty    | no `facets` and no `price` | "No filters for this category." in a dashed box.                         |
-| Loading  | `loading`                  | Placeholders in a busy `status` region.                                  |
-| Error    | `error`                    | An error Alert with "Try again".                                         |
-| Disabled | `disabled`                 | Every checkbox, the price range and every button off.                    |
+| State    | Prop                       | What renders                                                                            |
+| -------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| Default  | —                          | The filters, every facet open, nothing checked and the full price range.                |
+| Empty    | no `facets` and no `price` | "No filters for this category." in a dashed box. Below `@md`, no Filters button.        |
+| Loading  | `loading`                  | Placeholders in a busy `status` region. Below `@md`, the Filters button is off.         |
+| Error    | `error`                    | An error Alert with "Try again". Below `@md`, it takes the place of the Filters button. |
+| Disabled | `disabled`                 | Every checkbox, the price range and every button off.                                   |
 
 ### Sizing
 

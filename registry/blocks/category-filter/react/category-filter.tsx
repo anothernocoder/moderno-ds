@@ -118,6 +118,7 @@ export function CategoryFilter({
     ...facets.map((facet) => ({ id: facet.id, label: facet.label, facet })),
     ...(price ? [{ id: "price", label: "Price", facet: undefined }] : []),
   ];
+  const showTrigger = !error && (loading || sections.length > 0);
 
   function report(options: Record<string, string[]>, range: [number, number] | null) {
     onFiltersChange?.({ options, price: range });
@@ -149,28 +150,24 @@ export function CategoryFilter({
     report({}, price ? [price.min, price.max] : null);
   }
 
+  function errorAlert() {
+    return (
+      <Alert.Root variant="error" size="sm">
+        <Alert.Content>
+          <Alert.Title>{error}</Alert.Title>
+          <Alert.Description>The products still show. Try again in a moment.</Alert.Description>
+          <Alert.Action>
+            <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onRetry}>
+              Try again
+            </Button>
+          </Alert.Action>
+        </Alert.Content>
+      </Alert.Root>
+    );
+  }
+
   function filterPanel() {
-    if (error) {
-      return (
-        <Alert.Root variant="error" size="sm">
-          <Alert.Content>
-            <Alert.Title>{error}</Alert.Title>
-            <Alert.Description>The products still show. Try again in a moment.</Alert.Description>
-            <Alert.Action>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={disabled}
-                onClick={onRetry}
-              >
-                Try again
-              </Button>
-            </Alert.Action>
-          </Alert.Content>
-        </Alert.Root>
-      );
-    }
+    if (error) return errorAlert();
 
     if (loading) {
       return (
@@ -299,13 +296,17 @@ export function CategoryFilter({
   return (
     <section className="@container moderno-block-category-filter text-foreground">
       <div className="px-4 py-12 @lg:py-16">
-        <div className="grid gap-4 border-b border-border pb-6 @sm:flex @sm:items-end @sm:justify-between @sm:gap-6">
+        <div
+          className={`grid gap-4 border-b border-border pb-6 @sm:flex @sm:items-end @sm:justify-between @sm:gap-6 ${error ? "@sm:flex-wrap" : ""}`}
+        >
           <div className="grid gap-1">
             <h2 className="font-serif text-heading-sm text-balance @md:text-heading">{heading}</h2>
             {description ? (
               <p className="text-body text-pretty text-muted-foreground">{description}</p>
             ) : null}
           </div>
+
+          {error ? <div className="w-full @md:hidden">{errorAlert()}</div> : null}
 
           <Drawer.Root
             placement="left"
@@ -314,23 +315,36 @@ export function CategoryFilter({
             open={drawerOpen}
             onOpenChange={(details) => setDrawerOpen(details.open)}
           >
-            <Drawer.Trigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                className="@sm:shrink-0 @md:hidden"
-                disabled={disabled}
-              >
-                {activeCount > 0 ? `Filters (${activeCount})` : "Filters"}
-              </Button>
-            </Drawer.Trigger>
+            {showTrigger ? (
+              <Drawer.Trigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="@sm:shrink-0 @md:hidden"
+                  disabled={disabled || loading}
+                >
+                  {activeCount > 0 ? `Filters (${activeCount})` : "Filters"}
+                </Button>
+              </Drawer.Trigger>
+            ) : null}
             <Portal>
               <Drawer.Backdrop />
               <Drawer.Positioner>
                 <Drawer.Content>
                   <Drawer.Title>Filters</Drawer.Title>
                   <Drawer.CloseTrigger aria-label="Close filters">
-                    <span aria-hidden="true">×</span>
+                    <svg
+                      className="size-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
                   </Drawer.CloseTrigger>
                   <div className="flex-1">{filterPanel()}</div>
                   <div className="flex justify-end gap-2 border-t border-border pt-4">

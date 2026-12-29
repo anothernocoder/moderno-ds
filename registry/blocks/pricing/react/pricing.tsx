@@ -91,7 +91,7 @@ export function Pricing({
 
   return (
     <section className="@container moderno-block-pricing text-foreground">
-      <div className="grid gap-8 py-[var(--section-space,--spacing(12))] @lg:gap-10 @lg:py-[var(--section-space,--spacing(16))]">
+      <div className="grid gap-8 px-[var(--section-gutter,--spacing(4))] py-[var(--section-space,--spacing(12))] @lg:gap-10 @lg:py-[var(--section-space,--spacing(16))]">
         <div className="mx-auto grid max-w-md gap-3 text-center">
           <h2
             className="font-serif text-heading text-balance @md:text-heading-lg"
