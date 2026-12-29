@@ -2,6 +2,8 @@
 
 **Estado:** propuesta · 2026-10-22 · origen: [documento de trabajo](https://claude.ai/artifact/CpE98NUJSBFX96Szd4bgiN)
 
+> Las decisiones de este plan están en el [ADR-0014](../adr/0014-component-tokens-and-theme-axes.md). Si algo no coincide, manda el ADR.
+
 > Las fases de este plan (1–5) son propias de esta iniciativa y no corresponden a las fases de [`docs/brief.md`](../brief.md) ni a los PRDs de [`docs/prd/`](../prd/README.md).
 
 ## Resumen
@@ -24,23 +26,18 @@ Cinco reglas sostienen todo el plan; cualquier decisión que choque con ellas se
 
 ## Pilar 1 · Tokens por componente
 
-Cada componente lee sus propios tokens, y estos apuntan por defecto al contrato. Así una marca cambia el aspecto de un componente sin tocar su CSS.
+Cada componente lee sus propios tokens y, si el tema no los define, usa el contrato como respaldo. Así una marca cambia el aspecto de un componente sin tocar su CSS.
 
 ![Capas de tokens: paleta, contrato, tokens de componente y componentes; los ejes y los overrides escriben en la capa de componente](assets/capas-de-tokens.svg)
 
 La cadena actual (paleta, contrato, componente) no cambia; solo se agrega la capa resaltada, que es donde escriben los ejes y los overrides.
 
 ```css
-/* packages/core: defaults que encadenan al contrato */
-[data-scope="field"] {
-  --field-bg: var(--background);
-  --field-border: var(--input);
-  --field-radius: var(--radius-field);
-}
+/* packages/core: el respaldo va donde se usa, nunca declarado en el componente */
 [data-scope="field"][data-part="input"] {
-  background: var(--field-bg);
-  border: 1px solid var(--field-border);
-  border-radius: var(--field-radius);
+  background-color: var(--field-bg, var(--background));
+  border: 1px solid var(--field-border, var(--input));
+  border-radius: var(--radius-field, var(--radius));
 }
 
 /* theme-periwinkle: input relleno, sin borde */
@@ -50,18 +47,17 @@ La cadena actual (paleta, contrato, componente) no cambia; solo se agrega la cap
 }
 ```
 
-Cada componente declara sus tokens en el bloque de defaults de su `packages/core/src/styles/components/<slug>.css` y en su archivo de props-doc. `pnpm gen` arma la lista que usan el contrato, el Theme Builder y el agente.
+Cada componente anuncia sus tokens en un comentario `@component-tokens` de su `packages/core/src/styles/components/<slug>.css`. `pnpm gen` arma la lista que usan el contrato, el Theme Builder y el agente.
 
 ## Pilar 2 · Radios por función
 
-El único `--radius` se divide en cinco radios por función. Todos valen `var(--radius)` por defecto, así que un tema simple sigue definiendo un solo número.
+El único `--radius` se divide en cuatro radios por función. Todos usan `--radius` como respaldo, así que un tema simple sigue definiendo un solo número.
 
 | Token                       | Lo leen                                            | Periwinkle | theme-moderno | theme-contrast |
 | --------------------------- | -------------------------------------------------- | ---------- | ------------- | -------------- |
 | `--radius-control`          | button, chip, switch, toggle, segmented-control    | 9999px     | 0             | 0              |
 | `--radius-field`            | field, select, combobox, number-input, date-picker | 12px       | 0             | 0              |
-| `--radius-surface`          | card, callout, alert, popover, menu                | 12px       | 0             | 0              |
-| `--radius-group`            | radio-group tile, contenedores de ajustes          | 16px       | 0             | 0              |
+| `--radius-surface`          | card, callout, alert, popover, menu, radio-group   | 12px       | 0             | 0              |
 | `--radius-overlay`          | dialog, drawer (lado visible)                      | 40px       | 0             | 0              |
 | `--radius-full` (ya existe) | badge, avatar, puntos de estado                    | 9999px     | 9999px        | 9999px         |
 
@@ -71,14 +67,14 @@ Los segmentos internos (el thumb del segmented-control, el ítem activo de un me
 
 Un tema elige una opción en cada uno de seis ejes, y cada opción es un preset de tokens de componente. Esto cubre la mayoría de las diferencias entre apps sin escribir CSS.
 
-| Eje        | Opciones                               | Qué tokens fija                                          |
-| ---------- | -------------------------------------- | -------------------------------------------------------- |
-| `shape`    | sharp · soft · rounded · pill-controls | los cinco radios del pilar 2                             |
-| `density`  | compact · regular · comfortable        | alto de controles, padding de cards y filas, `spacing-*` |
-| `surfaces` | bordered · tonal · elevated            | borde de cards, pasos de superficie, `shadow-*` en cards |
-| `fields`   | outlined · filled · underlined         | `--field-bg`, `--field-border`, borde inferior           |
-| `emphasis` | solid · tinted · ink                   | relleno de `secondary`/`accent`, color de links y chips  |
-| `type`     | compact · regular · display            | `text-*`, `leading-*`, `font-weight-*`                   |
+| Eje        | Opciones                               | Qué tokens fija                                             |
+| ---------- | -------------------------------------- | ----------------------------------------------------------- |
+| `shape`    | sharp · soft · rounded · pill-controls | los cuatro radios del pilar 2                               |
+| `density`  | compact · regular · comfortable        | `--control-height-*`, padding de cards y filas, `spacing-*` |
+| `surfaces` | bordered · tonal · elevated            | borde de cards, pasos de superficie, `shadow-*` en cards    |
+| `fields`   | outlined · filled · underlined         | `--field-bg`, `--field-border`, borde inferior              |
+| `emphasis` | solid · tinted · ink                   | relleno de `secondary`/`accent`, color de links y chips     |
+| `type`     | compact · regular · display            | `text-*`, `leading-*`, `font-weight-*`                      |
 
 Periwinkle en el `tokens.dtcg.json` del tema:
 
@@ -208,8 +204,8 @@ Cinco fases, cada una con una puerta medible. No se empieza la siguiente sin pas
 
 **Primeros tickets**
 
-- [ ] Redactar el ADR de tokens por componente, radios por rol, ejes y semillas
-- [ ] Añadir `--radius-control`, `--radius-field`, `--radius-surface`, `--radius-group` y `--radius-overlay` al contrato con fallback a `--radius`
+- [x] Redactar el ADR de tokens por componente, radios por rol, ejes y semillas
+- [ ] Añadir `--radius-control`, `--radius-field`, `--radius-surface` y `--radius-overlay` al contrato con fallback a `--radius`, y `--control-height-sm|md|lg`
 - [ ] Tomar snapshots visuales de theme-moderno como línea base
 - [ ] Tokens de componente para button y field, los dos que más varían entre temas
 - [ ] Prototipo del inspector v1 sobre el builder actual
@@ -227,9 +223,9 @@ El mayor riesgo es que crezcan los tokens hasta que nadie entienda qué cambiar.
 | El generador cambia temas existentes   | `theme-moderno` y `theme-contrast` siguen con valores escritos a mano hasta que se decida migrarlos |
 | Valores sueltos desde el Theme Builder | Cada edición produce un token; el valor propio queda marcado y el linter lo reporta                 |
 
-**Decisiones por tomar:**
+**Decisiones tomadas** (ADR-0014):
 
-- [ ] ¿Los ejes se resuelven solo al compilar o también en tiempo de ejecución (para cambiar densidad desde la app)?
-- [ ] ¿El Theme Builder vive en el sitio de docs (Astro) o como app aparte?
-- [ ] ¿`theme-moderno` se reescribe con semillas o queda como tema escrito a mano?
-- [ ] ¿Los nombres de los ejes y sus opciones se publican como API estable desde la primera versión?
+- [x] Los ejes se resuelven solo al compilar.
+- [x] El Theme Builder vive en el sitio de docs.
+- [x] `theme-moderno` queda escrito a mano.
+- [x] Los nombres de los ejes son experimentales hasta que los usen tres temas reales.
