@@ -159,14 +159,12 @@
      owns. A browser window's worth of flow inside a docs page would bury the
      prose, so inside this frame "the window" is the frame. Nothing in
      `registry/` changes — this rule is the frame telling the screen how big the
-     window is, which is what a real viewport does. The flow's own wrapper is in
-     the chain, so it has to carry the height through. */
-  :global(.screen-window .moderno-flow-referral) {
-    block-size: 100%;
-  }
+     window is, which is what a real viewport does.
+     `cqb` is to the frame what `dvh` is to a window: a percentage would find
+     no definite height on the inner grid, and the footer would float. */
   :global(.screen-window .moderno-flow-referral > div),
   :global(.screen-window .moderno-flow-referral > div > div) {
-    min-block-size: 100%;
+    min-block-size: 100cqb;
   }
   .demo-readout {
     display: grid;

@@ -17,10 +17,13 @@
   width: 100%;
   height: calc(var(--spacing-8) * 3);
 }
-/* A circle is as tall as it is wide, so a consumer sets only the width. */
+/* A circle is as tall as it is wide, so a consumer sets only the width. A
+   flex or grid row stretches an `auto` height, which would make it an oval:
+   `fit-content` follows the ratio and is never stretched. */
 [data-scope="skeleton"][data-shape="circle"] {
   flex: none;
   width: var(--spacing-8);
+  height: fit-content;
   aspect-ratio: 1;
   border-radius: var(--radius-full);
 }

@@ -86,9 +86,11 @@
      owns. A browser window's worth of screen inside a docs page would bury the
      prose, so inside this frame "the window" is the frame. Nothing in
      `registry/screens/sign-in` changes — this rule is the frame telling the
-     screen how big the window is, which is exactly what a real viewport does. */
+     screen how big the window is, which is exactly what a real viewport does.
+     `cqb` is to the frame what `dvh` is to a window: a percentage would find
+     no definite height on the inner grid, and the footer would float. */
   :global(.screen-window .moderno-screen-sign-in),
   :global(.screen-window .moderno-screen-sign-in > div) {
-    min-block-size: 100%;
+    min-block-size: 100cqb;
   }
 </style>

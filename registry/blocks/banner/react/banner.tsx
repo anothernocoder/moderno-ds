@@ -92,7 +92,7 @@ export function Banner({
         <div role="status" aria-busy="true">
           <div
             aria-hidden="true"
-            className="flex items-center gap-3 border-b border-border bg-muted px-4 py-3"
+            className="flex items-center gap-3 border-b border-border bg-background px-4 py-3"
           >
             <Skeleton shape="rect" className="h-5 w-12 shrink-0" />
             <Skeleton shape="text" className="w-2/3" />

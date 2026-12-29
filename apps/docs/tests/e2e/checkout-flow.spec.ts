@@ -115,7 +115,7 @@ function orderTotal(walked: Locator): Locator {
 
 interface FlowMetrics {
   containerWidth: number;
-  rootHeight: number;
+  gridHeight: number;
   frameHeight: number;
   mastheadDisplay: string;
   footerDisplay: string;
@@ -135,7 +135,7 @@ async function flowMetrics(page: Page): Promise<FlowMetrics[]> {
       if (!masthead || !footer) throw new Error("the screen lost its own markup");
       return {
         containerWidth: root.offsetWidth,
-        rootHeight: root.offsetHeight,
+        gridHeight: (root.firstElementChild as HTMLElement).offsetHeight,
         frameHeight: (wrapper.parentElement as HTMLElement).clientHeight,
         mastheadDisplay: getComputedStyle(masthead).display,
         footerDisplay: getComputedStyle(footer).display,
@@ -361,7 +361,7 @@ test.describe("checkout flow", () => {
           expect(metrics.footerDisplay, `${where}: footer`).toBe(
             metrics.containerWidth >= CONTAINER_MD ? "flex" : "grid",
           );
-          expect(metrics.rootHeight, `${where}: root height`).toBeGreaterThanOrEqual(
+          expect(metrics.gridHeight, `${where}: grid height`).toBeGreaterThanOrEqual(
             metrics.frameHeight,
           );
           expect(metrics.headingLevels[0], `${where}: first heading`).toBe(1);

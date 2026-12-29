@@ -2689,12 +2689,12 @@
     box-shadow: var(--shadow-lg);
   }
   /* A side drawer is a column as tall as the viewport, up to the small
-     container width; a top or bottom one is as tall as its content, and
+     container width; a top or bottom one is as tall as its content. Each
      leaves a strip of the page showing to tap. */
   [data-scope="drawer"][data-part="content"][data-placement="left"],
   [data-scope="drawer"][data-part="content"][data-placement="right"] {
     width: 100%;
-    max-width: var(--container-sm);
+    max-width: min(var(--container-sm), calc(100% - var(--spacing-8)));
   }
   [data-scope="drawer"][data-part="content"][data-placement="top"],
   [data-scope="drawer"][data-part="content"][data-placement="bottom"] {
@@ -2765,20 +2765,22 @@
   /* The close button sits in the corner: keep the title clear of it. */
   [data-scope="drawer"][data-part="content"]:has(> [data-part="close-trigger"])
     > [data-part="title"] {
-    padding-inline-end: var(--spacing-6);
+    padding-inline-end: var(--spacing-8);
   }
 
-  /* A bare close trigger is a small icon button in the top corner. One
-     rendered through asChild keeps its own element's look. */
+  /* A bare close trigger is an icon button in the top corner, centred on the
+     title's first line. Its box reaches into the padding, so that the glyph in
+     its middle, not the box, ends at the content's edge. A Button rendered
+     through asChild keeps its own look. */
   [data-scope="drawer"][data-part="close-trigger"] {
     position: absolute;
-    inset-block-start: var(--spacing-4);
-    inset-inline-end: var(--spacing-4);
+    inset-block-start: calc(var(--spacing-6) + (var(--leading-ui-lg) - var(--spacing-8)) / 2);
+    inset-inline-end: var(--spacing-3);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--spacing-6);
-    height: var(--spacing-6);
+    width: var(--spacing-8);
+    height: var(--spacing-8);
     padding: 0;
     border: 0;
     border-radius: var(--radius);
@@ -5134,10 +5136,13 @@
     width: 100%;
     height: calc(var(--spacing-8) * 3);
   }
-  /* A circle is as tall as it is wide, so a consumer sets only the width. */
+  /* A circle is as tall as it is wide, so a consumer sets only the width. A
+     flex or grid row stretches an `auto` height, which would make it an oval:
+     `fit-content` follows the ratio and is never stretched. */
   [data-scope="skeleton"][data-shape="circle"] {
     flex: none;
     width: var(--spacing-8);
+    height: fit-content;
     aspect-ratio: 1;
     border-radius: var(--radius-full);
   }

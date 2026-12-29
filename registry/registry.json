@@ -356,7 +356,7 @@
     {
       "name": "app-shell-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "App Shell (React)",
       "description": "The frame of a signed-in app, composing the @moderno-ui/react Drawer, Menu, Avatar, Button, Alert and Skeleton primitives: a sidebar with the product name and the main navigation, a top bar with the page heading and an account Menu, and the page's content beside them; the content has its own loading, error and empty renders; responds to its container (@container) — below @md the sidebar collapses into a left Drawer opened from a Menu button in the top bar, the account trigger shows the user's name from @sm, and the sidebar widens and the content gains room at @lg.",
       "dependencies": [
@@ -374,7 +374,7 @@
     {
       "name": "app-shell-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "App Shell (Vue)",
       "description": "The frame of a signed-in app, composing the @moderno-ui/vue Drawer, Menu, Avatar, Button, Alert and Skeleton primitives: a sidebar with the product name and the main navigation, a top bar with the page heading and an account Menu, and the page's content beside them; the content has its own loading, error and empty renders; responds to its container (@container) — below @md the sidebar collapses into a left Drawer opened from a Menu button in the top bar, the account trigger shows the user's name from @sm, and the sidebar widens and the content gains room at @lg.",
       "dependencies": [
@@ -392,7 +392,7 @@
     {
       "name": "app-shell-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "App Shell (Svelte)",
       "description": "The frame of a signed-in app, composing the @moderno-ui/svelte Drawer, Menu, Avatar, Button, Alert and Skeleton primitives: a sidebar with the product name and the main navigation, a top bar with the page heading and an account Menu, and the page's content beside them; the content has its own loading, error and empty renders; responds to its container (@container) — below @md the sidebar collapses into a left Drawer opened from a Menu button in the top bar, the account trigger shows the user's name from @sm, and the sidebar widens and the content gains room at @lg.",
       "dependencies": [
@@ -410,7 +410,7 @@
     {
       "name": "app-shell-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "App Shell (Solid)",
       "description": "The frame of a signed-in app, composing the @moderno-ui/solid Drawer, Menu, Avatar, Button, Alert and Skeleton primitives: a sidebar with the product name and the main navigation, a top bar with the page heading and an account Menu, and the page's content beside them; the content has its own loading, error and empty renders; responds to its container (@container) — below @md the sidebar collapses into a left Drawer opened from a Menu button in the top bar, the account trigger shows the user's name from @sm, and the sidebar widens and the content gains room at @lg.",
       "dependencies": [
@@ -428,7 +428,7 @@
     {
       "name": "banner-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Banner (React)",
       "description": "An announcement strip for the top of a page composing the @moderno-ui/react Badge, Button, Alert and Skeleton primitives: a badge, a bold title and one line of message, one action and a dismiss that hides the strip, with its own empty, loading and error renders; responds to its container (@container) — the action moves beside the message at @sm, the badge, title and message share one line at @md and the message centres in the strip at @lg.",
       "dependencies": [
@@ -446,7 +446,7 @@
     {
       "name": "banner-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Banner (Vue)",
       "description": "An announcement strip for the top of a page composing the @moderno-ui/vue Badge, Button, Alert and Skeleton primitives: a badge, a bold title and one line of message, one action and a dismiss that hides the strip, with its own empty, loading and error renders; responds to its container (@container) — the action moves beside the message at @sm, the badge, title and message share one line at @md and the message centres in the strip at @lg.",
       "dependencies": [
@@ -464,7 +464,7 @@
     {
       "name": "banner-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Banner (Svelte)",
       "description": "An announcement strip for the top of a page composing the @moderno-ui/svelte Badge, Button, Alert and Skeleton primitives: a badge, a bold title and one line of message, one action and a dismiss that hides the strip, with its own empty, loading and error renders; responds to its container (@container) — the action moves beside the message at @sm, the badge, title and message share one line at @md and the message centres in the strip at @lg.",
       "dependencies": [
@@ -482,7 +482,7 @@
     {
       "name": "banner-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Banner (Solid)",
       "description": "An announcement strip for the top of a page composing the @moderno-ui/solid Badge, Button, Alert and Skeleton primitives: a badge, a bold title and one line of message, one action and a dismiss that hides the strip, with its own empty, loading and error renders; responds to its container (@container) — the action moves beside the message at @sm, the badge, title and message share one line at @md and the message centres in the strip at @lg.",
       "dependencies": [
@@ -716,7 +716,7 @@
     {
       "name": "category-filter-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Category Filter (React)",
       "description": "A faceted filter sidebar beside a category's products, composing the @moderno-ui/react Accordion, Checkbox, Slider, Drawer, Button, Alert and Skeleton primitives: a serif heading and a sentence of introduction, then one Accordion item per facet with a Checkbox per option and its count, a price range Slider, and \"Clear all\"; the products are the consumer's children, and every change is reported as { options, price }; has its own loading, empty and error renders; responds to its container (@container) — below @md the facets move into a Drawer from the left, opened by a \"Filters\" button that shows how many are active; the button sits beside the heading at @sm, the sidebar sits beside the products and the heading steps up at @md, and the sidebar widens with more room above and below at @lg.",
       "dependencies": [
@@ -734,7 +734,7 @@
     {
       "name": "category-filter-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Category Filter (Vue)",
       "description": "A faceted filter sidebar beside a category's products, composing the @moderno-ui/vue Accordion, Checkbox, Slider, Drawer, Button, Alert and Skeleton primitives: a serif heading and a sentence of introduction, then one Accordion item per facet with a Checkbox per option and its count, a price range Slider, and \"Clear all\"; the products are the consumer's children, and every change is reported as { options, price }; has its own loading, empty and error renders; responds to its container (@container) — below @md the facets move into a Drawer from the left, opened by a \"Filters\" button that shows how many are active; the button sits beside the heading at @sm, the sidebar sits beside the products and the heading steps up at @md, and the sidebar widens with more room above and below at @lg.",
       "dependencies": [
@@ -752,7 +752,7 @@
     {
       "name": "category-filter-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Category Filter (Svelte)",
       "description": "A faceted filter sidebar beside a category's products, composing the @moderno-ui/svelte Accordion, Checkbox, Slider, Drawer, Button, Alert and Skeleton primitives: a serif heading and a sentence of introduction, then one Accordion item per facet with a Checkbox per option and its count, a price range Slider, and \"Clear all\"; the products are the consumer's children, and every change is reported as { options, price }; has its own loading, empty and error renders; responds to its container (@container) — below @md the facets move into a Drawer from the left, opened by a \"Filters\" button that shows how many are active; the button sits beside the heading at @sm, the sidebar sits beside the products and the heading steps up at @md, and the sidebar widens with more room above and below at @lg.",
       "dependencies": [
@@ -770,7 +770,7 @@
     {
       "name": "category-filter-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Category Filter (Solid)",
       "description": "A faceted filter sidebar beside a category's products, composing the @moderno-ui/solid Accordion, Checkbox, Slider, Drawer, Button, Alert and Skeleton primitives: a serif heading and a sentence of introduction, then one Accordion item per facet with a Checkbox per option and its count, a price range Slider, and \"Clear all\"; the products are the consumer's children, and every change is reported as { options, price }; has its own loading, empty and error renders; responds to its container (@container) — below @md the facets move into a Drawer from the left, opened by a \"Filters\" button that shows how many are active; the button sits beside the heading at @sm, the sidebar sits beside the products and the heading steps up at @md, and the sidebar widens with more room above and below at @lg.",
       "dependencies": [
@@ -860,7 +860,7 @@
     {
       "name": "checkout-form-react",
       "type": "registry:block",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Checkout Form (React)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/react Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -878,7 +878,7 @@
     {
       "name": "checkout-form-vue",
       "type": "registry:block",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Checkout Form (Vue)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/vue Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -896,7 +896,7 @@
     {
       "name": "checkout-form-svelte",
       "type": "registry:block",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Checkout Form (Svelte)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/svelte Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -914,7 +914,7 @@
     {
       "name": "checkout-form-solid",
       "type": "registry:block",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Checkout Form (Solid)",
       "description": "The address and payment steps of a checkout, composing the @moderno-ui/solid Field, RadioGroup, Switch, Divider, Button and Alert primitives: a serif heading over a bordered form whose `step` picks what it asks for — shipping (an email for the receipt, the shipping address and a delivery method picked from bordered options with their price) or payment (the name on the card, its number, expiry and CVC, and a switch to save the card) — with back and continue buttons and its own disabled, loading and error renders; responds to its container (@container) — the fields pair off and the buttons share a row at @sm, the heading steps up and the delivery options sit side by side at @md, and each group's title moves beside its fields with more room above and below at @lg.",
       "dependencies": [
@@ -1796,7 +1796,7 @@
     {
       "name": "header-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Header (React)",
       "description": "The top bar of a marketing site, composing the @moderno-ui/react Menu, Drawer, Button, Alert and Skeleton primitives: the brand as a link home, the main navigation (plain links, and a Menu for a group of links) and one call to action, with its own loading, empty and error renders for the navigation; responds to its container (@container) — below @md the navigation collapses into a right Drawer opened from a Menu button, the call to action joins the bar from @sm, and the bar gains room at @lg.",
       "dependencies": [
@@ -1814,7 +1814,7 @@
     {
       "name": "header-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Header (Vue)",
       "description": "The top bar of a marketing site, composing the @moderno-ui/vue Menu, Drawer, Button, Alert and Skeleton primitives: the brand as a link home, the main navigation (plain links, and a Menu for a group of links) and one call to action, with its own loading, empty and error renders for the navigation; responds to its container (@container) — below @md the navigation collapses into a right Drawer opened from a Menu button, the call to action joins the bar from @sm, and the bar gains room at @lg.",
       "dependencies": [
@@ -1832,7 +1832,7 @@
     {
       "name": "header-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Header (Svelte)",
       "description": "The top bar of a marketing site, composing the @moderno-ui/svelte Menu, Drawer, Button, Alert and Skeleton primitives: the brand as a link home, the main navigation (plain links, and a Menu for a group of links) and one call to action, with its own loading, empty and error renders for the navigation; responds to its container (@container) — below @md the navigation collapses into a right Drawer opened from a Menu button, the call to action joins the bar from @sm, and the bar gains room at @lg.",
       "dependencies": [
@@ -1850,7 +1850,7 @@
     {
       "name": "header-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Header (Solid)",
       "description": "The top bar of a marketing site, composing the @moderno-ui/solid Menu, Drawer, Button, Alert and Skeleton primitives: the brand as a link home, the main navigation (plain links, and a Menu for a group of links) and one call to action, with its own loading, empty and error renders for the navigation; responds to its container (@container) — below @md the navigation collapses into a right Drawer opened from a Menu button, the call to action joins the bar from @sm, and the bar gains room at @lg.",
       "dependencies": [
@@ -3236,7 +3236,7 @@
     {
       "name": "pricing-react",
       "type": "registry:block",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "title": "Pricing (React)",
       "description": "Plan comparison composing the @moderno-ui/react Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3254,7 +3254,7 @@
     {
       "name": "pricing-vue",
       "type": "registry:block",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "title": "Pricing (Vue)",
       "description": "Plan comparison composing the @moderno-ui/vue Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3272,7 +3272,7 @@
     {
       "name": "pricing-svelte",
       "type": "registry:block",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "title": "Pricing (Svelte)",
       "description": "Plan comparison composing the @moderno-ui/svelte Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3290,7 +3290,7 @@
     {
       "name": "pricing-solid",
       "type": "registry:block",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "title": "Pricing (Solid)",
       "description": "Plan comparison composing the @moderno-ui/solid Card, Badge, Button, Alert and Skeleton primitives: a serif title and one card per plan with its price, features and a call to action, the recommended plan outlined in --primary with a badge and the primary button, with its own empty, loading and error renders; responds to its container (@container) — stacked plans list their features in two columns at @sm, the plans sit side by side and the title steps up at @md, and the block takes more room at @lg.",
       "dependencies": [
@@ -3668,7 +3668,7 @@
     {
       "name": "promo-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Promo (React)",
       "description": "A sitewide promo bar composing the @moderno-ui/react Button, Alert and Skeleton primitives: a bold offer with a short detail, a promo code that copies itself on press, one action and a dismiss that hides the bar, with its own empty, loading and error renders; responds to its container (@container) — the detail joins the offer's line at @sm, the code and action move beside the text at @md (the detail back under the offer) and everything shares one centred line at @lg.",
       "dependencies": [
@@ -3686,7 +3686,7 @@
     {
       "name": "promo-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Promo (Vue)",
       "description": "A sitewide promo bar composing the @moderno-ui/vue Button, Alert and Skeleton primitives: a bold offer with a short detail, a promo code that copies itself on press, one action and a dismiss that hides the bar, with its own empty, loading and error renders; responds to its container (@container) — the detail joins the offer's line at @sm, the code and action move beside the text at @md (the detail back under the offer) and everything shares one centred line at @lg.",
       "dependencies": [
@@ -3704,7 +3704,7 @@
     {
       "name": "promo-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Promo (Svelte)",
       "description": "A sitewide promo bar composing the @moderno-ui/svelte Button, Alert and Skeleton primitives: a bold offer with a short detail, a promo code that copies itself on press, one action and a dismiss that hides the bar, with its own empty, loading and error renders; responds to its container (@container) — the detail joins the offer's line at @sm, the code and action move beside the text at @md (the detail back under the offer) and everything shares one centred line at @lg.",
       "dependencies": [
@@ -3722,7 +3722,7 @@
     {
       "name": "promo-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Promo (Solid)",
       "description": "A sitewide promo bar composing the @moderno-ui/solid Button, Alert and Skeleton primitives: a bold offer with a short detail, a promo code that copies itself on press, one action and a dismiss that hides the bar, with its own empty, loading and error renders; responds to its container (@container) — the detail joins the offer's line at @sm, the code and action move beside the text at @md (the detail back under the offer) and everything shares one centred line at @lg.",
       "dependencies": [
@@ -4028,7 +4028,7 @@
     {
       "name": "slide-over-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Slide Over (React)",
       "description": "A detail and edit panel for one record in a Drawer, composing the @moderno-ui/react Drawer, Button, Field and Alert primitives: a bordered panel with the person's name as a serif heading, their email, an \"Edit details\" Button and a list of their role and notes (\"Not added\" when empty); the Button opens a Drawer from the right holding name, email, role and notes fields filled from the record, with Cancel and \"Save changes\"; the form refuses an empty name or email, marks those fields invalid and focuses the first, and has its own loading and error renders; `open` can be bound so the consumer closes the Drawer once a save succeeds; responds to its container (@container) — the trigger stops filling its row and each term sits beside its value at @sm, the heading steps up at @md, and the trigger sits beside the name with more room above and below at @lg.",
       "dependencies": [
@@ -4046,7 +4046,7 @@
     {
       "name": "slide-over-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Slide Over (Vue)",
       "description": "A detail and edit panel for one record in a Drawer, composing the @moderno-ui/vue Drawer, Button, Field and Alert primitives: a bordered panel with the person's name as a serif heading, their email, an \"Edit details\" Button and a list of their role and notes (\"Not added\" when empty); the Button opens a Drawer from the right holding name, email, role and notes fields filled from the record, with Cancel and \"Save changes\"; the form refuses an empty name or email, marks those fields invalid and focuses the first, and has its own loading and error renders; `open` can be bound so the consumer closes the Drawer once a save succeeds; responds to its container (@container) — the trigger stops filling its row and each term sits beside its value at @sm, the heading steps up at @md, and the trigger sits beside the name with more room above and below at @lg.",
       "dependencies": [
@@ -4064,7 +4064,7 @@
     {
       "name": "slide-over-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Slide Over (Svelte)",
       "description": "A detail and edit panel for one record in a Drawer, composing the @moderno-ui/svelte Drawer, Button, Field and Alert primitives: a bordered panel with the person's name as a serif heading, their email, an \"Edit details\" Button and a list of their role and notes (\"Not added\" when empty); the Button opens a Drawer from the right holding name, email, role and notes fields filled from the record, with Cancel and \"Save changes\"; the form refuses an empty name or email, marks those fields invalid and focuses the first, and has its own loading and error renders; `open` can be bound so the consumer closes the Drawer once a save succeeds; responds to its container (@container) — the trigger stops filling its row and each term sits beside its value at @sm, the heading steps up at @md, and the trigger sits beside the name with more room above and below at @lg.",
       "dependencies": [
@@ -4082,7 +4082,7 @@
     {
       "name": "slide-over-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Slide Over (Solid)",
       "description": "A detail and edit panel for one record in a Drawer, composing the @moderno-ui/solid Drawer, Button, Field and Alert primitives: a bordered panel with the person's name as a serif heading, their email, an \"Edit details\" Button and a list of their role and notes (\"Not added\" when empty); the Button opens a Drawer from the right holding name, email, role and notes fields filled from the record, with Cancel and \"Save changes\"; the form refuses an empty name or email, marks those fields invalid and focuses the first, and has its own loading and error renders; `open` can be bound so the consumer closes the Drawer once a save succeeds; responds to its container (@container) — the trigger stops filling its row and each term sits beside its value at @sm, the heading steps up at @md, and the trigger sits beside the name with more room above and below at @lg.",
       "dependencies": [
@@ -4388,7 +4388,7 @@
     {
       "name": "store-nav-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Store Nav (React)",
       "description": "The top bar of a store, composing the @moderno-ui/react Menu, Combobox, Drawer, Button, Badge, Alert and Skeleton primitives: the brand as a link home, the categories (plain links, and a Menu for a category with sub-categories), a product search that suggests products as you type and searches on Enter, and a cart button with its item count, with its own loading, empty and error renders for the categories; responds to its container (@container) — below @md the categories collapse into a right Drawer opened from a Menu button, and the search sits on its own row until @lg, where it joins the bar.",
       "dependencies": [
@@ -4406,7 +4406,7 @@
     {
       "name": "store-nav-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Store Nav (Vue)",
       "description": "The top bar of a store, composing the @moderno-ui/vue Menu, Combobox, Drawer, Button, Badge, Alert and Skeleton primitives: the brand as a link home, the categories (plain links, and a Menu for a category with sub-categories), a product search that suggests products as you type and searches on Enter, and a cart button with its item count, with its own loading, empty and error renders for the categories; responds to its container (@container) — below @md the categories collapse into a right Drawer opened from a Menu button, and the search sits on its own row until @lg, where it joins the bar.",
       "dependencies": [
@@ -4424,7 +4424,7 @@
     {
       "name": "store-nav-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Store Nav (Svelte)",
       "description": "The top bar of a store, composing the @moderno-ui/svelte Menu, Combobox, Drawer, Button, Badge, Alert and Skeleton primitives: the brand as a link home, the categories (plain links, and a Menu for a category with sub-categories), a product search that suggests products as you type and searches on Enter, and a cart button with its item count, with its own loading, empty and error renders for the categories; responds to its container (@container) — below @md the categories collapse into a right Drawer opened from a Menu button, and the search sits on its own row until @lg, where it joins the bar.",
       "dependencies": [
@@ -4442,7 +4442,7 @@
     {
       "name": "store-nav-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Store Nav (Solid)",
       "description": "The top bar of a store, composing the @moderno-ui/solid Menu, Combobox, Drawer, Button, Badge, Alert and Skeleton primitives: the brand as a link home, the categories (plain links, and a Menu for a category with sub-categories), a product search that suggests products as you type and searches on Enter, and a cart button with its item count, with its own loading, empty and error renders for the categories; responds to its container (@container) — below @md the categories collapse into a right Drawer opened from a Menu button, and the search sits on its own row until @lg, where it joins the bar.",
       "dependencies": [
@@ -4604,7 +4604,7 @@
     {
       "name": "team-react",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Team (React)",
       "description": "A grid of the people behind the product, composing the @moderno-ui/react Alert, Avatar, Button and Skeleton primitives: a serif heading, a sentence of introduction, then each member's Avatar, name, role and a short bio, with its own loading, empty and error renders; responds to its container (@container) — the avatar moves beside the name at @sm, the members sit in two columns and the heading steps up at @md, and three columns with more room at @lg.",
       "dependencies": [
@@ -4622,7 +4622,7 @@
     {
       "name": "team-vue",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Team (Vue)",
       "description": "A grid of the people behind the product, composing the @moderno-ui/vue Alert, Avatar, Button and Skeleton primitives: a serif heading, a sentence of introduction, then each member's Avatar, name, role and a short bio, with its own loading, empty and error renders; responds to its container (@container) — the avatar moves beside the name at @sm, the members sit in two columns and the heading steps up at @md, and three columns with more room at @lg.",
       "dependencies": [
@@ -4640,7 +4640,7 @@
     {
       "name": "team-svelte",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Team (Svelte)",
       "description": "A grid of the people behind the product, composing the @moderno-ui/svelte Alert, Avatar, Button and Skeleton primitives: a serif heading, a sentence of introduction, then each member's Avatar, name, role and a short bio, with its own loading, empty and error renders; responds to its container (@container) — the avatar moves beside the name at @sm, the members sit in two columns and the heading steps up at @md, and three columns with more room at @lg.",
       "dependencies": [
@@ -4658,7 +4658,7 @@
     {
       "name": "team-solid",
       "type": "registry:block",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Team (Solid)",
       "description": "A grid of the people behind the product, composing the @moderno-ui/solid Alert, Avatar, Button and Skeleton primitives: a serif heading, a sentence of introduction, then each member's Avatar, name, role and a short bio, with its own loading, empty and error renders; responds to its container (@container) — the avatar moves beside the name at @sm, the members sit in two columns and the heading steps up at @md, and three columns with more room at @lg.",
       "dependencies": [
@@ -5144,7 +5144,7 @@
     {
       "name": "payment-react",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Payment (React)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5165,7 +5165,7 @@
     {
       "name": "payment-vue",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Payment (Vue)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5186,7 +5186,7 @@
     {
       "name": "payment-svelte",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Payment (Svelte)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5207,7 +5207,7 @@
     {
       "name": "payment-solid",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "title": "Payment (Solid)",
       "description": "Full-viewport payment screen composing the checkout-form and order-summary blocks: the card details a shopper pays with — name on card, number, expiry, CVC and a switch to save the card — with Back to shipping and Place order, beside a read-only recap of the lines and the totals being paid for, with the payment-declined, placing-order, loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container): the masthead lines up at @sm, the footer at @md, and the order summary moves beside the payment form at @lg; each block keeps reading its own container.",
       "dependencies": [
@@ -5548,7 +5548,7 @@
     {
       "name": "referral-share-react",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Referral share (React)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5568,7 +5568,7 @@
     {
       "name": "referral-share-vue",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Referral share (Vue)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5588,7 +5588,7 @@
     {
       "name": "referral-share-svelte",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Referral share (Svelte)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -5608,7 +5608,7 @@
     {
       "name": "referral-share-solid",
       "type": "registry:screen",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Referral share (Solid)",
       "description": "Full-viewport referral screen composing the share-invite block: invite friends by email, copy the referral link or send it to a channel, see who has joined, and how the reward works, with the block's loading, error and empty states. Presentational — data and callbacks in, no navigation state — and responsive to its container (@container) across the @sm and @md contract steps: the masthead lines up at @sm; the title grows, the steps sit side by side and the footer lines up at @md.",
       "dependencies": [
@@ -6284,7 +6284,7 @@
     {
       "name": "checkout-react",
       "type": "registry:flow",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Checkout flow (React)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],
@@ -6306,7 +6306,7 @@
     {
       "name": "checkout-vue",
       "type": "registry:flow",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Checkout flow (Vue)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],
@@ -6328,7 +6328,7 @@
     {
       "name": "checkout-svelte",
       "type": "registry:flow",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Checkout flow (Svelte)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],
@@ -6350,7 +6350,7 @@
     {
       "name": "checkout-solid",
       "type": "registry:flow",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "Checkout flow (Solid)",
       "description": "Example assembly for the checkout flow: cart → shipping → payment → review → confirmation. It owns the navigation state the five screens refuse to hold — which step is on the route, the lines in the cart and their quantities, the address and delivery method from shipping, the card from payment, the order once it is placed and whatever the last submit rejected — and it prices the order from them: every summary the screens show is computed here, not passed in. Each forward move is a form submission or a button the screen reports; each step back is the screen's Back button, a Change on the review, or an Edit cart link intercepted the way a client router does. Rewrite it against your own router and your own requests; the screens under it stay presentational.",
       "dependencies": [],

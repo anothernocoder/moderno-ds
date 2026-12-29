@@ -19,6 +19,23 @@ const sampleRecord: SlideOverRecord = {
   notes: "Leads the payments team. Prefers email to calls.",
 };
 
+function CloseIcon() {
+  return (
+    <svg
+      className="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
 export interface SlideOverProps {
   record?: SlideOverRecord;
   open?: boolean;
@@ -108,7 +125,7 @@ export function SlideOver({
                       Update this person&apos;s profile. Nothing changes until you save.
                     </Drawer.Description>
                     <Drawer.CloseTrigger aria-label="Close">
-                      <span aria-hidden="true">×</span>
+                      <CloseIcon />
                     </Drawer.CloseTrigger>
 
                     <form noValidate className="flex flex-1 flex-col gap-4" onSubmit={submit}>

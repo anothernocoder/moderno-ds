@@ -165,6 +165,8 @@
     width: var(--viewport-width);
     height: calc((var(--hole-h) - var(--status-bar)) * var(--px));
     overflow: auto;
+    /* A demo sizes its screen to the window with `100cqb`. */
+    container-type: size;
     border-radius: calc(var(--hole-r) * var(--px));
     background: var(--background);
     scrollbar-width: none;

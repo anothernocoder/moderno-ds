@@ -54,7 +54,7 @@ const THEMES = [
 
 interface ScreenMetrics {
   containerWidth: number;
-  rootHeight: number;
+  gridHeight: number;
   frameHeight: number;
   mastheadDisplay: string;
   stepColumns: number;
@@ -78,7 +78,7 @@ async function screenMetrics(page: Page, tab: Tab): Promise<ScreenMetrics[]> {
           // Layout size, not the painted box: the docs scale the device to fit
           // the column, and that transform never changes what the container reads.
           containerWidth: (root as HTMLElement).offsetWidth,
-          rootHeight: (root as HTMLElement).offsetHeight,
+          gridHeight: (root.firstElementChild as HTMLElement).offsetHeight,
           frameHeight: (root.parentElement as HTMLElement).clientHeight,
           mastheadDisplay: getComputedStyle(masthead).display,
           stepColumns: getComputedStyle(steps).gridTemplateColumns.split(" ").length,
@@ -237,7 +237,7 @@ test.describe("referral-share — either scheme", () => {
         );
         expect(screen.stepColumns, `${where}: step columns`).toBe(md ? 3 : 1);
         expect(screen.footerDisplay, `${where}: footer`).toBe(md ? "flex" : "grid");
-        expect(screen.rootHeight, `${where}: root height`).toBeGreaterThanOrEqual(
+        expect(screen.gridHeight, `${where}: grid height`).toBeGreaterThanOrEqual(
           screen.frameHeight,
         );
         // One h1 for the route, then headings that descend one rank at a time.

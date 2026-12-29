@@ -119,7 +119,7 @@ export function Team({
             {placeholders.map((key) => (
               <div key={key} aria-hidden="true" className="flex flex-col gap-4 @sm:flex-row">
                 <Skeleton shape="circle" className="w-12 self-start" />
-                <div className="grid flex-1 gap-2">
+                <div className="grid flex-1 content-start gap-2">
                   <Skeleton shape="text" className="w-1/2" />
                   <Skeleton shape="text" className="w-1/3" />
                   <Skeleton shape="text" />
@@ -140,7 +140,7 @@ export function Team({
                   <Avatar.Fallback>{member.initials}</Avatar.Fallback>
                   {member.avatarUrl ? <Avatar.Image src={member.avatarUrl} alt="" /> : null}
                 </Avatar.Root>
-                <div className="grid min-w-0 gap-1">
+                <div className="grid min-w-0 content-start gap-1">
                   <h3 className="text-ui-md font-semibold">
                     {member.href ? (
                       <a

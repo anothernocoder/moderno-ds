@@ -136,13 +136,13 @@ import { CategoryFilter } from "@/components/blocks/category-filter";
 
 ### Estados
 
-| Estado        | Prop                       | Qué se muestra                                                                |
-| ------------- | -------------------------- | ----------------------------------------------------------------------------- |
-| Por defecto   | —                          | Los filtros, cada faceta abierta, nada marcado y el rango de precio completo. |
-| Vacío         | sin `facets` y sin `price` | "No filters for this category." en un recuadro discontinuo.                   |
-| Cargando      | `loading`                  | Marcadores de carga en una región `status` ocupada.                           |
-| Error         | `error`                    | Un Alert de error con "Try again".                                            |
-| Deshabilitado | `disabled`                 | Cada casilla, el rango de precio y cada botón apagados.                       |
+| Estado        | Prop                       | Qué se muestra                                                                                          |
+| ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Por defecto   | —                          | Los filtros, cada faceta abierta, nada marcado y el rango de precio completo.                           |
+| Vacío         | sin `facets` y sin `price` | "No filters for this category." en un recuadro discontinuo. Por debajo de `@md`, sin botón Filters.     |
+| Cargando      | `loading`                  | Marcadores de carga en una región `status` ocupada. Por debajo de `@md`, el botón Filters está apagado. |
+| Error         | `error`                    | Un Alert de error con "Try again". Por debajo de `@md`, ocupa el lugar del botón Filters.               |
+| Deshabilitado | `disabled`                 | Cada casilla, el rango de precio y cada botón apagados.                                                 |
 
 ### Tamaños
 

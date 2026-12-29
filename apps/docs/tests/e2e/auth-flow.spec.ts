@@ -111,8 +111,8 @@ async function reported(page: Page): Promise<string[]> {
 interface FlowMetrics {
   /** Width of the screen's own `@container` root — what its steps read. */
   containerWidth: number;
-  /** Height of that root against the frame it was mounted in — it fills it. */
-  rootHeight: number;
+  /** Height of the screen's inner grid. Short of the frame, the footer floats. */
+  gridHeight: number;
   /** Content height of the frame, i.e. what the flow treats as its window. */
   frameHeight: number;
   /** `display` of the masthead: stacked below `@sm`, one row at or above it. */
@@ -138,7 +138,7 @@ async function flowMetrics(page: Page): Promise<FlowMetrics[]> {
         // Layout size, not the painted box: the docs scale the device to fit the
         // column, and that transform never changes what the container reads.
         containerWidth: (root as HTMLElement).offsetWidth,
-        rootHeight: (root as HTMLElement).offsetHeight,
+        gridHeight: (root.firstElementChild as HTMLElement).offsetHeight,
         frameHeight: (wrapper.parentElement as HTMLElement).clientHeight,
         mastheadDisplay: getComputedStyle(masthead).display,
         footerDisplay: getComputedStyle(footer).display,
@@ -370,7 +370,7 @@ test.describe("auth flow", () => {
           );
           // Full-viewport is a height, and the flow's wrapper passes it
           // through: on this page each frame stands in for the window.
-          expect(metrics.rootHeight, `${where}: root height`).toBeGreaterThanOrEqual(
+          expect(metrics.gridHeight, `${where}: grid height`).toBeGreaterThanOrEqual(
             metrics.frameHeight,
           );
           // The screen on the route is the whole page: a top-level heading,

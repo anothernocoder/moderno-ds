@@ -192,14 +192,12 @@
   }
   /* A screen is `min-h-dvh`: as tall as the window it owns. Inside this frame
      "the window" is the frame, so the screen fills the frame instead of burying
-     the page. The flow's own wrapper is in the chain, so it carries the height
-     through. Nothing in `registry/` changes. */
-  :global(.screen-window .moderno-flow-checkout) {
-    block-size: 100%;
-  }
+     the page. Nothing in `registry/` changes.
+     `cqb` is to the frame what `dvh` is to a window: a percentage would find
+     no definite height on the inner grid, and the footer would float. */
   :global(.screen-window .moderno-flow-checkout > div),
   :global(.screen-window .moderno-flow-checkout > div > div) {
-    min-block-size: 100%;
+    min-block-size: 100cqb;
   }
   .demo-readout {
     display: grid;

@@ -13,8 +13,8 @@
  *    and below. Each copy on the page is measured against its own container
  *    width.
  * 2. **The drawer slides in from the right**: pinned to the viewport's right
- *    edge, as tall as the viewport, as wide as it up to `--container-sm`, with
- *    the form's buttons at its foot.
+ *    edge, as tall as the viewport, up to `--container-sm` wide with a strip of
+ *    the page left showing, with the form's buttons at its foot.
  * 3. **Every state renders what it claims**, at every width: the record in
  *    every copy, "Not added" for the empty one's role and notes, the trigger
  *    disabled only in the disabled copy; inside the drawer, the form filled
@@ -38,6 +38,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const CONTAINER_SM = 384;
 const CONTAINER_MD = 576;
 const CONTAINER_LG = 768;
+
+/** The strip of the page a side Drawer leaves showing — `--spacing-8` in px. */
+const DRAWER_STRIP = 32;
 
 /** The responsive policy's three widths (ADR-0005). */
 const WIDTHS = [375, 768, 1280];
@@ -375,8 +378,9 @@ test.describe("slide-over — either scheme", () => {
       }
 
       // The drawer is the Drawer primitive at its default placement: pinned
-      // to the right edge, full height, as wide as the viewport up to
-      // `--container-sm`, with the buttons at its foot, save last.
+      // to the right edge, full height, up to `--container-sm` wide
+      // with a strip of the page left showing, and the buttons at its foot,
+      // save last.
       const drawer = await openDrawer(page, "default");
       await expect(drawer).toHaveAttribute("data-placement", "right");
       await expect
@@ -400,7 +404,10 @@ test.describe("slide-over — either scheme", () => {
         };
       });
       const where = `${width}px, drawer`;
-      expect(layout.width, `${where}: width`).toBeCloseTo(Math.min(width, CONTAINER_SM), 0);
+      expect(layout.width, `${where}: width`).toBeCloseTo(
+        Math.min(width - DRAWER_STRIP, CONTAINER_SM),
+        0,
+      );
       expect(layout.top, `${where}: top`).toBeCloseTo(0, 0);
       expect(layout.height, `${where}: full height`).toBeCloseTo(layout.viewport, 0);
       expect(Math.abs(layout.footGap), `${where}: buttons at its foot`).toBeLessThan(1);

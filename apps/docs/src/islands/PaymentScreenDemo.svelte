@@ -153,9 +153,11 @@
 <style>
   /* A screen is `min-h-dvh`: as tall as the window it owns. Inside this frame
      "the window" is the frame, so the screen fills the frame instead of burying
-     the page. Nothing in `registry/screens/payment` changes. */
+     the page. Nothing in `registry/screens/payment` changes.
+     `cqb` is to the frame what `dvh` is to a window: a percentage would find
+     no definite height on the inner grid, and the footer would float. */
   :global(.screen-window .moderno-screen-payment),
   :global(.screen-window .moderno-screen-payment > div) {
-    min-block-size: 100%;
+    min-block-size: 100cqb;
   }
 </style>

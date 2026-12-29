@@ -15,6 +15,7 @@ agent:
       use: the checkout flow, which sequences this screen with cart, shipping, review and confirmation
   gotchas:
     - "Presentational: no card is charged, nothing is fetched, no router. `onSubmit` follows Place order with the form's submit event — call `preventDefault()` and send the card to your payment provider. `onBack` follows Back to shipping, `onRetry` the order error's retry, and `onNavigate` names the destination of every link the screen draws itself and hands back the click event with it."
+    - '`submitLabel` replaces "Place order" (React only). Pass `"Review order"` when a review step follows, so nobody thinks they have paid.'
     - "Two kinds of trouble, two props. `error` is the payment failing (declined, expired): an alert above the card fields, with `errors` for a message under each field by its `name` (`cardName`, `cardNumber`, `expiry`, `cvc`). `orderError` is the order failing to load: an alert with a retry in place of the summary."
     - "`submitting` is placing the order: Place order spins and every control is inert. `loading` is the order still loading: placeholder lines in place of the summary; the card form stays usable. Pass `disabled` as well if the shopper must wait for the order."
     - "`items`, `totals` and `total` go straight to the OrderSummary block. Leave `items` out for the block's three sample lines; pass `[]` for the empty message."
@@ -123,6 +124,7 @@ Callbacks are `on…` props in React and Solid, lowercase (`onsubmit`) in Svelte
 | ------------- | ------------------------ | ------------------- | --------------------------------------------------------------------- |
 | `heading`     | `string`                 | `"Payment"`         | The page's `h1`, the checkout-form block's heading.                   |
 | `description` | `string`                 | the block's line    | The line under the heading; `""` hides it.                            |
+| `submitLabel` | `string`                 | `"Place order"`     | The submit button's label. React only.                                |
 | `items`       | `OrderItem[]`            | the block's samples | The lines being paid for. `[]` shows the empty message.               |
 | `totals`      | `OrderTotal[]`           | the block's samples | The rows above the total: `{ label, amount }`.                        |
 | `total`       | `string`                 | the block's sample  | The amount to pay as people read it, like `"€168"`.                   |

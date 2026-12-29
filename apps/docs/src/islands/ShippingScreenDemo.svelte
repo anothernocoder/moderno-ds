@@ -20,6 +20,9 @@
   import Shipping from "../../../../registry/screens/shipping/svelte/Shipping.svelte";
   import DemoTabs from "./DemoTabs.svelte";
   import DeviceFrame from "./DeviceFrame.svelte";
+  import mugImage from "../assets/order-summary/mug.svg?url";
+  import bowlImage from "../assets/order-summary/bowl.svg?url";
+  import vaseImage from "../assets/order-summary/vase.svg?url";
 
   /** Mount one state on its own (an Examples preview) instead of the width tabs. */
   type State = "invalid" | "save-error" | "saving" | "loading" | "order-error" | "empty";
@@ -42,6 +45,9 @@
       },
       saveError: "We could not save your address.",
       orderError: "We could not load your order.",
+      mug: "A dark green stoneware mug with a bare clay foot",
+      bowl: "A wide cream bowl with a brown glaze inside",
+      vase: "A rust-red vase with a narrow neck",
     },
     es: {
       label: "Anchos de la pantalla de envío",
@@ -56,8 +62,48 @@
       },
       saveError: "No pudimos guardar tu dirección.",
       orderError: "No pudimos cargar tu pedido.",
+      mug: "Una taza de gres verde oscuro con la base de barro sin esmaltar",
+      bowl: "Un cuenco ancho color crema con esmalte marrón por dentro",
+      vase: "Un jarrón rojo óxido de cuello estrecho",
     },
   }[locale];
+
+  const items = [
+    {
+      id: "stoneware-mug",
+      name: "Stoneware mug",
+      price: "€56",
+      quantity: 2,
+      options: "Sage · 350 ml",
+      href: "#",
+      image: { src: mugImage, alt: copy.mug },
+    },
+    {
+      id: "serving-bowl",
+      name: "Serving bowl",
+      price: "€46",
+      quantity: 1,
+      options: "Oat · Large",
+      href: "#",
+      image: { src: bowlImage, alt: copy.bowl },
+    },
+    {
+      id: "bud-vase",
+      name: "Bud vase",
+      price: "€32",
+      quantity: 1,
+      options: "Charcoal",
+      href: "#",
+      image: { src: vaseImage, alt: copy.vase },
+    },
+  ];
+
+  const totals = [
+    { label: "Subtotal", amount: "€134" },
+    { label: "Shipping", amount: "€6" },
+    { label: "Taxes", amount: "€28" },
+  ];
+  const total = "€168";
 
   /** The width tabs are their own frame; every state is shown at the tablet width. */
   function frameOf(id: string): Frame {
@@ -69,11 +115,11 @@
   {@const frame = frameOf(id)}
   <DeviceFrame device={frame}>
     {#if id === "invalid"}
-      <Shipping fieldErrors={copy.fieldErrors} />
+      <Shipping {items} {totals} {total} fieldErrors={copy.fieldErrors} />
     {:else if id === "save-error"}
-      <Shipping saveError={copy.saveError} />
+      <Shipping {items} {totals} {total} saveError={copy.saveError} />
     {:else if id === "saving"}
-      <Shipping saving />
+      <Shipping {items} {totals} {total} saving />
     {:else if id === "loading"}
       <Shipping orderLoading />
     {:else if id === "order-error"}
@@ -81,7 +127,7 @@
     {:else if id === "empty"}
       <Shipping items={[]} />
     {:else}
-      <Shipping />
+      <Shipping {items} {totals} {total} />
     {/if}
   </DeviceFrame>
 {/snippet}
@@ -103,9 +149,11 @@
      owns. A browser window's worth of screen inside a docs page would bury the
      prose, so inside this frame "the window" is the frame. Nothing in
      `registry/screens/shipping` changes — this rule is the frame telling the
-     screen how big the window is, which is what a real viewport does. */
+     screen how big the window is, which is what a real viewport does.
+     `cqb` is to the frame what `dvh` is to a window: a percentage would find
+     no definite height on the inner grid, and the footer would float. */
   :global(.screen-window .moderno-screen-shipping),
   :global(.screen-window .moderno-screen-shipping > div) {
-    min-block-size: 100%;
+    min-block-size: 100cqb;
   }
 </style>

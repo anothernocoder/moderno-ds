@@ -97,6 +97,23 @@ function CategoryPlaceholders() {
   );
 }
 
+function CloseIcon() {
+  return (
+    <svg
+      className="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
 export interface StoreNavProps {
   brand?: string;
   homeHref?: string;
@@ -215,7 +232,9 @@ export function StoreNav({
               <Drawer.Positioner>
                 <Drawer.Content>
                   <Drawer.Title>{brand}</Drawer.Title>
-                  <Drawer.CloseTrigger aria-label="Close menu">×</Drawer.CloseTrigger>
+                  <Drawer.CloseTrigger aria-label="Close menu">
+                    <CloseIcon />
+                  </Drawer.CloseTrigger>
                   {loading ? (
                     <CategoryPlaceholders />
                   ) : (

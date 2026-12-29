@@ -105,6 +105,7 @@ export interface CheckoutFormProps {
   heading?: string;
   description?: string;
   headingLevel?: 1 | 2;
+  submitLabel?: string;
   deliveryOptions?: DeliveryOption[];
   error?: string;
   errors?: Record<string, string>;
@@ -119,6 +120,7 @@ export function CheckoutForm({
   heading,
   description,
   headingLevel = 2,
+  submitLabel,
   deliveryOptions = sampleDeliveryOptions,
   error,
   errors,
@@ -284,7 +286,7 @@ export function CheckoutForm({
                   {text.busy}
                 </>
               ) : (
-                text.submit
+                (submitLabel ?? text.submit)
               )}
             </Button>
           </div>

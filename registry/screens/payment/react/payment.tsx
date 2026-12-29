@@ -9,6 +9,8 @@ export interface PaymentProps {
   heading?: string;
   /** The line under the heading; `""` hides it. */
   description?: string;
+  /** The submit button's label, like `"Review order"` when a review step follows. */
+  submitLabel?: string;
   /** The lines being paid for. Leave it out for the block's samples; `[]` is the empty state. */
   items?: OrderItem[];
   /** The rows above the total, like subtotal, shipping and taxes. */
@@ -27,7 +29,7 @@ export interface PaymentProps {
   orderError?: string;
   /** Everything stays on screen and every control is inert. */
   disabled?: boolean;
-  /** "Place order" was pressed. Call `preventDefault()` to keep the page where it is. */
+  /** The submit button was pressed. Call `preventDefault()` to keep the page where it is. */
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   /** "Back to shipping" was pressed. */
   onBack?: () => void;
@@ -52,6 +54,7 @@ export interface PaymentProps {
 export function Payment({
   heading,
   description,
+  submitLabel,
   items,
   totals,
   total,
@@ -97,6 +100,7 @@ export function Payment({
               headingLevel={1}
               heading={heading}
               description={description}
+              submitLabel={submitLabel}
               error={error}
               errors={errors}
               loading={submitting}

@@ -156,9 +156,11 @@
 <style>
   /* A screen is `min-h-dvh`: as tall as the window it owns. Inside this frame
      "the window" is the frame, so the screen fills the frame instead of burying
-     the page. Nothing in `registry/screens/cart` changes. */
+     the page. Nothing in `registry/screens/cart` changes.
+     `cqb` is to the frame what `dvh` is to a window: a percentage would find
+     no definite height on the inner grid, and the footer would float. */
   :global(.screen-window .moderno-screen-cart),
   :global(.screen-window .moderno-screen-cart > div) {
-    min-block-size: 100%;
+    min-block-size: 100cqb;
   }
 </style>

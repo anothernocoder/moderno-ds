@@ -134,6 +134,40 @@ test.describe("Drawer", () => {
     });
   }
 
+  test("leaves a strip of the page to tap beside a side drawer at 375px", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(DRAWER_PAGE);
+    const panel = await hydratedPreview(page, 0);
+    await panel.getByRole("button", { name: "Filters" }).click();
+    const box = await openContent(page);
+    expect(box.width).toBe(375 - 32);
+    await page.mouse.click(16, 406);
+    await expect(page.getByRole("dialog", { name: "Filters" })).toBeHidden();
+  });
+
+  test("centres a 32px close button on the title's line, clear of the title", async ({ page }) => {
+    await page.goto(DRAWER_PAGE);
+    const panel = await hydratedPreview(page, 0);
+    await panel.getByRole("button", { name: "Filters" }).click();
+    await openContent(page);
+    const close = page.locator('[data-scope="drawer"][data-part="close-trigger"]');
+    const layout = await close.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const title = el.parentElement!.querySelector('[data-part="title"]')!;
+      const line = title.getBoundingClientRect();
+      return {
+        width: box.width,
+        height: box.height,
+        offCentre: Math.abs((box.top + box.bottom) / 2 - (line.top + line.bottom) / 2),
+        gap: box.left - (line.right - parseFloat(getComputedStyle(title).paddingInlineEnd)),
+      };
+    });
+    expect(layout.width).toBe(32);
+    expect(layout.height).toBe(32);
+    expect(layout.offCentre).toBeLessThan(1);
+    expect(layout.gap).toBeGreaterThan(0);
+  });
+
   test("renders under its own scope, paints the --overlay scrim, and closes on Escape", async ({
     page,
   }) => {

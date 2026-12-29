@@ -71,8 +71,8 @@ const SENT_COPY = TABS.indexOf("sent");
 interface ScreenMetrics {
   /** Width of the screen's own `@container` root — what its steps read. */
   containerWidth: number;
-  /** Height of the root against the frame it was mounted in — it fills it. */
-  rootHeight: number;
+  /** Height of the root's inner grid. Short of the frame, the footer floats. */
+  gridHeight: number;
   /** Content height of that frame, i.e. what the screen treats as its window. */
   frameHeight: number;
   /** `display` of the masthead: stacked below `@sm`, one row at or above it. */
@@ -110,7 +110,7 @@ async function screenMetrics(page: Page, tab: Tab): Promise<ScreenMetrics[]> {
         // Layout size, not the painted box: the docs scale the device to fit the
         // column, and that transform never changes what the container reads.
         containerWidth: (root as HTMLElement).offsetWidth,
-        rootHeight: (root as HTMLElement).offsetHeight,
+        gridHeight: (root.firstElementChild as HTMLElement).offsetHeight,
         frameHeight: (root.parentElement as HTMLElement).clientHeight,
         mastheadDisplay: getComputedStyle(masthead).display,
         footerDisplay: getComputedStyle(footer).display,
@@ -278,7 +278,7 @@ test.describe("forgot-password — either scheme", () => {
         // On this page each frame stands in for that window (the demo says so
         // and overrides `min-h-dvh` to the frame's own height); what is being
         // held here is that the screen still fills it, top to bottom.
-        expect(screen.rootHeight, `${where}: root height`).toBeGreaterThanOrEqual(
+        expect(screen.gridHeight, `${where}: grid height`).toBeGreaterThanOrEqual(
           screen.frameHeight,
         );
         // Recovery asks for the address and nothing else: no password, no
@@ -316,6 +316,29 @@ test.describe("forgot-password — either scheme", () => {
       expect(screens[SENT_COPY]!.cardDescription).toContain("has an account");
     });
   }
+
+  // The shortest screen of all: its content leaves room to spare in the frame.
+  test("ends its footer at the bottom of the frame", async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await hydrated(page);
+    await showTab(page, "tablet");
+
+    const { gap, padding, overflow } = await page
+      .locator('[data-demo-state="tablet"] .screen-window')
+      .evaluate((frame: HTMLElement) => {
+        const footer = frame.querySelector("footer")!;
+        const box = frame.getBoundingClientRect();
+        // The docs scale the device down to fit; undo it to compare with the padding.
+        const scale = box.height / frame.offsetHeight;
+        return {
+          gap: (box.bottom - footer.getBoundingClientRect().bottom) / scale,
+          padding: parseFloat(getComputedStyle(footer.parentElement!).paddingBottom),
+          overflow: frame.scrollHeight - frame.clientHeight,
+        };
+      });
+    expect(Math.abs(gap - padding), "footer to the bottom padding").toBeLessThan(1);
+    expect(overflow, "a short screen does not scroll").toBeLessThanOrEqual(1);
+  });
 });
 
 for (const scheme of ["light", "dark"] as const) {

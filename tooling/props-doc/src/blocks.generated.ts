@@ -17,7 +17,7 @@ export const BLOCK_PROPS_HASHES: Record<string, string> = {
   careers: "sha256:2dbf58064d4154125b9763b9bf65fdf957bb0872b62dce90805c9b71622da9b6",
   "category-filter": "sha256:3a4ad47de916d91232163dc618b14b79332ac5d10d38ddc47400aa42ea3d748d",
   "category-preview": "sha256:c9fc0a021ecd6610228b017913f0a77d8756cd691c8734cc97bc28d32182fb24",
-  "checkout-form": "sha256:33af6e63605f50f480f4aea30ebc816afbc9179944dbe5ab6d6b748e519ac52e",
+  "checkout-form": "sha256:83e8249bd4a241c83f2b8feddf0ee375cb4db503ed18646309858c3826acc571",
   contact: "sha256:67f1c12d5e4e1fdfad28b0cc8e4bbebcd44fdeaa0ec361792405db57ee8c117d",
   "contact-modal": "sha256:4fef54fc02636ab75c87977275c92031bf041194e6dc72e74aeeda9f6829a811",
   container: "sha256:98434d10524dbc4f6bfa6db45495200abd5b9273d5474e522f6f5b9e6fb1fe18",

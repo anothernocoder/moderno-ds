@@ -172,7 +172,7 @@ export function ReferralShare({
                 >
                   1
                 </span>
-                <div className="grid gap-1">
+                <div className="grid content-start gap-1">
                   <p className="text-ui-md font-medium">Share your link</p>
                   <p className="text-ui-md text-muted-foreground">
                     Send it by email, or post it where your friends are.
@@ -186,7 +186,7 @@ export function ReferralShare({
                 >
                   2
                 </span>
-                <div className="grid gap-1">
+                <div className="grid content-start gap-1">
                   <p className="text-ui-md font-medium">Your friend signs up</p>
                   <p className="text-ui-md text-muted-foreground">
                     They create an account from your link.
@@ -200,7 +200,7 @@ export function ReferralShare({
                 >
                   3
                 </span>
-                <div className="grid gap-1">
+                <div className="grid content-start gap-1">
                   <p className="text-ui-md font-medium">You both get {reward}</p>
                   <p className="text-ui-md text-muted-foreground">
                     It is added to both accounts as soon as they join.
