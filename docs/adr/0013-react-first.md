@@ -57,9 +57,9 @@ installed them.
 
 - Each framework's agent manifest lists only what its package exports, so the
   MCP never offers a React-only component to a Vue app.
-- The docs mount Svelte islands only. Until they can mount React ones, a
-  React-only preview goes through `StaticReact.astro`, which does not respond to
-  clicks.
+- The docs mount Svelte and React islands. A React-only preview mounts its
+  `react.tsx` with `client:visible`. A page that also has Svelte demos loads both
+  runtimes until all its demos move to React.
 - Review this in June 2027. If someone has asked for a frozen framework, unfreeze
   it by removing it from `FROZEN_FRAMEWORKS`
   (`tooling/ci-guards/src/react-first.ts`) in a PR that updates this ADR. If

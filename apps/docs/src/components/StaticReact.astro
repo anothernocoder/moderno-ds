@@ -1,9 +1,9 @@
 ---
 /**
  * StaticReact — renders a React example to HTML at build time, with no island.
- * The docs have no React integration (their islands are Svelte); a page whose
- * demo exists only in React, like Generative UI, shows it through this. The
- * demo is static: it draws the component, but its clicks do nothing.
+ * Generative UI uses it. The demo is static: it draws the component and sends
+ * no JavaScript, so its clicks do nothing. For a demo that responds, mount the
+ * example as an island instead: `<ToggleDemo client:visible />`.
  */
 import type { ComponentType } from "react";
 import { createElement } from "react";

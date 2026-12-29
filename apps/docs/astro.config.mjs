@@ -1,4 +1,5 @@
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import vercel from "@astrojs/vercel";
@@ -29,7 +30,9 @@ export default defineConfig({
     defaultLocale: "en",
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
-  integrations: [svelte(), mdx(), sitemap()],
+  // Two island runtimes (CONTEXT.md "Island runtime"): Svelte and React. Svelte
+  // goes first, so it claims its own components before React is asked.
+  integrations: [svelte(), react(), mdx(), sitemap()],
   // Markdown and MDX run through Sätteri, Astro 7's default processor — there
   // is no remark/rehype plugin in this repo to keep. Fenced blocks are
   // highlighted by Astro's native Shiki with the same options the standalone
@@ -42,7 +45,7 @@ export default defineConfig({
   adapter: GH_PAGES ? undefined : vercel(),
   output: "static",
   vite: {
-    // The Svelte islands import the published CSS contract once, globally.
+    // The islands import the published CSS contract once, globally.
     ssr: { noExternal: ["@moderno-ui/css"] },
     resolve: {
       alias: [
@@ -82,7 +85,5 @@ export default defineConfig({
       // A React Block's own `react` import, from registry/, which has none.
       dedupe: ["react", "react-dom"],
     },
-    // registry/ has no tsconfig: its React Blocks' JSX compiles as the examples' does.
-    esbuild: { jsx: "automatic" },
   },
 });

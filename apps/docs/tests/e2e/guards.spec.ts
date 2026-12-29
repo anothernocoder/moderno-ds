@@ -9,7 +9,7 @@
  * They read `dist/`, which the suite already requires.
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { basename, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { allPages, distDir, previewPages } from "./pages.ts";
@@ -39,6 +39,32 @@ function contentSlugs(locale: string): string[] {
     .map((f) => f.replace(/\.mdx?$/, ""))
     .filter((slug) => slug !== "index")
     .sort();
+}
+
+/** Every file under `src/<dir>` whose name matches, as absolute paths. */
+function sourceFiles(dir: string, name: RegExp): string[] {
+  return (readdirSync(resolve(srcDir, dir), { recursive: true }) as string[])
+    .filter((f) => name.test(basename(f)))
+    .map((f) => resolve(srcDir, dir, f));
+}
+
+/** The opening tag of every island the built docs hydrate. */
+function islandTags(): string[] {
+  return previewPages().flatMap((p) => [
+    ...(readFileSync(p.file, "utf8").match(/<astro-island\b[^>]*>/g) ?? []),
+  ]);
+}
+
+/** React examples a page draws through `<StaticReact>`: they have no island on purpose. */
+function staticReactExamples(): Set<string> {
+  return new Set(
+    sourceFiles("content/docs", /\.mdx$/).flatMap((page) => {
+      const source = readFileSync(page, "utf8");
+      return [...source.matchAll(/^import \{? ?(\w+) ?\}? from "([^"]+\/react\.tsx)";$/gm)]
+        .filter((m) => source.includes(`<StaticReact component={${m[1]}}`))
+        .map((m) => resolve(dirname(page), m[2]!));
+    }),
+  );
 }
 
 test.describe("built docs", () => {
@@ -82,43 +108,70 @@ test.describe("built docs", () => {
   test("every island is on a preview page", () => {
     // `pages.ts` derives its list from `<astro-island` markers in `dist/`, so a
     // demo whose page fails to hydrate drops out of the seam without a single
-    // red test. Astro names the island bundle after its source file, which is
-    // enough to tie the two ends together — including a component-page's
-    // Example (CONTEXT.md "Example"), the file under `src/examples/**` that
-    // both the docs show and the live demo mounts; each is named after its
-    // component (`button/button.svelte`), never the generic `svelte.svelte`,
-    // precisely so this basename-matching stays one-to-one.
+    // red test. This ties each source file to the island it should become.
     //
+    // A Svelte island is found by its bundle, which Astro names after the file:
+    // each is named after its component (`button/button.svelte`), never the
+    // generic `svelte.svelte`, so the match stays one-to-one. Every React
+    // example is called `react.tsx`, so it is found by its export instead
+    // (`ToggleDemo`), which Astro writes on the island as `component-export`.
+    const tags = islandTags();
+    const hydrates = (bundle: string, exported?: string) =>
+      tags.some(
+        (tag) =>
+          new RegExp(`component-url="[^"]*/${bundle}\\.[^"]*"`).test(tag) &&
+          (!exported || tag.includes(`component-export="${exported}"`)),
+      );
+
+    const reactExamples = sourceFiles("examples", /^react\.tsx$/).map((file) => ({
+      file,
+      exported: /^export function (\w+)/m.exec(readFileSync(file, "utf8"))?.[1],
+    }));
+    const names = reactExamples.flatMap((r) => r.exported ?? []);
+    expect(
+      names.filter((name, i) => names.indexOf(name) !== i),
+      "React examples that share an export name, so their islands look the same",
+    ).toEqual([]);
+    const hydratedReact = new Set(
+      reactExamples
+        .filter((r) => r.exported && hydrates("react", r.exported))
+        .map((r) => dirname(r.file)),
+    );
+
     // A `.svelte` file another island imports (`DemoTabs.svelte`, the tab
     // chrome the screen and Pricing demos share) is bundled into its parent's
     // chunk and never hydrates on its own, so it has no `component-url` to find;
     // it is covered through the island that mounts it.
-    const islandDirs = ["islands", "examples"];
-    const files = islandDirs.flatMap((dir) =>
-      (readdirSync(resolve(srcDir, dir), { recursive: true }) as string[])
-        .filter((f) => f.endsWith(".svelte"))
-        .map((f) => resolve(srcDir, dir, f)),
-    );
+    const svelteFiles = ["islands", "examples"].flatMap((dir) => sourceFiles(dir, /\.svelte$/));
     const children = new Set(
-      files.flatMap((file) =>
+      svelteFiles.flatMap((file) =>
         [...readFileSync(file, "utf8").matchAll(/from\s+["'](\.{1,2}\/[^"']+\.svelte)["']/g)].map(
           (m) => resolve(dirname(file), m[1]!),
         ),
       ),
     );
-    const islands = files
-      .filter((f) => !children.has(f))
-      .map((f) => basename(f, ".svelte"))
-      .sort();
-    expect(islands.length, "no islands found").toBeGreaterThan(0);
+    const svelteIslands = svelteFiles.filter((f) => !children.has(f));
+    expect(svelteIslands.length, "no Svelte islands found").toBeGreaterThan(0);
+    expect(hydratedReact.size, "no React islands found").toBeGreaterThan(0);
 
-    const rendered = previewPages()
-      .map((p) => readFileSync(p.file, "utf8"))
-      .join("\n");
-    const missing = islands.filter(
-      (name) => !new RegExp(`component-url="[^"]*/${name}\\.[^"]*"`).test(rendered),
+    // An example folder has one live demo. Once its React file is the island,
+    // its Svelte file is only shown as source.
+    const missingSvelte = svelteIslands.filter(
+      (f) => !hydratedReact.has(dirname(f)) && !hydrates(basename(f, ".svelte")),
     );
-    expect(missing, "islands that no preview page hydrates").toEqual([]);
+    // A React example beside a Svelte one is covered by the line above. One with
+    // no Svelte file has to hydrate itself, or be drawn by `<StaticReact>`.
+    const svelteDirs = new Set(svelteFiles.map((f) => dirname(f)));
+    const staticReact = staticReactExamples();
+    const missingReact = reactExamples
+      .map((r) => r.file)
+      .filter(
+        (f) => !svelteDirs.has(dirname(f)) && !hydratedReact.has(dirname(f)) && !staticReact.has(f),
+      );
+    expect(
+      [...missingSvelte, ...missingReact].map((f) => relative(srcDir, f)).sort(),
+      "islands that no preview page hydrates",
+    ).toEqual([]);
   });
 
   test("the registry deploy serves registry.json, not the item.json it is generated from", () => {
