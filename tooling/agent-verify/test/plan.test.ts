@@ -36,6 +36,22 @@ describe("tooling/agent-verify — verify plan", () => {
     expect(names).toContain("typecheck");
   });
 
+  it("keeps the Stop hook to quick checks, even when core or the eslint config changes", () => {
+    const steps = buildVerifyPlan(
+      ["eslint.config.js", "packages/core/src/recipes/button.ts"],
+      "hook",
+    );
+
+    expect(steps.map((s) => s.name)).toEqual([
+      "check:react-first",
+      "lint (changed)",
+      "gen --check",
+      "docs:parity",
+      "docs:simplicity",
+      "agent:check-drift",
+    ]);
+  });
+
   it("keeps staged pre-commit mode fast and skips typecheck and vitest", () => {
     const steps = buildVerifyPlan(["apps/docs/src/content/docs/en/button.mdx"], "staged");
     const names = steps.map((s) => s.name);
